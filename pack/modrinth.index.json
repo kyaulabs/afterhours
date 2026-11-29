@@ -1,9 +1,9 @@
 {
   "formatVersion": 1,
   "game": "minecraft",
-  "versionId": "0.1.0-alpha.1",
+  "versionId": "0.2.0-alpha.1",
   "name": "AfterHours",
-  "summary": "Vanilla survival with new structures, first-person animation, ambient sound and Complementary Unbound.",
+  "summary": "A technology questline from a wooden workbench to an electric workshop, with Complementary Unbound.",
   "files": [
     {
       "path": "mods/AmbientSounds_FABRIC_v6.3.11_mc26.3.jar",
@@ -199,6 +199,21 @@
         "https://cdn.modrinth.com/data/H5XMjpHi/versions/Z05WZTy2/firstperson-fabric-2.7.3-mc26.3.jar"
       ],
       "fileSize": 1526741
+    },
+    {
+      "path": "mods/globalpacks-fabric-26.3-26.3.4.jar",
+      "hashes": {
+        "sha1": "c1341af0f1b32d7233aa06fb73976ac7cce772a8",
+        "sha512": "ccc7c3df83d2afd8506630b7de6ec95c0defbbce16a471af3b241a118825e1abc450c70c6f1ac2a22950c21d430ab727f9b10b2f497776c7464821758615469f"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/NRLPy2mk/versions/HHR9g342/globalpacks-fabric-26.3-26.3.4.jar"
+      ],
+      "fileSize": 396595
     },
     {
       "path": "mods/iris-fabric-1.11.7+mc26.3.jar",
@@ -424,6 +439,21 @@
         "https://cdn.modrinth.com/data/AANobbMI/versions/bAZQdGpg/sodium-fabric-0.9.2%2Bmc26.3.jar"
       ],
       "fileSize": 1908068
+    },
+    {
+      "path": "mods/TechReborn-6.2.2.jar",
+      "hashes": {
+        "sha512": "e73f33605a727a19e95afedc6241f84c976eb7ec5ad3ff5ae883f0b3f4720bbf56faeada9f095c92dbf9fdff2f96bf40fe5f5b2b6f09a8f409ee18b06fb9af02",
+        "sha1": "1d11e12543693e63d46f561969f826859b5ae225"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/3eMENr4V/versions/CbObKkCr/TechReborn-6.2.2.jar"
+      ],
+      "fileSize": 6924237
     },
     {
       "path": "mods/thirdpersonnametags-mc26.3-1.8.0.jar",

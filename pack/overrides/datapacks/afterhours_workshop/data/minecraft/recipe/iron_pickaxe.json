@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "X": "#minecraft:iron_tool_materials",
+    "P": "minecraft:copper_pickaxe"
+  },
+  "pattern": [
+    "XXX",
+    " P "
+  ],
+  "result": {
+    "id": "minecraft:iron_pickaxe"
+  }
+}

@@ -9,11 +9,11 @@
 
 ## About
 
-AfterHours is a Fabric modpack for Minecraft Java 26.3. Explore Dungeons and Taverns structures with Complementary Unbound skies, biome ambience, and a visible first-person body. Crafting, combat, and progression follow vanilla survival.
+AfterHours is a Fabric modpack for Minecraft Java 26.3. Explore Dungeons and Taverns structures with Complementary Unbound skies, biome ambience, and a visible first-person body. Build a workshop through the Wood, Stone, Copper, Iron, and Electrical ages. The built-in quest journal tracks your tools and machines. [Epochs and workshop recipes](docs/epochs.md)
 
 ## Play
 
-Download the `.mrpack` from the latest AfterHours prerelease. In Prism Launcher, choose **Add Instance → Import**, select the file, and launch with Java 25. Prism downloads the 30 mods and the shader from their pinned Modrinth files. [GitHub releases](https://github.com/kyaulabs/afterhours/releases)
+Download the `.mrpack` from the latest AfterHours prerelease. In Prism Launcher, choose **Add Instance → Import**, select the file, and launch with Java 25. Prism downloads the external mods and shader from their pinned Modrinth files. The AfterHours Epochs mod ships inside the pack. Open **Epoch journal** in Quick Actions or use `/trigger ah_journal`. [GitHub releases](https://github.com/kyaulabs/afterhours/releases)
 
 The starting profile uses Complementary Unbound High through Iris and OpenGL, with a 90 FPS cap, 16 chunks of render distance, and 8 chunks of simulation distance. On the reference PC, use the JVM argument `-XX:+UseZGC` with 2048 MiB minimum and 6144 MiB maximum memory. Prism stores these Java settings separately from the pack archive. [Pack settings](docs/vanilla-plus.md)
 

@@ -8,6 +8,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 /** Local test entry point. The release archive never includes this mod. */
 public class WorldProbe implements ClientModInitializer {
     private boolean started;
+    private boolean journalSeen;
+    private EpochProbe epochs;
     private int seconds;
     private long nextSample;
 
@@ -35,6 +37,11 @@ public class WorldProbe implements ClientModInitializer {
                 WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions, title);
             return;
         }
+        if (!journalSeen && game.gui.screen() != null && game.gui.screen().getTitle().getString().equals("Wood Age")) {
+            journalSeen = true;
+            System.out.println("AFTERHOURS_JOURNAL_OK");
+            game.gui.setScreen(null);
+        }
         if (game.level == null || game.player == null || game.gui.screen() != null) {
             return;
         }
@@ -44,6 +51,23 @@ public class WorldProbe implements ClientModInitializer {
         }
         nextSample = now + 800_000_000L;
         seconds++;
+        if (seconds == 8 || seconds == 42) {
+            boolean setup = seconds == 8;
+            var server = game.getSingleplayerServer();
+            server.execute(() -> {
+                try {
+                    if (setup) {
+                        epochs = new EpochProbe(server);
+                        epochs.run();
+                    } else {
+                        epochs.collectWorkshopOutput();
+                    }
+                } catch (Throwable failure) {
+                    failure.printStackTrace();
+                    game.execute(game::stop);
+                }
+            });
+        }
         if (seconds == 45) {
             var server = game.getSingleplayerServer();
             server.execute(() -> server.getCommands().performPrefixedCommand(
