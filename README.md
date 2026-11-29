@@ -14,8 +14,9 @@ AfterHours is a Fabric modpack for Minecraft Java 26.3. Between visits to Dungeo
 ## Play
 
 1. On the GitHub Releases page, open the AfterHours prerelease you want and download `AfterHours-<version>.mrpack` under **Assets**. The adjacent `.sha256` file contains its checksum. [AfterHours releases](https://github.com/kyaulabs/afterhours/releases)
-2. In Prism Launcher, choose **Add Instance → Import**, select the `.mrpack`, and launch with Java 25. Prism downloads the pinned mods and shader. The quest journal and workshop recipes are bundled in the import.
-3. In your world, open **Quick Actions → Epoch journal** or type `/trigger ah_journal` to find your next objective. The **AfterHours** tab in Advancements shows the full quest tree. Each player keeps their own progress.
+2. In Prism Launcher, choose **Add Instance → Import** and select the downloaded file. Prism asks whether you trust `mods/afterhours-epochs.jar` because the pack bundles its own quest journal. For the pack from the AfterHours release page, confirm the prompt to install the journal.
+3. Use **Launch** with Java 25 while online the first time. Prism needs to resolve Minecraft’s runtime libraries, including LWJGL. Starting a fresh import with **Launch Offline** can fail before the title screen.
+4. In your world, open **Quick Actions → Epoch journal** or type `/trigger ah_journal` to find your next objective. The **AfterHours** tab in Advancements shows the full quest tree. Each player keeps their own progress.
 
 The starting profile uses Complementary Unbound High through Iris and OpenGL, with a 90 FPS cap, 16 chunks of render distance, and 8 chunks of simulation distance. On the reference PC, use the JVM argument `-XX:+UseZGC` with 2048 MiB minimum and 6144 MiB maximum memory. Prism stores these Java settings separately from the pack archive. [Pack settings](docs/vanilla-plus.md)
 
