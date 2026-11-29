@@ -1,0 +1,161 @@
+[
+  {
+    "id": "wood",
+    "title": "Wood Age",
+    "track": "main",
+    "requires": null,
+    "quests": [
+      {
+        "id": "bench",
+        "title": "Build a workbench",
+        "description": "Craft a table from four planks. Set it down to use the full crafting grid.",
+        "icon": "minecraft:crafting_table",
+        "goal": {
+          "craft": "minecraft:crafting_table"
+        }
+      },
+      {
+        "id": "wooden_pick",
+        "title": "Make your first pick",
+        "description": "Craft a wooden pickaxe. Keep it for the stone upgrade. A used pick works.",
+        "icon": "minecraft:wooden_pickaxe",
+        "goal": {
+          "craft": "minecraft:wooden_pickaxe"
+        }
+      }
+    ]
+  },
+  {
+    "id": "stone",
+    "title": "Stone Age",
+    "track": "main",
+    "requires": "wooden_pick",
+    "quests": [
+      {
+        "id": "stone_pick",
+        "title": "Fit a stone head",
+        "description": "Lay three cobblestone, blackstone or cobbled deepslate across the top row. Put your wooden pick underneath the middle stone.",
+        "icon": "minecraft:stone_pickaxe",
+        "goal": {
+          "craft": "minecraft:stone_pickaxe"
+        }
+      },
+      {
+        "id": "kiln",
+        "title": "Build the furnace",
+        "description": "Craft a furnace from eight pieces of stone suitable for a furnace. You will reuse a furnace when you build the iron workshop.",
+        "icon": "minecraft:furnace",
+        "goal": {
+          "craft": "minecraft:furnace"
+        }
+      }
+    ]
+  },
+  {
+    "id": "copper",
+    "title": "Copper Age",
+    "track": "main",
+    "requires": "kiln",
+    "quests": [
+      {
+        "id": "first_copper",
+        "title": "Smelt your first copper",
+        "description": "Mine raw copper with a stone pick and smelt it. Carry a copper ingot.",
+        "icon": "minecraft:copper_ingot",
+        "goal": {
+          "obtain": "minecraft:copper_ingot"
+        }
+      },
+      {
+        "id": "copper_pick",
+        "title": "Work a copper head",
+        "description": "Place three copper ingots across the top row and a stone pick under the middle ingot.",
+        "icon": "minecraft:copper_pickaxe",
+        "goal": {
+          "craft": "minecraft:copper_pickaxe"
+        }
+      }
+    ]
+  },
+  {
+    "id": "iron",
+    "title": "Iron Age",
+    "track": "main",
+    "requires": "copper_pick",
+    "quests": [
+      {
+        "id": "iron_pick",
+        "title": "Fit an iron head",
+        "description": "Upgrade a copper pick at the crafting table with a row of three iron ingots.",
+        "icon": "minecraft:iron_pickaxe",
+        "goal": {
+          "craft": "minecraft:iron_pickaxe"
+        }
+      },
+      {
+        "id": "iron_furnace",
+        "title": "Line the furnace",
+        "description": "Fit a furnace with five iron ingots and a copper lining, or add the copper lining to a blast furnace. JEI shows both patterns.",
+        "icon": "techreborn:iron_furnace",
+        "goal": {
+          "craft_any": [
+            "techreborn:crafting_table/iron_furnace_from_furnace_and_iron_ingot",
+            "techreborn:crafting_table/iron_furnace_from_iron_ingot"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "electricity",
+    "title": "Electrical Age",
+    "track": "main",
+    "requires": "iron_furnace",
+    "quests": [
+      {
+        "id": "generator",
+        "title": "Build a generator",
+        "description": "Combine your iron furnace, a basic machine frame and a red cell battery. Find the frame and battery in JEI.",
+        "icon": "techreborn:solid_fuel_generator",
+        "goal": {
+          "craft": "techreborn:crafting_table/solid_fuel_generator_from_basic_machine_frame_and_furnace_and_red_cell_battery"
+        }
+      },
+      {
+        "id": "grinder",
+        "title": "Assemble a grinder",
+        "description": "Craft a grinder using a basic machine frame, an electronic circuit, flint and cobblestone. Place it beside the generator.",
+        "icon": "techreborn:grinder",
+        "goal": {
+          "craft": "techreborn:crafting_table/grinder_from_basic_machine_frame_and_cobblestone_and_electronic_circuit_and_flint"
+        }
+      },
+      {
+        "id": "first_batch",
+        "title": "Collect the first batch",
+        "description": "Fuel the generator, feed a piece of coal into the powered grinder and collect coal dust. The journal checks for dust in your inventory.",
+        "icon": "techreborn:coal_dust",
+        "goal": {
+          "obtain": "techreborn:coal_dust"
+        }
+      }
+    ]
+  },
+  {
+    "id": "charcoal",
+    "title": "Charcoal burning",
+    "track": "side",
+    "requires": "kiln",
+    "quests": [
+      {
+        "id": "charcoal",
+        "title": "Fire a charcoal batch",
+        "description": "Smelt a log in a furnace and collect the charcoal. It can fuel your workshop while you save coal for grinding.",
+        "icon": "minecraft:charcoal",
+        "goal": {
+          "obtain": "minecraft:charcoal"
+        }
+      }
+    ]
+  }
+]

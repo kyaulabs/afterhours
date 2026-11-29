@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "afterhours_epochs",
+  "version": "0.2.0-alpha.1",
+  "name": "AfterHours Epochs",
+  "description": "The AfterHours workshop journal, technology quests and crafting progression.",
+  "authors": [
+    "KYAU Labs"
+  ],
+  "environment": "*",
+  "depends": {
+    "minecraft": "26.3",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "techreborn": "6.2.2"
+  }
+}
