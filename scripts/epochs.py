@@ -1,0 +1,152 @@
+"""Build the first-party, data-driven Fabric quest mod used by client and server."""
+
+import io
+import json
+import re
+from zipfile import ZipFile, ZipInfo
+
+
+NS = "afterhours_epochs"
+ID = re.compile(r"[a-z][a-z0-9_]*")
+RESOURCE = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
+ROOT = "journal"
+
+
+def button(label, action, value):
+    field = "command" if action == "run_command" else "dialog"
+    return {"label": label, "action": {"type": "minecraft:" + action, field: value}}
+
+
+def message(text, color="white"):
+    return {"type": "minecraft:plain_message", "contents": {"text": text, "color": color}, "width": 320}
+
+
+def selector(states):
+    terms = ",".join(f"{NS}:{key}={str(value).lower()}" for key, value in states.items())
+    return "@s[advancements={" + terms + "}]"
+
+
+def evidence(goal):
+    if len(goal) != 1:
+        raise ValueError(f"Expected one quest goal: {goal}")
+    kind, value = next(iter(goal.items()))
+    targets = value if kind == "craft_any" else [value]
+    if not isinstance(targets, list) or not targets or not all(RESOURCE.fullmatch(v) for v in targets):
+        raise ValueError(f"Invalid quest goal: {goal}")
+    if kind == "obtain":
+        return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": value}]}}
+    if kind not in ("craft", "craft_any"):
+        raise ValueError(f"Unknown goal: {kind}")
+    return {"trigger": "minecraft:recipe_crafted", "conditions": {"recipes": value}}
+
+
+def compile_journal(chapters):
+    data = {}
+
+    def emit(kind, name, value, namespace=NS):
+        if kind == "function":
+            content, suffix = "\n".join(value) + "\n", ".mcfunction"
+        else:
+            content, suffix = json.dumps(value, ensure_ascii=False, separators=(",", ":")) + "\n", ".json"
+        data[f"data/{namespace}/{kind}/{name}{suffix}"] = content.encode()
+
+    emit("tags/dialog", "quick_actions", {"values": [f"{NS}:journal"]}, "minecraft")
+    emit("tags/function", "load", {"values": [f"{NS}:load"]}, "minecraft")
+    emit("function", "load", ["scoreboard objectives add ah_journal trigger",
+                               f"schedule function {NS}:poll 1t replace"])
+    emit("function", "poll", [f"execute as @a[scores={{ah_journal=1..}}] run function {NS}:open",
+                              "scoreboard players enable @a ah_journal", f"schedule function {NS}:poll 5t replace"])
+    emit("function", "welcome", [
+        "scoreboard players enable @s ah_journal",
+        'tellraw @s {"text":"AfterHours Epochs · Open Quick Actions or use /trigger ah_journal to read your workshop journal.","color":"gold"}',
+        f"function {NS}:check",
+    ])
+    emit("advancement", ROOT, {"criteria": {"joined": {"trigger": "minecraft:tick"}},
+         "display": {"icon": {"id": "minecraft:crafting_table"}, "title": "AfterHours Epochs",
+                     "description": "Build a workshop from wood tools to electrical machines.",
+                     "background": "minecraft:gui/advancements/backgrounds/stone", "show_toast": False,
+                     "announce_to_chat": False}, "rewards": {"function": f"{NS}:welcome"}})
+    owners = {ROOT: "main"}
+    epoch_ids = set()
+    previous_main = None
+    actions = []
+    dispatch = [f"execute if score @s ah_journal matches 1 run dialog show @s {NS}:journal"]
+    checks = []
+    for number, chapter in enumerate(chapters, 2):
+        cid, track, requires = (chapter[k] for k in ("id", "track", "requires"))
+        quests = chapter["quests"]
+        if not ID.fullmatch(cid) or cid in epoch_ids or not quests or track not in ("main", "side"):
+            raise ValueError(f"Invalid chapter: {cid}")
+        if requires is not None and requires not in owners:
+            raise ValueError(f"{cid}: prerequisite must be an earlier quest in the journal")
+        if track == "main" and requires != previous_main:
+            raise ValueError(f"{cid}: main epochs must follow the preceding main epoch")
+        epoch_ids.add(cid)
+        prev = requires or ROOT
+        for quest in quests:
+            qid = quest["id"]
+            if not ID.fullmatch(qid) or qid in owners or not RESOURCE.fullmatch(quest["icon"]):
+                raise ValueError(f"{cid}: duplicate or invalid quest {qid}")
+            owners[qid] = track
+            emit("advancement", "evidence/" + qid, {
+                "criteria": {"task": evidence(quest["goal"])}, "rewards": {"function": f"{NS}:check"}})
+            emit("advancement", qid, {"parent": f"{NS}:{prev}", "criteria": {"complete": {"trigger": "minecraft:impossible"}},
+                 "display": {"icon": {"id": quest["icon"]}, "title": quest["title"], "description": quest["description"],
+                             "frame": "goal" if quest is quests[-1] else "task", "announce_to_chat": False},
+                 "rewards": {"experience": 5}})
+            condition = selector({prev: True, "evidence/" + qid: True, qid: False})
+            checks.append(f"execute if entity {condition} run advancement grant @s only {NS}:{qid}")
+            prev = qid
+        if track == "main":
+            previous_main = prev
+
+        title = chapter["title"] + (" (optional)" if track == "side" else "")
+        actions.append(button(title, "run_command", f"trigger ah_journal set {number}"))
+        dispatch.append(f"execute if score @s ah_journal matches {number} run function {NS}:show/{cid}")
+        choose = []
+        for stage in range(-1 if requires else 0, len(quests) + 1):
+            path = f"chapter/{cid}/" + ("locked" if stage == -1 else str(stage))
+            if stage == -1:
+                states = {requires: False}
+                name = next(q["title"] for c in chapters for q in c["quests"] if q["id"] == requires)
+                body = [message(f"Opens after «{name}».", "gold")]
+            else:
+                states = {requires or ROOT: True}
+                if stage:
+                    states[quests[stage-1]["id"]] = True
+                if stage < len(quests):
+                    states[quests[stage]["id"]] = False
+                body = [message(f"{stage} of {len(quests)} complete", "green")]
+            for i, q in enumerate(quests):
+                if i < stage:
+                    body.append(message("✓ " + q["title"], "green"))
+                elif i == stage:
+                    body.extend([message("→ " + q["title"], "gold"), message(q["description"])])
+                else:
+                    body.append(message("· " + q["title"], "gray"))
+            emit("dialog", path, {"type": "minecraft:notice", "title": title, "pause": False, "body": body,
+                                  "action": button("All epochs", "show_dialog", f"{NS}:journal")})
+            choose.append(f"execute if entity {selector(states)} run dialog show @s {NS}:{path}")
+        emit("function", "show/" + cid, choose)
+    if not previous_main:
+        raise ValueError("Expected at least one main technology epoch")
+    emit("function", "check", checks)
+    emit("function", "open", dispatch + ["scoreboard players set @s ah_journal 0"])
+    emit("dialog", "journal", {"type": "minecraft:multi_action", "title": "AfterHours Epochs",
+         "external_title": "Epoch journal", "pause": False, "after_action": "close", "columns": 2,
+         "body": [message("Choose an epoch to see your progress. Optional chapters can be played independently once open.")],
+         "actions": actions})
+    return data
+
+
+def build_epochs(source):
+    entries = compile_journal(json.loads((source / "chapters.json").read_text(encoding="utf-8")))
+    entries["fabric.mod.json"] = (source / "fabric.mod.json").read_bytes().replace(b"\r\n", b"\n")
+    output = io.BytesIO()
+    with ZipFile(output, "w") as archive:
+        for name, content in sorted(entries.items()):
+            info = ZipInfo(name)
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, content)
+    return output.getvalue()

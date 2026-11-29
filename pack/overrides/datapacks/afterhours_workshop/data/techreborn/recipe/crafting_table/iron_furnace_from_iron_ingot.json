@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "iron_furnace",
+  "ingredients": [
+    "minecraft:blast_furnace",
+    "minecraft:copper_ingot"
+  ],
+  "result": {
+    "id": "techreborn:iron_furnace"
+  }
+}

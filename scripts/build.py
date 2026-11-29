@@ -10,6 +10,8 @@ from urllib.parse import unquote, urlsplit
 from urllib.request import Request, urlopen
 from zipfile import ZipFile, ZipInfo
 
+from epochs import build_epochs
+
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "pack"
@@ -79,6 +81,10 @@ def build(tag, verify_downloads):
     with TemporaryDirectory(dir=DIST) as tmp:
         output = Path(tmp) / name
         with ZipFile(output, "w") as archive:
+            journal = ZipInfo("overrides/mods/afterhours-epochs.jar")
+            journal.create_system = 3
+            journal.external_attr = 0o100644 << 16
+            archive.writestr(journal, build_epochs(ROOT / "epochs"))
             for path in sources:
                 member = ZipInfo(path.relative_to(PACK).as_posix())
                 member.create_system = 3
@@ -93,7 +99,7 @@ def build(tag, verify_downloads):
         sidecar.write_text(f"{checksum}  {name}\n", encoding="ascii", newline="\n")
         output.replace(DIST / name)
         sidecar.replace(DIST / sidecar.name)
-    print(f"Built {name} with {len(downloads)} pinned downloads and {len(sources) - 1} overrides")
+    print(f"Built {name} with {len(downloads)} pinned downloads and {len(sources) - 1} overrides and the built-in epoch journal")
 
 
 if __name__ == "__main__":

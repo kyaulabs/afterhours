@@ -11,12 +11,27 @@ import statistics
 import subprocess
 import tempfile
 from pathlib import Path
+from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 from build import DIST, PACK, ROOT, check_files
 
 
-def classpath(prism, instance):
+def cached_download(path, url, size, algorithm, digest):
+    if path.is_file() and path.stat().st_size == size and hashlib.new(algorithm, path.read_bytes()).hexdigest() == digest:
+        return path
+    with urlopen(Request(url, headers={"User-Agent": "kyaulabs/afterhours smoke test"}), timeout=60) as response:
+        data = response.read()
+    if len(data) != size or hashlib.new(algorithm, data).hexdigest() != digest:
+        raise ValueError(f"Smoke download differs from published file: {path.name}")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as staged:
+        staged.write(data)
+    Path(staged.name).replace(path)
+    return path
+
+
+def classpath(prism, instance, download_missing=False):
     libraries = []
     components = json.loads((instance / "mmc-pack.json").read_text())["components"]
     for component in reversed(components):
@@ -41,7 +56,13 @@ def classpath(prism, instance):
                 jar = "-".join([artifact, version, *classifier]) + ".jar"
                 path = prism / "libraries" / Path(*group.split(".")) / artifact / version / jar
                 if not path.is_file():
-                    raise FileNotFoundError(f"Prism library missing: {path}")
+                    if not download_missing:
+                        raise FileNotFoundError(f"Prism library missing: {path}")
+                    artifact = row["downloads"]["artifact"]
+                    if not artifact["url"].startswith("https://libraries.minecraft.net/"):
+                        raise ValueError(f"Expected a Mojang library URL for {jar}")
+                    path = cached_download(DIST / "smoke-cache/libraries" / jar, artifact["url"],
+                                           artifact["size"], "sha1", artifact["sha1"])
                 libraries.append(path.as_posix())
     return ";".join(libraries), asset_index, prism / "java" / runtime / "bin"
 
@@ -50,12 +71,15 @@ def write_args(path, args):
     path.write_text("\n".join('"' + str(arg) + '"' for arg in args), encoding="utf-8")
 
 
-def install_pack(archive_path, live, game):
+def install_pack(archive_path, live, game, download_missing=False):
     with ZipFile(archive_path) as archive:
         index = json.loads(archive.read("modrinth.index.json"))
         check_files(index, False)
         for entry in index["files"]:
             source = live / entry["path"]
+            if not source.is_file() and download_missing:
+                source = cached_download(DIST / "smoke-cache" / entry["path"], entry["downloads"][0],
+                                         entry["fileSize"], "sha512", entry["hashes"]["sha512"])
             if hashlib.sha512(source.read_bytes()).hexdigest() != entry["hashes"]["sha512"]:
                 raise ValueError(f"Installed download differs from pack: {source.name}")
             dest = game / entry["path"]
@@ -77,7 +101,7 @@ def run(args, tmp):
     game.mkdir()
     parts = json.loads((PACK / "modrinth.index.json").read_text())
     archive = DIST / f"AfterHours-{parts['versionId']}.mrpack"
-    index = install_pack(archive, args.instance / "minecraft", game)
+    index = install_pack(archive, args.instance / "minecraft", game, args.download_missing)
     components = {c["uid"]: c["version"] for c in json.loads((args.instance / "mmc-pack.json").read_text())["components"]}
     if (index["dependencies"]["minecraft"] != components["net.minecraft"] or
             index["dependencies"]["fabric-loader"] != components["net.fabricmc.fabric-loader"]):
@@ -87,13 +111,15 @@ def run(args, tmp):
     with options.open("a", encoding="utf-8") as settings:
         settings.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ninactivityFpsLimit:"minimized"\n')
     prism = args.instance.parent.parent
-    cp, assets, jdk = classpath(prism, args.instance)
+    cp, assets, jdk = classpath(prism, args.instance, args.download_missing)
     shutil.copyfile(ROOT / "scripts/smoke/WorldProbe.java", tmp / "WorldProbe.java")
-    write_args(tmp / "compile.args", ["-classpath", cp, "WorldProbe.java"])
+    shutil.copyfile(ROOT / "scripts/smoke/EpochProbe.java", tmp / "EpochProbe.java")
+    write_args(tmp / "compile.args", ["-classpath", cp, "WorldProbe.java", "EpochProbe.java"])
     subprocess.run([jdk / "javac.exe", "@compile.args"], cwd=tmp, check=True)
     probe = tmp / "probe.jar"
     with ZipFile(probe, "w") as jar:
-        jar.write(tmp / "WorldProbe.class", "WorldProbe.class")
+        for compiled in tmp.glob("*.class"):
+            jar.write(compiled, compiled.name)
         jar.writestr("fabric.mod.json", json.dumps({
             "schemaVersion": 1, "id": "afterhours_local_qa", "version": "1.0.0",
             "environment": "client", "entrypoints": {"client": ["WorldProbe"]},
@@ -130,7 +156,7 @@ def run(args, tmp):
     if pauses:
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
-    for marker in ("AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
+    for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
             raise ValueError(f"Missing {marker!r} in {log}")
@@ -150,6 +176,7 @@ def run(args, tmp):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("instance", type=Path, help="Cached instance under Prism's instances directory")
+    parser.add_argument("--download-missing", action="store_true", help="Cache missing, hash-verified pack files and Mojang runtime libraries under dist/")
     parser.add_argument("--size", default="1280x720", help="Framebuffer size, e.g. 3440x1440")
     parser.add_argument("--jvm-arg", action="append", help="Override the instance JVM arguments for this test. Repeat per flag.")
     args = parser.parse_args()
