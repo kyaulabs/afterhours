@@ -9,11 +9,13 @@
 
 ## About
 
-AfterHours is a Fabric modpack for Minecraft Java 26.3. Explore Dungeons and Taverns structures with Complementary Unbound skies, biome ambience, and a visible first-person body. Build a workshop through the Wood, Stone, Copper, Iron, and Electrical ages. The built-in quest journal tracks your tools and machines. [Epochs and workshop recipes](docs/epochs.md)
+AfterHours is a Fabric modpack for Minecraft Java 26.3. Between visits to Dungeons and Taverns structures, build a workshop through five ages. Keep your first wooden pick. You’ll refit it with stone, copper, and iron, then use your iron furnace to build a Tech Reborn generator and power your first grinder. Charcoal burning opens as an optional project along the way. [Epochs and workshop recipes](docs/epochs.md)
 
 ## Play
 
-Download the `.mrpack` from the latest AfterHours prerelease. In Prism Launcher, choose **Add Instance → Import**, select the file, and launch with Java 25. Prism downloads the external mods and shader from their pinned Modrinth files. The AfterHours Epochs mod ships inside the pack. Open **Epoch journal** in Quick Actions or use `/trigger ah_journal`. [GitHub releases](https://github.com/kyaulabs/afterhours/releases)
+1. On the GitHub Releases page, open the AfterHours prerelease you want and download `AfterHours-<version>.mrpack` under **Assets**. The adjacent `.sha256` file contains its checksum. [AfterHours releases](https://github.com/kyaulabs/afterhours/releases)
+2. In Prism Launcher, choose **Add Instance → Import**, select the `.mrpack`, and launch with Java 25. Prism downloads the pinned mods and shader. The quest journal and workshop recipes are bundled in the import.
+3. In your world, open **Quick Actions → Epoch journal** or type `/trigger ah_journal` to find your next objective. The **AfterHours** tab in Advancements shows the full quest tree. Each player keeps their own progress.
 
 The starting profile uses Complementary Unbound High through Iris and OpenGL, with a 90 FPS cap, 16 chunks of render distance, and 8 chunks of simulation distance. On the reference PC, use the JVM argument `-XX:+UseZGC` with 2048 MiB minimum and 6144 MiB maximum memory. Prism stores these Java settings separately from the pack archive. [Pack settings](docs/vanilla-plus.md)
 
@@ -21,7 +23,7 @@ The starting profile uses Complementary Unbound High through Iris and OpenGL, wi
 
 Run `python scripts/build.py --verify-downloads` with Python 3.11 or newer. The importable pack and its SHA-256 checksum appear in `dist/`. The manifest pins Minecraft, Fabric Loader, and each upstream download. Client settings live in `pack/client-overrides/`.
 
-Pull requests build the archive. Merging a release into `main` creates the version tag, publishes a GitHub prerelease, and opens a back-merge PR into `develop`. [Development and release instructions](CONTRIBUTING.md)
+Pull requests build and check the Prism import. To publish, merge a `release/X.Y.Z` PR into `main`. For example, merging `release/0.2.0` with manifest version `0.2.0-alpha.1` tags the merge commit as `v0.2.0-alpha.1` and publishes the import and checksum as a GitHub prerelease. The bot then opens a PR from `main` back into `develop` and merges it after maintainer approval and a successful build. [Development and release instructions](CONTRIBUTING.md)
 
 ## Attribution
 

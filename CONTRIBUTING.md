@@ -11,11 +11,11 @@ Start from `develop`. Use a conventional commit type, your username, six random 
 
 ## Cut a prerelease
 
-Set `versionId` in the pack manifest to the next prerelease, such as `0.1.0-alpha.2`. Use a release PR from `develop` or a `release/<version>` branch into `main`. Finish the test plan, have `kyau` approve, and merge as `kyaulabs-bot`. Each promotion to `main` needs its own pack version.
+Branch from the tested `develop` commit using `release/X.Y.Z`. Set `versionId` in `pack/modrinth.index.json` to the matching prerelease, for example `0.2.0-alpha.1` on `release/0.2.0`. Each promotion needs a fresh version. Open a PR into `main` as `kyaulabs-bot`, finish the test plan, have `kyau` approve, and merge as `kyaulabs-bot`.
 
 After the merge, Actions builds and verifies the pack, tags the merged commit as `v<versionId>`, and publishes the archive and SHA-256 file as a GitHub prerelease. The workflow can resume a draft or verify an existing release on a rerun. It rejects a tag already assigned to a different commit.
 
-The organization’s `BOT_TOKEN` opens a PR from `main` back into `develop`. After `kyau` approves that PR, Actions tests the proposed merge and `kyaulabs-bot` merges the reviewed commit. If the branches conflict, resolve the conflict through review before promoting another release.
+The organization’s `BACKMERGE_TOKEN` lets `kyaulabs-bot` open or reuse a PR from `main` back into `develop`. After `kyau` approves that PR, Actions tests the proposed merge and the bot merges the reviewed commit. If publication succeeds but opening the back-merge fails, rerun the failed job on the release workflow.
 
 ## Report an issue
 

@@ -23,7 +23,7 @@ jobs:
         run: python3 scripts/build.py --verify-downloads
       - name: Merge the reviewed main commit into develop
         env:
-          GH_TOKEN: ${{ secrets.BOT_TOKEN }}
+          GH_TOKEN: ${{ secrets.BACKMERGE_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
           HEAD: ${{ github.event.review.commit_id }}
