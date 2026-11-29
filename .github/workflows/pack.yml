@@ -33,15 +33,15 @@ jobs:
       - name: Read validated pack version
         id: version
         run: echo "tag=v$(jq -r .versionId pack/modrinth.index.json)" >> "$GITHUB_OUTPUT"
-      - name: Match the release branch to the validated prerelease version
+      - name: Match the release branch to the validated pack version
         if: github.base_ref == 'main' && startsWith(github.head_ref, 'release/')
         env:
           RELEASE_BRANCH: ${{ github.head_ref }}
           VERSION: ${{ steps.version.outputs.tag }}
         run: |
           version=${VERSION#v}
-          [[ "$version" == *-* && "$RELEASE_BRANCH" == "release/${version%%-*}" ]] || {
-            echo "Expected a prerelease of the X.Y.Z version named by the release branch"
+          [[ "$RELEASE_BRANCH" == "release/${version%%-*}" ]] || {
+            echo "Expected the X.Y.Z version named by the release branch"
             exit 1
           }
       - name: Check the tag is available before merging
@@ -62,7 +62,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  prerelease:
+  publish:
     if: >-
       github.event_name == 'pull_request' && github.event.action == 'closed' &&
       github.event.pull_request.merged == true && github.base_ref == 'main' &&
@@ -77,7 +77,7 @@ jobs:
         with:
           name: AfterHours
           path: dist
-      - name: Tag the merged commit and publish a prerelease
+      - name: Tag the merged commit and publish the pack
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -86,6 +86,8 @@ jobs:
         working-directory: dist
         run: |
           pack="AfterHours-${TAG#v}.mrpack"
+          prerelease=false
+          if [[ "$TAG" == *-* ]]; then prerelease=true; fi
           sha256sum --check -- "$pack.sha256"
           ref=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" | jq -r --arg ref "refs/tags/$TAG" '.[] | select(.ref == $ref) | .ref')
           if [[ -n "$ref" ]]; then
@@ -95,22 +97,22 @@ jobs:
             }
           fi
           if ! draft=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
-            gh release create "$TAG" --draft --prerelease --target "$RELEASE_COMMIT" --generate-notes --title "AfterHours ${TAG#v}"
+            gh release create "$TAG" --draft --prerelease="$prerelease" --target "$RELEASE_COMMIT" --generate-notes --title "AfterHours ${TAG#v}"
             draft=true
           fi
           if [[ "$draft" == true ]]; then
             gh release upload "$TAG" "$pack" "$pack.sha256" --clobber
-            gh release edit "$TAG" --draft=false --prerelease --target "$RELEASE_COMMIT"
+            gh release edit "$TAG" --draft=false --prerelease="$prerelease" --target "$RELEASE_COMMIT"
           fi
           [[ "$(gh api "repos/$GH_REPO/commits/$TAG" --jq .sha)" == "$RELEASE_COMMIT" ]]
-          [[ "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" == true ]]
+          [[ "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" == "$prerelease" ]]
           mkdir published
           gh release download "$TAG" --dir published
           cmp "$pack.sha256" "published/$pack.sha256"
           (cd published && sha256sum --check "$pack.sha256")
 
   backmerge:
-    needs: [build, prerelease]
+    needs: [build, publish]
     runs-on: ubuntu-latest
     concurrency: afterhours-backmerge
     steps:

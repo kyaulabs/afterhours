@@ -9,11 +9,11 @@ Start from `develop`. Use a conventional commit type, your username, six random 
 3. For gameplay or rendering changes, run `python scripts/smoke_prism.py "<Prism instance directory>" --size 3440x1440` on the reference PC. The Windows runner uses the instance's cached jars and Prism Java 25 JDK. It opens a temporary single-player world, samples the spawn in clear weather and rain, then closes the game. Results and startup diagnostics are in `dist/smoke.log`. To check a different display, pass its resolution.
 4. Open a PR into `develop` with the supplied template. Record the build result, the settings the game actually loaded, and the outcome of the affected gameplay check.
 
-## Cut a prerelease
+## Cut a release
 
-Branch from the tested `develop` commit using `release/X.Y.Z`. Set `versionId` in `pack/modrinth.index.json` to the matching prerelease, for example `0.2.0-alpha.1` on `release/0.2.0`. Each promotion needs a fresh version. Open a PR into `main` as `kyaulabs-bot`, finish the test plan, have `kyau` approve, and merge as `kyaulabs-bot`.
+Use `release/X.Y.Z` for the tested `develop` commit. Set `versionId` in `pack/modrinth.index.json` to the matching version. On `release/0.2.0`, for example, `0.2.0-alpha.1` publishes as a prerelease and `0.2.0` publishes as stable. Beta and release candidate versions also publish as prereleases. Each promotion needs a fresh version. Open a PR into `main` as `kyaulabs-bot`, finish the test plan, have `kyau` approve, and merge as `kyaulabs-bot`.
 
-After the merge, Actions builds and verifies the pack, tags the merged commit as `v<versionId>`, and publishes the archive and SHA-256 file as a GitHub prerelease. The workflow can resume a draft or verify an existing release on a rerun. It rejects a tag already assigned to a different commit.
+After the merge, Actions builds and verifies the pack, tags the merged commit as `v<versionId>`, and publishes the Prism archive and its SHA-256 checksum on GitHub. The workflow can resume a draft or verify an existing release on a rerun. It rejects a tag already assigned to a different commit.
 
 The organization’s `BACKMERGE_TOKEN` lets `kyaulabs-bot` open or reuse a PR from `main` back into `develop`. After `kyau` approves that PR, Actions tests the proposed merge and the bot merges the reviewed commit. If publication succeeds but opening the back-merge fails, rerun the failed job on the release workflow.
 
