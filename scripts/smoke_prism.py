@@ -112,9 +112,10 @@ def run(args, tmp):
         settings.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ninactivityFpsLimit:"minimized"\n')
     prism = args.instance.parent.parent
     cp, assets, jdk = classpath(prism, args.instance, args.download_missing)
-    shutil.copyfile(ROOT / "scripts/smoke/WorldProbe.java", tmp / "WorldProbe.java")
-    shutil.copyfile(ROOT / "scripts/smoke/EpochProbe.java", tmp / "EpochProbe.java")
-    write_args(tmp / "compile.args", ["-classpath", cp, "WorldProbe.java", "EpochProbe.java"])
+    probes = sorted((ROOT / "scripts/smoke").glob("*Probe.java"))
+    for probe in probes:
+        shutil.copyfile(probe, tmp / probe.name)
+    write_args(tmp / "compile.args", ["-classpath", cp, *(probe.name for probe in probes)])
     subprocess.run([jdk / "javac.exe", "@compile.args"], cwd=tmp, check=True)
     probe = tmp / "probe.jar"
     with ZipFile(probe, "w") as jar:
@@ -171,6 +172,8 @@ def run(args, tmp):
         if len(samples) != 20:
             raise ValueError(f"Expected 20 {weather} samples at the configured resolution and distances. See {log}")
         print(f"{weather}: median {statistics.median(samples):g} FPS, range {min(samples)}-{max(samples)}")
+    screenshot, = (game / "screenshots").glob("*.png")
+    shutil.copyfile(screenshot, DIST / "journal.png")
 
 
 if __name__ == "__main__":

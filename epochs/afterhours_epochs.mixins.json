@@ -12,6 +12,7 @@
     "SmithingMenuMixin",
     "StonecutterMenuMixin"
   ],
+  "client": ["JournalDialogMixin"],
   "injectors": {
     "defaultRequire": 1
   }

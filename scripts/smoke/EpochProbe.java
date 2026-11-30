@@ -89,8 +89,15 @@ class EpochProbe {
         grid(null, 3, FRAME);
         if (crafterHasFrame()) throw new IllegalStateException("Crafter skipped the Electrical Age");
         expect("kiln", false);
+        int startingXp = player.totalExperience;
+        int sticks = owned("stick");
         grid("minecraft:crafting_table", 2, plank,plank,plank,plank);
+        if (owned("stick") != sticks + 2 || player.totalExperience != startingXp)
+            throw new IllegalStateException("The workbench must pay only two sticks");
+        grid("minecraft:crafting_table", 2, plank,plank,plank,plank);
+        if (owned("stick") != sticks + 2) throw new IllegalStateException("Repeated item reward");
         grid("minecraft:wooden_pickaxe", 3, plank,plank,plank,"","stick","","","stick","");
+        if (player.totalExperience != startingXp + 5) throw new IllegalStateException("Missing XP-only reward");
         grid("minecraft:stone_pickaxe", 3, cobble,cobble,cobble, "", "wooden_pickaxe","");
         grid("minecraft:furnace", 3, cobble,cobble,cobble,cobble,"",cobble,cobble,cobble,cobble);
         expect("kiln", true);
@@ -98,8 +105,13 @@ class EpochProbe {
         collect(copper);
         grid("minecraft:copper_pickaxe", 3, copper,copper,copper, "", "stone_pickaxe","");
         grid("minecraft:iron_pickaxe", 3, iron,iron,iron, "", "copper_pickaxe","");
+        if (owned("copper_helmet") != 1 || owned("iron_sword") != 1)
+            throw new IllegalStateException("Missing equipment rewards");
+        int beforeFurnace = player.totalExperience;
         grid(recipes + "iron_furnace_from_furnace_and_iron_ingot", 3, "",iron,"",iron,copper,iron,iron,"furnace",iron);
         grid(recipes + "iron_furnace_from_iron_ingot", 2, "blast_furnace",copper);
+        if (owned("redstone") != 2 || player.totalExperience != beforeFurnace + 5)
+            throw new IllegalStateException("Wrong or repeated mixed furnace reward");
         grid(recipes + "solid_fuel_generator_from_basic_machine_frame_and_furnace_and_red_cell_battery", 3,
              battery, frame, tr+"iron_furnace");
         grid(recipes + "grinder_from_basic_machine_frame_and_cobblestone_and_electronic_circuit_and_flint", 3,
@@ -197,6 +209,8 @@ class EpochProbe {
         if (board.getPlayerScoreInfo(player, stage).value() != earned
                 || board.getPlayerScoreInfo(workshop, stage).value() != earned)
             throw new IllegalStateException("Returning player lost workshop access");
+        if (owned("copper_helmet") != 1 || owned("iron_sword") != 1 || owned("flint") != 3)
+            throw new IllegalStateException("Restoring progress repeated or lost a quest reward");
     }
 
     private void checkGrinderOutput(boolean unlocked) {
@@ -323,5 +337,9 @@ class EpochProbe {
         var item = stack(id);
         player.getInventory().add(item.copy());
         player.inventoryMenu.broadcastChanges();
+    }
+
+    private int owned(String id) {
+        return player.getInventory().countItem(stack(id).getItem());
     }
 }

@@ -1,6 +1,10 @@
 # AfterHours epochs
 
-Open **Epoch journal** in Minecraft’s Quick Actions menu or type `/trigger ah_journal`. Select an age to see your completed tasks, the next objective, and the requirement for a locked chapter. The AfterHours tab on the Advancements screen shows the full dependency tree. Each completed task awards five experience points once per player.
+Press **J** in a world to open the journal at your first unfinished main age. Main ages run across the top. The charcoal tab sits below the window. Select a quest icon to read a line from the workshop and see what the quest uses. Hover over the node for instructions or an item for its name and quantity. Select the icon under **After** to jump to the prerequisite, even in another age.
+
+Rewards arrive when you complete a quest. Your first bench gives you two sticks for the wooden pick. Fitting the copper head earns a copper helmet. Fitting the iron head earns an iron sword. The press frame gives you a piston for the metal press and five XP. The journal shows each item and its count. A bottle stands for experience points. Completed quests keep their original payout when you upgrade a world.
+
+Press **J** again or **Esc** to close. To change the shortcut, find **Open epoch journal** under **Options → Controls → Key Binds → Gameplay**. Quick Actions and `/trigger ah_journal` also open the journal. The AfterHours tab in vanilla Advancements still shows the full dependency tree.
 
 | Epoch | Workshop milestone |
 | --- | --- |
@@ -34,6 +38,9 @@ For example, a later pack version could open Industrial Automation after the fir
     {
       "id": "rolling_mill",
       "title": "Build a rolling mill",
+      "story": "The rollers draw the first strip of metal across the bench.",
+      "materials": { "techreborn:rolling_machine": 1 },
+      "reward": { "experience": 5 },
       "description": "Use JEI to assemble a rolling machine and bring it to the workshop.",
       "icon": "techreborn:rolling_machine",
       "goal": { "obtain": "techreborn:rolling_machine" }
@@ -42,7 +49,7 @@ For example, a later pack version could open Industrial Automation after the fir
 }
 ```
 
-For magic or another optional pursuit, set `track` to `side` and choose the workshop milestone that opens it. The build rejects any main epoch that depends on a side quest.
+For magic or another optional pursuit, set `track` to `side` and choose the workshop milestone that opens it. The build rejects any main epoch that depends on a side quest. Give every node a short `story` line and item counts in `materials`. Show one working route when equivalent materials exist and explain alternatives in the objective. Set `reward` to an `item` and `count`, an `experience` amount, or both. The build checks item rewards against the same tier gates as recipes.
 
 Use `craft` for a recipe ID, `craft_any` for a list of equivalent recipe IDs, and `obtain` for an item ID. For a machine output, write the objective to match what can be measured. The first grinder quest checks that the player crafted the machine. The coal-dust quest checks that they obtained its product.
 

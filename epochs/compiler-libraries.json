@@ -33,5 +33,25 @@
     "file": "sponge-mixin-0.17.5+mixin.0.8.7.jar",
     "url": "https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar",
     "sha256": "03f0065023bfc3045d71bfb99872451d9ad5a0800a5a0dac34ab8c7d5c134f5d"
+  },
+  {
+    "file": "fabric-loader-0.20.1.jar",
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+    "sha256": "d0c5a082e07410aaff9de7ab196aa6b4236002870f9ba3ad5c1260fcce5110ad"
+  },
+  {
+    "file": "fabric-api-base-2.0.7+fcdff87f5d.jar",
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api-base/2.0.7+fcdff87f5d/fabric-api-base-2.0.7+fcdff87f5d.jar",
+    "sha256": "10123a07d4be3a0317af5a2e1d29a1bd9528927ecbf47d717fc191b9ce5b55e4"
+  },
+  {
+    "file": "fabric-key-mapping-api-v1-2.1.0+eef706a05d.jar",
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-key-mapping-api-v1/2.1.0+eef706a05d/fabric-key-mapping-api-v1-2.1.0+eef706a05d.jar",
+    "sha256": "22d20ee7bbf5d75effcf5a1208c2bf560387736571520593224b853980c4b2cb"
+  },
+  {
+    "file": "fabric-lifecycle-events-v1-4.1.10+ffef5f675d.jar",
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-lifecycle-events-v1/4.1.10+ffef5f675d/fabric-lifecycle-events-v1-4.1.10+ffef5f675d.jar",
+    "sha256": "7d6488d52fff65d7b5b4e1afbecb4fd7b4fca62eb4c8c5b03789fd44f6275aae"
   }
 ]

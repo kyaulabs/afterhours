@@ -9,6 +9,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 public class WorldProbe implements ClientModInitializer {
     private boolean started;
     private boolean journalSeen;
+    private final JournalProbe journal = new JournalProbe();
     private EpochProbe epochs;
     private int seconds;
     private long nextSample;
@@ -37,10 +38,17 @@ public class WorldProbe implements ClientModInitializer {
                 WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions, title);
             return;
         }
-        if (!journalSeen && game.gui.screen() != null && game.gui.screen().getTitle().getString().equals("Pneumatic Age")) {
-            journalSeen = true;
-            System.out.println("AFTERHOURS_JOURNAL_OK");
-            game.gui.setScreen(null);
+        if (game.player != null && seconds >= 3 && !journalSeen) {
+            try {
+                if (journal.visit(game)) {
+                    journalSeen = true;
+                    System.out.println("AFTERHOURS_JOURNAL_OK");
+                }
+            } catch (RuntimeException e) {
+                e.printStackTrace();
+                game.stop();
+                return;
+            }
         }
         if (game.level == null || game.player == null || game.gui.screen() != null) {
             return;
