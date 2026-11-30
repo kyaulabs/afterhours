@@ -48,8 +48,12 @@ class JournalProbe {
             for (var entry : c.getAsJsonArray("quests")) {
                 var quest = entry.getAsJsonObject();
                 click(screen, quest.get("title").getAsString());
+                String story = quest.get("story").getAsString();
+                // The journal has two 224-pixel lines above the material and reward labels.
+                if (screen.getFont().split(net.minecraft.network.chat.Component.literal(story), 224).size() > 2)
+                    throw new IllegalStateException("Flavor text overlaps the materials row: " + story);
                 String detail = screen.getNarrationMessage().getString();
-                for (String part : new String[]{title, quest.get("story").getAsString(), quest.get("description").getAsString(),
+                for (String part : new String[]{title, story, quest.get("description").getAsString(),
                         quest.get("id").getAsString().equals("bench") ? "Available" : "Locked"}) {
                     if (!detail.contains(part)) throw new IllegalStateException("Missing " + part + " in " + detail);
                 }
