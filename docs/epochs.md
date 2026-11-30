@@ -38,7 +38,7 @@ For example, a later pack version could open Industrial Automation after the fir
     {
       "id": "rolling_mill",
       "title": "Build a rolling mill",
-      "story": "The rollers draw the first strip of metal across the bench.",
+      "story": "The first strip curled like a pig's tail. It hangs over the forge.",
       "materials": { "techreborn:rolling_machine": 1 },
       "reward": { "experience": 5 },
       "description": "Use JEI to assemble a rolling machine and bring it to the workshop.",
@@ -49,7 +49,9 @@ For example, a later pack version could open Industrial Automation after the fir
 }
 ```
 
-For magic or another optional pursuit, set `track` to `side` and choose the workshop milestone that opens it. The build rejects any main epoch that depends on a side quest. Give every node a short `story` line and item counts in `materials`. Show one working route when equivalent materials exist and explain alternatives in the objective. Set `reward` to an `item` and `count`, an `experience` amount, or both. The build checks item rewards against the same tier gates as recipes.
+For magic or another optional pursuit, set `track` to `side` and choose the workshop milestone that opens it. The build rejects any main epoch that depends on a side quest.
+
+Write `story` like an item tooltip. A maker's mark, a villager's habit, or a mishap with a familiar block can give an item a past in a line or two. Let a detail turn up again in a later age. Put crafting instructions in the objective and item counts in `materials`. Show one working route when equivalent materials exist and explain alternatives in the objective. Set `reward` to an `item` and `count`, an `experience` amount, or both. The build checks item rewards against the same tier gates as recipes.
 
 Use `craft` for a recipe ID, `craft_any` for a list of equivalent recipe IDs, and `obtain` for an item ID. For a machine output, write the objective to match what can be measured. The first grinder quest checks that the player crafted the machine. The coal-dust quest checks that they obtained its product.
 
