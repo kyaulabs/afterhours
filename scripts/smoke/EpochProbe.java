@@ -9,12 +9,26 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.level.block.CrafterBlock;
 
 /** Exercise the real recipe manager, per-player quest criteria, and journal in a disposable world. */
 class EpochProbe {
     private final MinecraftServer server;
     private final ServerPlayer player;
     private BlockPos grinderPos;
+    private Slot pressOutput;
+    private BlockPos kilnPos;
+    private BlockPos moldMaker;
+    private boolean finished;
+    private static final String EP = "energizedpower:", BC = "redcraft:";
+    private static final String[] DEPLOYER = {"cobblestone","chest","cobblestone",
+            "cobblestone","piston","cobblestone","cobblestone","redstone","cobblestone"};
+    private static final String[] FRAME = {"copper_ingot","techreborn:coal_dust","copper_ingot",
+            "techreborn:coal_dust","techreborn:basic_machine_frame","techreborn:coal_dust",
+            "copper_ingot","techreborn:coal_dust","copper_ingot"};
 
     EpochProbe(MinecraftServer server) {
         this.server = server;
@@ -33,7 +47,8 @@ class EpochProbe {
 
     private ItemStack stack(String name) {
         if (name.isEmpty()) return ItemStack.EMPTY;
-        return new ItemStack(BuiltInRegistries.ITEM.getOptional(Identifier.parse(name)).orElseThrow());
+        return new ItemStack(BuiltInRegistries.ITEM.getOptional(Identifier.parse(name))
+                .orElseThrow(() -> new IllegalStateException("Missing item " + name)));
     }
 
     private void grid(String expected, int width, String... slots) {
@@ -56,14 +71,28 @@ class EpochProbe {
         String plank = "oak_planks", cobble = "cobblestone", iron = "iron_ingot", copper = "copper_ingot";
         String battery = tr + "red_cell_battery", frame = tr + "basic_machine_frame";
         expect("journal", true);
+        try (var gates = getClass().getResourceAsStream("/gates.json");
+             var reader = new java.io.InputStreamReader(gates, java.nio.charset.StandardCharsets.UTF_8)) {
+            for (var group : com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().entrySet()) {
+                for (var entry : group.getValue().getAsJsonArray()) {
+                    var id = entry.getAsString();
+                    if (!id.endsWith(":*")) stack(id);
+                }
+            }
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Could not read installed workshop gates", e);
+        }
         grid(null, 3, cobble,cobble,cobble, "", "stick","", "", "stick","");
         grid(null, 3, iron,iron,iron, iron,"",iron, iron,iron,iron);
         grid(null, 3, battery,frame,"furnace");
-        grid("minecraft:furnace", 3, cobble,cobble,cobble,cobble,"",cobble,cobble,cobble,cobble);
+        grid(null, 3, cobble,cobble,cobble,cobble,"",cobble,cobble,cobble,cobble);
+        grid(null, 3, FRAME);
+        if (crafterHasFrame()) throw new IllegalStateException("Crafter skipped the Electrical Age");
         expect("kiln", false);
         grid("minecraft:crafting_table", 2, plank,plank,plank,plank);
         grid("minecraft:wooden_pickaxe", 3, plank,plank,plank,"","stick","","","stick","");
         grid("minecraft:stone_pickaxe", 3, cobble,cobble,cobble, "", "wooden_pickaxe","");
+        grid("minecraft:furnace", 3, cobble,cobble,cobble,cobble,"",cobble,cobble,cobble,cobble);
         expect("kiln", true);
         expect("charcoal", false);
         collect(copper);
@@ -97,11 +126,197 @@ class EpochProbe {
         player.inventoryMenu.broadcastChanges();
         expect("first_batch", true);
         expect("charcoal", false);
+        checkGrinderOutput(false);
+        checkReturningPlayer();
+        if (!crafterHasFrame()) throw new IllegalStateException("Crafter retained a locked recipe after unlock");
+        checkPersonalGrid();
+        grid(null, 3, "copper_ingot","iron_ingot","copper_ingot","iron_ingot",EP+"silicon_block","iron_ingot",
+                "copper_ingot","iron_ingot","copper_ingot");
+        grid(EP+"crafting/basic_machine_frame", 3, FRAME);
+        String plate = EP+"iron_plate";
+        grid(EP+"crafting/coal_engine", 3, plate,EP+"silicon",plate,EP+"copper_plate",EP+"basic_machine_frame",
+                EP+"copper_plate",plate,"furnace",plate);
+        grid(EP+"crafting/press_mold_maker", 3, "bricks","bricks","bricks","bricks","iron_shovel","bricks",
+                "smooth_stone","smooth_stone","smooth_stone");
+        grid(null, 3, "bricks",EP+"iron_gear","bricks","bricks","techreborn:iron_furnace","bricks",
+                "bricks","copper_ingot","bricks");
+        grid(EP+"crafting/metal_press", 3, plate,"piston",plate,"iron_ingot",EP+"basic_machine_frame","iron_ingot",
+                plate,"techreborn:electronic_circuit",plate);
+        expect("metal_press", true);
+        var engine = grinderPos.east(3);
+        var press = engine.east();
+        moldMaker = grinderPos.south();
+        place(EP+"press_mold_maker", moldMaker);
+        var moldSlots = machineSlots(moldMaker);
+        moldSlots.get(0).set(new ItemStack(stack("clay_ball").getItem(), 9));
+        makeMold("raw_rod_press_mold");
+        if (!moldSlots.get(1).getItem().isEmpty() || moldSlots.get(0).getItem().getCount() != 9)
+            throw new IllegalStateException("Locked mold consumed clay or produced a result");
+        makeMold("raw_gear_press_mold");
+        if (!moldSlots.get(1).getItem().is(stack(EP+"raw_gear_press_mold").getItem()))
+            throw new IllegalStateException("Gear mold unavailable in the Machine Age");
+        var rawMold = new net.minecraft.world.item.crafting.SingleRecipeInput(moldSlots.get(1).getItem());
+        var fired = server.getRecipeManager().getRecipeFor(RecipeType.SMELTING, rawMold, server.overworld())
+                .orElseThrow().value().assemble(rawMold);
+        if (!fired.is(stack(EP+"gear_press_mold").getItem())) throw new IllegalStateException("Cannot fire gear mold");
+        place(EP+"coal_engine", engine);
+        place(EP+"metal_press", press);
+        var engineSlots = machineSlots(engine);
+        engineSlots.get(0).set(new ItemStack(stack("coal").getItem(), 8));
+        var pressSlots = machineSlots(press);
+        pressSlots.get(0).set(new ItemStack(stack(plate).getItem(), 2));
+        pressSlots.get(1).set(fired);
+        pressOutput = pressSlots.get(2);
+        System.out.println("AFTERHOURS_PRESS_STARTED");
+    }
+
+    private boolean crafterHasFrame() {
+        var input = CraftingInput.of(3, 3, java.util.Arrays.stream(FRAME).map(this::stack).toList());
+        return CrafterBlock.getPotentialResults(server.overworld(), input).isPresent();
+    }
+
+    private void makeMold(String item) {
+        var machine = server.overworld().getBlockEntity(moldMaker);
+        try {
+            var craft = machine.getClass().getMethod("craftItem", Identifier.class);
+            craft.invoke(machine, Identifier.parse(EP+"press_mold_maker/"+item));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not operate the mold maker", e);
+        }
+    }
+
+    private void checkReturningPlayer() {
+        var board = server.getScoreboard();
+        var stage = board.getObjective("ah_stage");
+        var workshop = net.minecraft.world.scores.ScoreHolder.forNameOnly("#workshop");
+        int earned = board.getPlayerScoreInfo(player, stage).value();
+        // Alpha 1 saves contain the advancements, but neither of these scores.
+        board.resetSinglePlayerScore(player, stage);
+        board.resetSinglePlayerScore(workshop, stage);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "function afterhours_epochs:poll");
+        if (board.getPlayerScoreInfo(player, stage).value() != earned
+                || board.getPlayerScoreInfo(workshop, stage).value() != earned)
+            throw new IllegalStateException("Returning player lost workshop access");
+    }
+
+    private void checkGrinderOutput(boolean unlocked) {
+        var grinder = server.overworld().getBlockEntity(grinderPos);
+        try {
+            var crafter = grinder.getClass().getMethod("getRecipeCrafter").invoke(grinder);
+            var canFit = crafter.getClass().getMethod("canFitOutput", ItemStack.class, int.class);
+            boolean available = (boolean)canFit.invoke(crafter, stack("techreborn:charcoal_dust"), 1);
+            if (available != unlocked) throw new IllegalStateException("Unexpected grinder output gate");
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Could not check the grinder output slot", e);
+        }
+    }
+
+    private void checkPersonalGrid() {
+        var level = server.overworld();
+        var board = level.getScoreboard();
+        var rank = board.getOrCreatePlayerScore(player, board.getObjective("ah_stage"));
+        int earned = rank.get();
+        try {
+            rank.set(0); // A second player in an already-unlocked workshop.
+            var access = ContainerLevelAccess.create(level, player.blockPosition());
+            var menu = new CraftingMenu(1, player.getInventory(), access);
+            var smith = new net.minecraft.world.inventory.SmithingMenu(2, player.getInventory(), access);
+            smith.getSlot(0).set(stack("netherite_upgrade_smithing_template"));
+            smith.getSlot(1).set(stack("diamond_pickaxe"));
+            smith.getSlot(2).set(stack("netherite_ingot"));
+            smith.createResult();
+            if (!smith.getSlot(3).getItem().isEmpty()) throw new IllegalStateException("Personal smithing bypass");
+            var cutter = new net.minecraft.world.inventory.StonecutterMenu(3, player.getInventory(), access);
+            cutter.getSlot(0).set(stack("stone"));
+            cutter.clickMenuButton(player, 0);
+            if (cutter.getSlot(1).getItem().isEmpty()) throw new IllegalStateException("Ordinary stonecutting is locked");
+            for (int i = 0; i < 9; i++) menu.getInputGridSlots().get(i).set(stack(FRAME[i]));
+            menu.slotsChanged(menu.getInputGridSlots().getFirst().container);
+            if (!menu.getResultSlot().getItem().isEmpty()) throw new IllegalStateException("Personal epoch bypass");
+            rank.set(earned);
+            smith.createResult();
+            if (!smith.getSlot(3).getItem().is(stack("netherite_pickaxe").getItem()))
+                throw new IllegalStateException("Unlocked smithing produced no upgrade");
+            menu.slotsChanged(menu.getInputGridSlots().getFirst().container);
+            if (!menu.getResultSlot().getItem().is(stack(EP+"basic_machine_frame").getItem()))
+                throw new IllegalStateException("Unlocked player could not craft the frame");
+        } finally {
+            rank.set(earned);
+        }
+    }
+
+    private void place(String id, BlockPos pos) {
+        server.overworld().setBlockAndUpdate(pos, BuiltInRegistries.BLOCK.getOptional(
+                Identifier.parse(id)).orElseThrow().defaultBlockState());
+    }
+
+    private List<Slot> machineSlots(BlockPos pos) {
+        var level = server.overworld();
+        var provider = level.getBlockState(pos).getMenuProvider(level, pos);
+        var menu = provider.createMenu(1, player.getInventory(), player);
+        return menu.slots.stream().filter(slot -> slot.container != player.getInventory()).toList();
+    }
+
+    void advanceWorkshop() {
+        if (finished || pressOutput == null) return;
+        if (kilnPos == null) {
+            if (pressOutput.getItem().isEmpty()) return;
+            take(pressOutput, EP+"iron_gear");
+            expect("pressed_gear", true);
+            grid(null, 3, DEPLOYER);
+            grid(null, 3, "bricks","bricks","bricks","bricks","","bricks","bricks","bricks","bricks");
+            grid(BC+"alloy_furnace", 3, "bricks",EP+"iron_gear","bricks","bricks","techreborn:iron_furnace","bricks",
+                    "bricks","copper_ingot","bricks");
+            kilnPos = grinderPos.east(6);
+            place(BC+"alloy_furnace", kilnPos);
+            var slots = machineSlots(kilnPos);
+            // The furnace has nine ingredient slots, then fuel and output.
+            slots.get(0).set(new ItemStack(stack("copper_ingot").getItem(), 3));
+            slots.get(1).set(stack("techreborn:tin_ingot"));
+            slots.get(9).set(stack("coal"));
+            var blockedKiln = kilnPos.south();
+            place(BC+"alloy_furnace", blockedKiln);
+            var blocked = machineSlots(blockedKiln);
+            blocked.get(0).set(stack("stone"));
+            blocked.get(9).set(stack("coal"));
+            System.out.println("AFTERHOURS_ALLOY_STARTED");
+            return;
+        }
+        var output = machineSlots(kilnPos).get(10);
+        if (output.getItem().isEmpty()) return;
+        take(output, BC+"brass_ingot");
+        var blocked = machineSlots(kilnPos.south());
+        if (!blocked.get(0).getItem().is(stack("stone").getItem()) || !blocked.get(10).getItem().isEmpty())
+            throw new IllegalStateException("Alloy furnace made an early stone wafer");
+        expect("brass_batch", true);
+        grid(BC+"pneumatic_tube", 3, BC+"brass_ingot","glass",BC+"brass_ingot");
+        grid(null, 3, "cobblestone","cobblestone","cobblestone","oak_planks","piston","oak_planks",
+                "cobblestone","redstone","cobblestone");
+        grid(BC+"transposer", 3, "cobblestone",BC+"pneumatic_tube","cobblestone","oak_planks","piston","oak_planks",
+                "cobblestone",EP+"iron_gear","cobblestone");
+        expect("transposer", true);
+        checkGrinderOutput(true);
+        grid(BC+"deployer", 3, DEPLOYER);
+        var moldSlots = machineSlots(moldMaker);
+        moldSlots.get(1).set(ItemStack.EMPTY);
+        moldSlots.get(0).set(new ItemStack(stack("clay_ball").getItem(), 16));
+        makeMold("raw_rod_press_mold");
+        if (!moldSlots.get(1).getItem().is(stack(EP+"raw_rod_press_mold").getItem()))
+            throw new IllegalStateException("Rod mold stayed locked after the transposer");
+        expect("charcoal", false);
         collect("charcoal");
         expect("charcoal", true);
         System.out.println("AFTERHOURS_EPOCHS_OK");
-        // Same unprivileged command as the Wood Age button in Quick Actions.
-        server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "trigger ah_journal set 2");
+        finished = true;
+        // Same unprivileged command as the Pneumatic Age button in Quick Actions.
+        server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "trigger ah_journal set 9");
+    }
+
+    private void take(Slot slot, String item) {
+        var result = slot.remove(slot.getItem().getCount());
+        if (!result.is(stack(item).getItem())) throw new IllegalStateException("Expected machine output " + item);
+        player.getInventory().add(result);
+        player.inventoryMenu.broadcastChanges();
     }
 
     private void collect(String id) {

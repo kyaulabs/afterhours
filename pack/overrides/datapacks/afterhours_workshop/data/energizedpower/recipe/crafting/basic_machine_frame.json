@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "D": "techreborn:coal_dust",
+    "F": "techreborn:basic_machine_frame"
+  },
+  "pattern": [
+    "CDC",
+    "DFD",
+    "CDC"
+  ],
+  "result": {
+    "id": "energizedpower:basic_machine_frame"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "wooden_pick": [
+    "minecraft:stone_pickaxe",
+    "minecraft:stone_shovel",
+    "minecraft:stone_axe",
+    "minecraft:stone_hoe",
+    "minecraft:stone_sword",
+    "minecraft:stone_spear"
+  ],
+  "stone_pick": [
+    "minecraft:furnace"
+  ],
+  "kiln": [
+    "minecraft:copper_pickaxe",
+    "minecraft:copper_shovel",
+    "minecraft:copper_axe",
+    "minecraft:copper_hoe",
+    "minecraft:copper_sword",
+    "minecraft:copper_spear",
+    "minecraft:copper_helmet",
+    "minecraft:copper_chestplate",
+    "minecraft:copper_leggings",
+    "minecraft:copper_boots"
+  ],
+  "copper_pick": [
+    "minecraft:iron_pickaxe",
+    "minecraft:iron_shovel",
+    "minecraft:iron_axe",
+    "minecraft:iron_hoe",
+    "minecraft:iron_sword",
+    "minecraft:iron_spear",
+    "minecraft:iron_helmet",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_leggings",
+    "minecraft:iron_boots"
+  ],
+  "iron_pick": [
+    "minecraft:golden_pickaxe",
+    "minecraft:golden_shovel",
+    "minecraft:golden_axe",
+    "minecraft:golden_hoe",
+    "minecraft:golden_sword",
+    "minecraft:golden_spear",
+    "minecraft:diamond_pickaxe",
+    "minecraft:diamond_shovel",
+    "minecraft:diamond_axe",
+    "minecraft:diamond_hoe",
+    "minecraft:diamond_sword",
+    "minecraft:diamond_spear",
+    "minecraft:netherite_pickaxe",
+    "minecraft:netherite_shovel",
+    "minecraft:netherite_axe",
+    "minecraft:netherite_hoe",
+    "minecraft:netherite_sword",
+    "minecraft:netherite_spear",
+    "techreborn:iron_furnace",
+    "techreborn:basic_machine_frame",
+    "techreborn:refined_iron_ingot",
+    "techreborn:copper_cable",
+    "techreborn:insulated_copper_cable",
+    "techreborn:rubber",
+    "techreborn:sap",
+    "techreborn:treetap",
+    "techreborn:lead_ingot",
+    "techreborn:red_cell_battery",
+    "techreborn:electronic_circuit",
+    "minecraft:golden_helmet",
+    "minecraft:golden_chestplate",
+    "minecraft:golden_leggings",
+    "minecraft:golden_boots",
+    "minecraft:diamond_helmet",
+    "minecraft:diamond_chestplate",
+    "minecraft:diamond_leggings",
+    "minecraft:diamond_boots",
+    "minecraft:netherite_helmet",
+    "minecraft:netherite_chestplate",
+    "minecraft:netherite_leggings",
+    "minecraft:netherite_boots"
+  ],
+  "iron_furnace": [
+    "techreborn:solid_fuel_generator"
+  ],
+  "generator": [
+    "techreborn:grinder"
+  ],
+  "grinder": [
+    "techreborn:coal_dust"
+  ],
+  "first_batch": [
+    "energizedpower:basic_machine_frame",
+    "energizedpower:coal_engine",
+    "energizedpower:press_mold_maker",
+    "energizedpower:raw_gear_press_mold",
+    "energizedpower:gear_press_mold",
+    "energizedpower:wooden_hammer",
+    "energizedpower:stone_hammer",
+    "energizedpower:copper_hammer",
+    "energizedpower:iron_hammer",
+    "energizedpower:iron_plate",
+    "energizedpower:copper_plate",
+    "energizedpower:silicon",
+    "energizedpower:copper_wire",
+    "energizedpower:cable_insulator",
+    "energizedpower:copper_cable",
+    "energizedpower:tin_ingot",
+    "techreborn:tin_ingot"
+  ],
+  "press_frame": [
+    "energizedpower:metal_press"
+  ],
+  "metal_press": [
+    "energizedpower:iron_gear"
+  ],
+  "pressed_gear": [
+    "redcraft:alloy_furnace",
+    "redcraft:tin_ingot"
+  ],
+  "alloy_kiln": [
+    "redcraft:brass_ingot"
+  ],
+  "brass_batch": [
+    "redcraft:pneumatic_tube"
+  ],
+  "air_tubes": [
+    "redcraft:transposer"
+  ],
+  "transposer": [
+    "energizedpower:*",
+    "redcraft:*",
+    "techreborn:*"
+  ]
+}

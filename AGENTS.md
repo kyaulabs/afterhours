@@ -78,6 +78,10 @@ Explicit user instructions for this task override the defaults below.
 
 ### Testing
 
+- Integrate each new gameplay mod into the existing recipe and quest progression.
+  Audit stock, alternate, tagged, machine and automated recipes for epoch skips.
+  Verify locked and unlocked outcomes in game before merging a progression change.
+
 - Automate Minecraft checks when mods, world generation, graphics or pack settings change.
   Build the archive and run `scripts/smoke_prism.py` against a cached Prism instance.
   Use a disposable single-player world, check the active renderer and settings, and

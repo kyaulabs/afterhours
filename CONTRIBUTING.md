@@ -5,9 +5,10 @@ Start from `develop`. Use a conventional commit type, your username, six random 
 ## Test a pack change
 
 1. Update the pinned entry in `pack/modrinth.index.json` and edit any affected client overrides. Keep saves, launcher identities, generated caches, and third-party archives outside the source tree.
-2. Run `python scripts/build.py --verify-downloads` with Python 3.11 or newer. The builder checks both upstream hashes and the byte count before creating the archive and checksum.
-3. For gameplay or rendering changes, run `python scripts/smoke_prism.py "<Prism instance directory>" --size 3440x1440` on the reference PC. The Windows runner uses the instance's cached jars and Prism Java 25 JDK. It opens a temporary single-player world, samples the spawn in clear weather and rain, then closes the game. Results and startup diagnostics are in `dist/smoke.log`. To check a different display, pass its resolution.
-4. Open a PR into `develop` with the supplied template. Record the build result, the settings the game actually loaded, and the outcome of the affected gameplay check.
+2. For each new gameplay mod, choose where it enters the existing workshop. Use materials or machines from the preceding epoch in its recipes and use its output in a later process. Audit default and alternate routes, including shared item tags, bulk recipes, machine recipes, and automated crafting. Record protected outputs and their prerequisites in `epochs/gates.json`. Test a locked recipe with all ingredients present, then unlock it and test the working route. For a client utility, check that it introduces no survival recipes.
+3. Run `python scripts/build.py --verify-downloads` with Python 3.11 or newer and a Java 25 JDK. The builder verifies the upstream downloads and compiles the epoch recipe checks before creating the archive and checksum.
+4. For gameplay or rendering changes, run `python scripts/smoke_prism.py "<Prism instance directory>" --download-missing --size 3440x1440` on the reference PC. The Windows runner uses the instance's cached jars and Prism Java 25 JDK. It opens a temporary single-player world, samples the spawn in clear weather and rain, then closes the game. Results and startup diagnostics are in `dist/smoke.log`. To check a different display, pass its resolution.
+5. Open a PR into `develop` with the supplied template. Record the build result, the settings the game actually loaded, and the outcome of the affected gameplay check.
 
 ## Cut a release
 

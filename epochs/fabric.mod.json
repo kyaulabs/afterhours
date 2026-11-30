@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "afterhours_epochs",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-alpha.2",
   "name": "AfterHours Epochs",
   "description": "The AfterHours workshop journal, technology quests and crafting progression.",
   "authors": [
@@ -12,6 +12,12 @@
     "minecraft": "26.3",
     "fabricloader": ">=0.20.1",
     "fabric-api": "*",
-    "techreborn": "6.2.2"
-  }
+    "techreborn": "6.2.2",
+    "energizedpower": ">=3.0.11",
+    "redcraft": "0.1.0-alpha.2",
+    "java": ">=25"
+  },
+  "mixins": [
+    "afterhours_epochs.mixins.json"
+  ]
 }
