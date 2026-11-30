@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bricks",
+    "G": "energizedpower:iron_gear",
+    "F": "techreborn:iron_furnace",
+    "C": "minecraft:copper_ingot"
+  },
+  "pattern": [
+    "BGB",
+    "BFB",
+    "BCB"
+  ],
+  "result": {
+    "id": "redcraft:alloy_furnace"
+  }
+}

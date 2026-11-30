@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "#c:plates/iron",
+    "P": "minecraft:piston",
+    "F": "minecraft:iron_ingot",
+    "B": "energizedpower:basic_machine_frame",
+    "C": "techreborn:electronic_circuit"
+  },
+  "pattern": [
+    "IPI",
+    "FBF",
+    "ICI"
+  ],
+  "result": {
+    "id": "energizedpower:metal_press"
+  }
+}

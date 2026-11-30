@@ -37,7 +37,7 @@ public class WorldProbe implements ClientModInitializer {
                 WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions, title);
             return;
         }
-        if (!journalSeen && game.gui.screen() != null && game.gui.screen().getTitle().getString().equals("Wood Age")) {
+        if (!journalSeen && game.gui.screen() != null && game.gui.screen().getTitle().getString().equals("Pneumatic Age")) {
             journalSeen = true;
             System.out.println("AFTERHOURS_JOURNAL_OK");
             game.gui.setScreen(null);
@@ -51,16 +51,19 @@ public class WorldProbe implements ClientModInitializer {
         }
         nextSample = now + 800_000_000L;
         seconds++;
-        if (seconds == 8 || seconds == 42) {
+        if (seconds == 8 || (seconds >= 42 && !journalSeen)) {
             boolean setup = seconds == 8;
+            boolean collect = seconds == 42;
             var server = game.getSingleplayerServer();
             server.execute(() -> {
                 try {
                     if (setup) {
                         epochs = new EpochProbe(server);
                         epochs.run();
-                    } else {
+                    } else if (collect) {
                         epochs.collectWorkshopOutput();
+                    } else {
+                        epochs.advanceWorkshop();
                     }
                 } catch (Throwable failure) {
                     failure.printStackTrace();
@@ -73,14 +76,17 @@ public class WorldProbe implements ClientModInitializer {
             server.execute(() -> server.getCommands().performPrefixedCommand(
                 server.createCommandSourceStack(), "weather rain"));
         }
-        if ((seconds >= 25 && seconds < 45) || seconds >= 65) {
+        if ((seconds >= 25 && seconds < 45) || (seconds >= 65 && seconds < 85)) {
             System.out.printf("AFTERHOURS_SAMPLE %s %d %dx%d %d %d%n",
                 seconds < 45 ? "clear" : "rain", game.getFps(),
                 game.getWindow().getWidth(), game.getWindow().getHeight(),
                 game.options.renderDistance().get(), game.options.simulationDistance().get());
         }
-        if (seconds == 84) {
+        if (seconds >= 84 && journalSeen) {
             System.out.println("AFTERHOURS_WORLD_OK");
+            game.stop();
+        } else if (seconds == 160) {
+            System.err.println("Workshop or journal did not finish before the smoke deadline");
             game.stop();
         }
     }

@@ -45,9 +45,9 @@ def check_files(index, verify_downloads):
                 raise ValueError(f"Invalid {algo} for {name}")
         url, = entry["downloads"]
         parts = urlsplit(url)
-        if (parts.scheme != "https" or parts.netloc != "cdn.modrinth.com"
+        if (parts.scheme != "https" or parts.netloc not in {"cdn.modrinth.com", "edge.forgecdn.net"}
                 or unquote(parts.path.split("/")[-1]) != path.name or entry["fileSize"] <= 0):
-            raise ValueError(f"Invalid Modrinth download for {name}")
+            raise ValueError(f"Invalid upstream download for {name}")
         if verify_downloads:
             request = Request(url, headers={"User-Agent": "kyaulabs/afterhours pack verification"})
             with urlopen(request, timeout=60) as response:

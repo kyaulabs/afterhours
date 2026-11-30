@@ -4,11 +4,13 @@ import io
 import json
 import re
 from zipfile import ZipFile, ZipInfo
+from epoch_runtime import compile_runtime
 
 
 NS = "afterhours_epochs"
 ID = re.compile(r"[a-z][a-z0-9_]*")
 RESOURCE = re.compile(r"[a-z0-9_.-]+:[a-z0-9_./-]+")
+GATED_OUTPUT = re.compile(r"[a-z0-9_.-]+:(?:\*|[a-z0-9_./-]+)")
 ROOT = "journal"
 
 
@@ -40,7 +42,7 @@ def evidence(goal):
     return {"trigger": "minecraft:recipe_crafted", "conditions": {"recipes": value}}
 
 
-def compile_journal(chapters):
+def compile_journal(chapters, gates):
     data = {}
 
     def emit(kind, name, value, namespace=NS):
@@ -53,8 +55,10 @@ def compile_journal(chapters):
     emit("tags/dialog", "quick_actions", {"values": [f"{NS}:journal"]}, "minecraft")
     emit("tags/function", "load", {"values": [f"{NS}:load"]}, "minecraft")
     emit("function", "load", ["scoreboard objectives add ah_journal trigger",
+                               "scoreboard objectives add ah_stage dummy",
                                f"schedule function {NS}:poll 1t replace"])
-    emit("function", "poll", [f"execute as @a[scores={{ah_journal=1..}}] run function {NS}:open",
+    emit("function", "poll", [f"execute as @a unless score @s ah_stage matches 0.. run function {NS}:check",
+                              f"execute as @a[scores={{ah_journal=1..}}] run function {NS}:open",
                               "scoreboard players enable @a ah_journal", f"schedule function {NS}:poll 5t replace"])
     emit("function", "welcome", [
         "scoreboard players enable @s ah_journal",
@@ -63,7 +67,7 @@ def compile_journal(chapters):
     ])
     emit("advancement", ROOT, {"criteria": {"joined": {"trigger": "minecraft:tick"}},
          "display": {"icon": {"id": "minecraft:crafting_table"}, "title": "AfterHours Epochs",
-                     "description": "Build a workshop from wood tools to electrical machines.",
+                     "description": "Build a workshop from wood tools to pneumatic automation.",
                      "background": "minecraft:gui/advancements/backgrounds/stone", "show_toast": False,
                      "announce_to_chat": False}, "rewards": {"function": f"{NS}:welcome"}})
     owners = {ROOT: "main"}
@@ -130,6 +134,18 @@ def compile_journal(chapters):
         emit("function", "show/" + cid, choose)
     if not previous_main:
         raise ValueError("Expected at least one main technology epoch")
+    main_quests = [q["id"] for c in chapters if c["track"] == "main" for q in c["quests"]]
+    if list(gates) != [q for q in main_quests if q in gates]:
+        raise ValueError("Recipe gates must name main quests in progression order")
+    seen = set()
+    checks.append("scoreboard players set @s ah_stage 0")
+    for rank, (quest, items) in enumerate(gates.items(), 1):
+        for item in items:
+            if item in seen or not GATED_OUTPUT.fullmatch(item):
+                raise ValueError(f"Invalid or repeated gated output: {item}")
+            seen.add(item)
+        checks.append(f"execute if entity {selector({quest: True})} run scoreboard players set @s ah_stage {rank}")
+    checks.append("scoreboard players operation #workshop ah_stage > @s ah_stage")
     emit("function", "check", checks)
     emit("function", "open", dispatch + ["scoreboard players set @s ah_journal 0"])
     emit("dialog", "journal", {"type": "minecraft:multi_action", "title": "AfterHours Epochs",
@@ -140,8 +156,11 @@ def compile_journal(chapters):
 
 
 def build_epochs(source):
-    entries = compile_journal(json.loads((source / "chapters.json").read_text(encoding="utf-8")))
-    entries["fabric.mod.json"] = (source / "fabric.mod.json").read_bytes().replace(b"\r\n", b"\n")
+    gates = json.loads((source / "gates.json").read_text(encoding="utf-8"))
+    entries = compile_journal(json.loads((source / "chapters.json").read_text(encoding="utf-8")), gates)
+    for name in ("fabric.mod.json", "afterhours_epochs.mixins.json", "gates.json"):
+        entries[name] = (source / name).read_bytes().replace(b"\r\n", b"\n")
+    entries.update(compile_runtime(source))
     output = io.BytesIO()
     with ZipFile(output, "w") as archive:
         for name, content in sorted(entries.items()):

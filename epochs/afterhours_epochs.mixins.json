@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "net.kyaulabs.afterhours.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "CraftingMenuMixin",
+    "PressMoldMakerMixin",
+    "RebornCrafterMixin",
+    "RecipeCacheMixin",
+    "RecipeMapMixin",
+    "RecipeManagerMixin",
+    "SmithingMenuMixin",
+    "StonecutterMenuMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

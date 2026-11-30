@@ -157,5 +157,84 @@
         }
       }
     ]
+  },
+  {
+    "id": "machine_shop",
+    "title": "Machine Age",
+    "track": "main",
+    "requires": "first_batch",
+    "quests": [
+      {
+        "id": "press_frame",
+        "title": "Build a press frame",
+        "description": "Fit four copper ingots and four portions of Tech Reborn coal dust around a Tech Reborn basic machine frame. This frame fits Energized Power machines.",
+        "icon": "energizedpower:basic_machine_frame",
+        "goal": {
+          "craft": "energizedpower:crafting/basic_machine_frame"
+        }
+      },
+      {
+        "id": "metal_press",
+        "title": "Assemble the metal press",
+        "description": "Fit the new frame with a piston, iron plates, two iron ingots and a Tech Reborn electronic circuit. Power the press with an Energized Power coal engine.",
+        "icon": "energizedpower:metal_press",
+        "goal": {
+          "craft": "energizedpower:crafting/metal_press"
+        }
+      },
+      {
+        "id": "pressed_gear",
+        "title": "Stamp an iron gear",
+        "description": "Use four clay balls in the press mold maker and fire the raw gear mold in a furnace. Fit the mold to the powered press, feed it two iron plates and collect the gear.",
+        "icon": "energizedpower:iron_gear",
+        "goal": {
+          "obtain": "energizedpower:iron_gear"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pneumatics",
+    "title": "Pneumatic Age",
+    "track": "main",
+    "requires": "pressed_gear",
+    "quests": [
+      {
+        "id": "alloy_kiln",
+        "title": "Line an alloy furnace",
+        "description": "Surround a Tech Reborn iron furnace with six brick blocks, an Energized Power iron gear and a copper ingot. Keep the press running for the next gear.",
+        "icon": "redcraft:alloy_furnace",
+        "goal": {
+          "craft": "redcraft:alloy_furnace"
+        }
+      },
+      {
+        "id": "brass_batch",
+        "title": "Cast a batch of brass",
+        "description": "Fuel the Blue Craft alloy furnace. Alloy three copper ingots with one tin ingot and take the brass.",
+        "icon": "redcraft:brass_ingot",
+        "goal": {
+          "obtain": "redcraft:brass_ingot"
+        }
+      },
+      {
+        "id": "air_tubes",
+        "title": "Make pneumatic tubes",
+        "description": "Place clear glass between two Blue Craft brass ingots in a row to make eight tubes.",
+        "icon": "redcraft:pneumatic_tube",
+        "goal": {
+          "craft": "redcraft:pneumatic_tube"
+        }
+      },
+      {
+        "id": "transposer",
+        "title": "Build a transposer",
+        "description": "Use a pneumatic tube, a pressed iron gear, a piston, planks and cobblestone. Pulse the transposer with redstone to move items into a tube.",
+        "icon": "redcraft:transposer",
+        "goal": {
+          "craft": "redcraft:transposer"
+        }
+      }
+    ]
   }
 ]

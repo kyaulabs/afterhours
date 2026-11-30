@@ -1,9 +1,9 @@
 {
   "formatVersion": 1,
   "game": "minecraft",
-  "versionId": "0.2.0-alpha.1",
+  "versionId": "0.2.0-alpha.2",
   "name": "AfterHours",
-  "summary": "A technology questline from a wooden workbench to an electric workshop, with Complementary Unbound.",
+  "summary": "A technology questline from wood tools to metal pressing and pneumatic automation, with Complementary Unbound.",
   "files": [
     {
       "path": "mods/AmbientSounds_FABRIC_v6.3.11_mc26.3.jar",
@@ -34,6 +34,21 @@
         "https://cdn.modrinth.com/data/EsAfCjCV/versions/PHjDtQay/appleskin-fabric-mc26.3-3.0.10.jar"
       ],
       "fileSize": 180194
+    },
+    {
+      "path": "mods/bluecraft3-0.1.0-alpha.2-mc26.3-fabric.jar",
+      "hashes": {
+        "sha1": "0527f8cd7a6ac045e670f0b20cb14deff0eadd93",
+        "sha512": "247d972666c67d6ad2d62d72ac1f8a7d77d396d4d6121936d7b218a078fdce307978ba770f91ecffdbe31e3184cb3d5639d819f6a7fd1fc2ced3b168b6a41d39"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://edge.forgecdn.net/files/9564/510/bluecraft3-0.1.0-alpha.2-mc26.3-fabric.jar"
+      ],
+      "fileSize": 3342971
     },
     {
       "path": "mods/c2me-fabric-mc26.3-0.4.2-alpha.0.124.jar",
@@ -139,6 +154,21 @@
         "https://cdn.modrinth.com/data/UVtY3ZAC/versions/uZf2qbql/EnchantmentDescriptions-fabric-MC26.3-26.3.0.2.jar"
       ],
       "fileSize": 81219
+    },
+    {
+      "path": "mods/energizedpower-3.0.11+26.3.x-fabric.jar",
+      "hashes": {
+        "sha1": "81289f22ddc321ce705b312f3452521af23cd19f",
+        "sha512": "ee67150330ec6adb08e0c92caad707b64db9da8964d63b5b5c9857f3941aab11b76b3eca4b83a5ea7ddc8b026192a89bf70f04cc6db36abc06c3590bf53dd071"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/6pku8gW1/versions/pUGKenTt/energizedpower-3.0.11%2B26.3.x-fabric.jar"
+      ],
+      "fileSize": 6450760
     },
     {
       "path": "mods/entity_model_features-3.3.12-26.3-fabric.jar",

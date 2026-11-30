@@ -9,7 +9,7 @@
 
 ## About
 
-AfterHours is a Fabric modpack for Minecraft Java 26.3. Between visits to Dungeons and Taverns structures, build a workshop through five ages. Keep your first wooden pick. You’ll refit it with stone, copper, and iron, then use your iron furnace to build a Tech Reborn generator and power your first grinder. Charcoal burning opens as an optional project along the way. [Epochs and workshop recipes](docs/epochs.md)
+AfterHours is a Fabric modpack for Minecraft Java 26.3. Keep your first wooden pick. You’ll refit it with stone, copper, and iron, then use your iron furnace to build a Tech Reborn generator. In the `0.2.0-alpha.2` development build, coal dust from your grinder goes into an Energized Power machine frame. Your metal press then stamps gears for a Blue Craft 3 alloy furnace and transposer. Charcoal burning is optional throughout. [Epochs and workshop recipes](docs/epochs.md)
 
 ## Play
 
@@ -22,7 +22,7 @@ The starting profile uses Complementary Unbound High through Iris and OpenGL, wi
 
 ## Build
 
-Run `python scripts/build.py --verify-downloads` with Python 3.11 or newer. The importable pack and its SHA-256 checksum appear in `dist/`. The manifest pins Minecraft, Fabric Loader, and each upstream download. Client settings live in `pack/client-overrides/`.
+Run `python scripts/build.py --verify-downloads` with Python 3.11 or newer and a Java 25 JDK on `PATH` or in `JAVA_HOME`. The importable pack and its SHA-256 checksum appear in `dist/`. The manifest pins Minecraft, Fabric Loader, and each upstream download. Client settings live in `pack/client-overrides/`.
 
 Pull requests build and check the Prism import. To publish, merge a `release/X.Y.Z` PR into `main`. For example, merging `release/0.2.0` with manifest version `0.2.0-alpha.1` tags the merge commit as `v0.2.0-alpha.1` and publishes the import and checksum as a GitHub prerelease. The bot then opens a PR from `main` back into `develop` and merges it after maintainer approval and a successful build. [Development and release instructions](CONTRIBUTING.md)
 
