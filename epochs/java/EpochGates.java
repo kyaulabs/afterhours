@@ -67,7 +67,7 @@ public final class EpochGates {
 
     public static <I extends RecipeInput> boolean available(Recipe<I> recipe, I input, Level level) {
         if (!(level instanceof ServerLevel server)) return true;
-        var type = recipe.getType();
+        RecipeType<?> type = recipe.getType();
         if (type != RecipeType.CRAFTING && type != RecipeType.SMELTING && type != RecipeType.BLASTING
                 && type != RecipeType.SMOKING && type != RecipeType.CAMPFIRE_COOKING
                 && type != RecipeType.STONECUTTING && type != RecipeType.SMITHING) {
