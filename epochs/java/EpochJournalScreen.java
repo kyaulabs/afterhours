@@ -79,7 +79,7 @@ public final class EpochJournalScreen extends Screen {
             iconButton(left + edge.getX(index), top + edge.getY(index), edge.getWidth(), edge.getHeight(),
                     label, label + " · " + count(c) + "/" + c.quests().size(), () -> select(c, null),
                     (g, x, y) -> {
-                        edge.extractRenderState(g, left, top, c == chapter, index);
+                        edge.extractRenderState(g, x, y, c == chapter, index);
                         edge.extractIcon(g, left, top, index, icon);
                     });
         }
@@ -228,7 +228,7 @@ public final class EpochJournalScreen extends Screen {
             message.append(" Requires " + q.title() + ".");
         selected.materials().forEach((id, n) -> message.append(" " + n + " × ").append(JournalBook.item(id).getHoverName()));
         var reward = selected.reward();
-        message.append(". Reward: ");
+        message.append(". Earns ");
         if (reward.item() != null) message.append(reward.count() + " × ").append(JournalBook.item(reward.item()).getHoverName());
         if (reward.experience() > 0) message.append(" " + reward.experience() + " experience points");
         return message;

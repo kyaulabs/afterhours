@@ -93,7 +93,8 @@ class EpochProbe {
         int sticks = owned("stick");
         grid("minecraft:crafting_table", 2, plank,plank,plank,plank);
         if (owned("stick") != sticks + 2 || player.totalExperience != startingXp)
-            throw new IllegalStateException("The workbench must pay only two sticks");
+            throw new IllegalStateException("Workbench paid " + (owned("stick") - sticks)
+                    + " sticks and " + (player.totalExperience - startingXp) + " XP");
         grid("minecraft:crafting_table", 2, plank,plank,plank,plank);
         if (owned("stick") != sticks + 2) throw new IllegalStateException("Repeated item reward");
         grid("minecraft:wooden_pickaxe", 3, plank,plank,plank,"","stick","","","stick","");

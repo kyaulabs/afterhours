@@ -118,7 +118,7 @@ def compile_journal(chapters, gates):
                 table = "rewards/" + qid
                 emit("loot_table", table, {"type": "minecraft:advancement_reward", "pools": [{
                     "rolls": 1, "entries": [{"type": "minecraft:item", "name": item,
-                        "functions": [{"function": "minecraft:set_count", "count": count}]}]}]})
+                        "modifier": {"type": "minecraft:set_count", "count": count}}]}]})
                 grant["loot"] = [f"{NS}:{table}"]
             emit("advancement", qid, {"parent": f"{NS}:{prev}", "criteria": {"complete": {"trigger": "minecraft:impossible"}},
                  "display": {"icon": {"id": quest["icon"]}, "title": quest["title"], "description": quest["description"],

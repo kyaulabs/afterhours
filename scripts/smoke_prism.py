@@ -172,8 +172,9 @@ def run(args, tmp):
         if len(samples) != 20:
             raise ValueError(f"Expected 20 {weather} samples at the configured resolution and distances. See {log}")
         print(f"{weather}: median {statistics.median(samples):g} FPS, range {min(samples)}-{max(samples)}")
-    screenshot, = (game / "screenshots").glob("*.png")
-    shutil.copyfile(screenshot, DIST / "journal.png")
+    for chapter in ("wood", "iron", "charcoal", "pneumatics"):
+        name = f"journal-{chapter}.png"
+        shutil.copyfile(game / "screenshots" / name, DIST / name)
 
 
 if __name__ == "__main__":

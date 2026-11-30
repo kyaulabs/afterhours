@@ -35,6 +35,10 @@ class JournalProbe {
             return false;
         }
         if (screen == null || !screen.getTitle().getString().equals("Epoch journal")) return false;
+        if (!closed && visited > 0) {
+            String prior = chapters.get(visited - 1).getAsJsonObject().get("id").getAsString();
+            if (prior.equals("wood") || prior.equals("iron") || prior.equals("charcoal")) capture(game, prior);
+        }
         if (visited < chapters.size()) {
             var c = chapters.get(visited++).getAsJsonObject();
             String title = c.get("title").getAsString();
@@ -50,7 +54,7 @@ class JournalProbe {
                     if (!detail.contains(part)) throw new IllegalStateException("Missing " + part + " in " + detail);
                 }
                 var reward = quest.getAsJsonObject("reward");
-                String grant = detail.substring(detail.lastIndexOf("Reward:"));
+                String grant = detail.substring(detail.lastIndexOf(". Earns "));
                 if (reward.has("item")) {
                     var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
                             net.minecraft.resources.Identifier.parse(reward.get("item").getAsString())).orElseThrow();
@@ -60,7 +64,12 @@ class JournalProbe {
                 if (reward.has("experience") != grant.contains("experience points"))
                     throw new IllegalStateException("Incorrect XP reward " + grant);
             }
+            click(screen, c.getAsJsonArray("quests").get(0).getAsJsonObject().get("title").getAsString());
         } else if (!closed) {
+            click(screen, "Line an alloy furnace");
+            click(screen, "Stamp an iron gear");
+            if (!screen.getNarrationMessage().getString().contains("Machine Age. Stamp an iron gear"))
+                throw new IllegalStateException("The prerequisite did not open its quest in the Machine Age");
             screen.keyPressed(new KeyEvent(InputConstants.KEY_J, 0, 0));
             if (game.gui.screen() != null) throw new IllegalStateException("J did not close the journal");
             closed = true;
@@ -73,7 +82,7 @@ class JournalProbe {
                 click(screen, "Cast a batch of brass");
                 inspected = true;
             } else if (!captured) {
-                Screenshot.grab(game, false);
+                capture(game, "pneumatics");
                 captured = true;
             } else {
                 screen.onClose();
@@ -81,6 +90,11 @@ class JournalProbe {
             }
         }
         return false;
+    }
+
+    private void capture(Minecraft game, String chapter) {
+        Screenshot.grab(game.gameDirectory, "journal-" + chapter + ".png", game.gameRenderer.mainRenderTarget(), 1,
+                result -> System.out.println("Journal screenshot " + chapter + " " + result.getString()));
     }
 
     private void click(Screen screen, String label) {
