@@ -7,6 +7,9 @@
     "quests": [
       {
         "id": "bench",
+        "reward": { "item": "minecraft:stick", "count": 2 },
+        "story": "Four planks give your tools a place of their own.",
+        "materials": { "minecraft:oak_planks": 4 },
         "title": "Build a workbench",
         "description": "Craft a table from four planks. Set it down to use the full crafting grid.",
         "icon": "minecraft:crafting_table",
@@ -16,6 +19,9 @@
       },
       {
         "id": "wooden_pick",
+        "reward": { "experience": 5 },
+        "story": "The first handle still smells of fresh-cut wood.",
+        "materials": { "minecraft:oak_planks": 3, "minecraft:stick": 2 },
         "title": "Make your first pick",
         "description": "Craft a wooden pickaxe. Keep it for the stone upgrade. A used pick works.",
         "icon": "minecraft:wooden_pickaxe",
@@ -33,6 +39,9 @@
     "quests": [
       {
         "id": "stone_pick",
+        "reward": { "experience": 5 },
+        "story": "A heavier head fits the same worn handle.",
+        "materials": { "minecraft:cobblestone": 3, "minecraft:wooden_pickaxe": 1 },
         "title": "Fit a stone head",
         "description": "Lay three cobblestone, blackstone or cobbled deepslate across the top row. Put your wooden pick underneath the middle stone.",
         "icon": "minecraft:stone_pickaxe",
@@ -42,6 +51,9 @@
       },
       {
         "id": "kiln",
+        "reward": { "item": "minecraft:coal", "count": 2 },
+        "story": "Bank the coals. This fire has walls now.",
+        "materials": { "minecraft:cobblestone": 8 },
         "title": "Build the furnace",
         "description": "Craft a furnace from eight pieces of stone suitable for a furnace. You will reuse a furnace when you build the iron workshop.",
         "icon": "minecraft:furnace",
@@ -59,6 +71,9 @@
     "quests": [
       {
         "id": "first_copper",
+        "reward": { "experience": 5 },
+        "story": "A bead of copper cools on the furnace lip.",
+        "materials": { "minecraft:raw_copper": 1, "minecraft:furnace": 1 },
         "title": "Smelt your first copper",
         "description": "Mine raw copper with a stone pick and smelt it. Carry a copper ingot.",
         "icon": "minecraft:copper_ingot",
@@ -68,6 +83,9 @@
       },
       {
         "id": "copper_pick",
+        "reward": { "item": "minecraft:copper_helmet", "count": 1 },
+        "story": "Copper leaves a red streak across the old bench.",
+        "materials": { "minecraft:copper_ingot": 3, "minecraft:stone_pickaxe": 1 },
         "title": "Work a copper head",
         "description": "Place three copper ingots across the top row and a stone pick under the middle ingot.",
         "icon": "minecraft:copper_pickaxe",
@@ -85,6 +103,9 @@
     "quests": [
       {
         "id": "iron_pick",
+        "reward": { "item": "minecraft:iron_sword", "count": 1 },
+        "story": "The handle is smooth where your thumb rests. It takes iron next.",
+        "materials": { "minecraft:iron_ingot": 3, "minecraft:copper_pickaxe": 1 },
         "title": "Fit an iron head",
         "description": "Upgrade a copper pick at the crafting table with a row of three iron ingots.",
         "icon": "minecraft:iron_pickaxe",
@@ -94,6 +115,9 @@
       },
       {
         "id": "iron_furnace",
+        "reward": { "item": "minecraft:redstone", "count": 2, "experience": 5 },
+        "story": "The old hearth stays. You give it an iron jacket.",
+        "materials": { "minecraft:furnace": 1, "minecraft:copper_ingot": 1, "minecraft:iron_ingot": 5 },
         "title": "Line the furnace",
         "description": "Fit a furnace with five iron ingots and a copper lining, or add the copper lining to a blast furnace. JEI shows both patterns.",
         "icon": "techreborn:iron_furnace",
@@ -114,6 +138,9 @@
     "quests": [
       {
         "id": "generator",
+        "reward": { "item": "minecraft:flint", "count": 3 },
+        "story": "Coal catches, and the wire beside the hearth hums.",
+        "materials": { "techreborn:iron_furnace": 1, "techreborn:basic_machine_frame": 1, "techreborn:red_cell_battery": 1 },
         "title": "Build a generator",
         "description": "Combine your iron furnace, a basic machine frame and a red cell battery. Find the frame and battery in JEI.",
         "icon": "techreborn:solid_fuel_generator",
@@ -123,6 +150,9 @@
       },
       {
         "id": "grinder",
+        "reward": { "experience": 5 },
+        "story": "Flint teeth chatter as the generator takes the load.",
+        "materials": { "minecraft:flint": 3, "minecraft:cobblestone": 2, "techreborn:basic_machine_frame": 1, "techreborn:electronic_circuit": 1 },
         "title": "Assemble a grinder",
         "description": "Craft a grinder using a basic machine frame, an electronic circuit, flint and cobblestone. Place it beside the generator.",
         "icon": "techreborn:grinder",
@@ -132,7 +162,10 @@
       },
       {
         "id": "first_batch",
-        "title": "Collect the first batch",
+        "reward": { "experience": 5 },
+        "story": "The first black dust settles in the grain of your bench.",
+        "materials": { "minecraft:coal": 1, "techreborn:grinder": 1 },
+        "title": "Grind a batch of coal",
         "description": "Fuel the generator, feed a piece of coal into the powered grinder and collect coal dust. The journal checks for dust in your inventory.",
         "icon": "techreborn:coal_dust",
         "goal": {
@@ -149,6 +182,9 @@
     "quests": [
       {
         "id": "charcoal",
+        "reward": { "item": "minecraft:torch", "count": 4 },
+        "story": "By morning, the logs have burned down to next week's fuel.",
+        "materials": { "minecraft:oak_log": 1, "minecraft:furnace": 1 },
         "title": "Fire a charcoal batch",
         "description": "Smelt a log in a furnace and collect the charcoal. It can fuel your workshop while you save coal for grinding.",
         "icon": "minecraft:charcoal",
@@ -166,6 +202,9 @@
     "quests": [
       {
         "id": "press_frame",
+        "reward": { "item": "minecraft:piston", "count": 1, "experience": 5 },
+        "story": "The next machine takes its shape around the first batch of dust.",
+        "materials": { "techreborn:coal_dust": 4, "techreborn:basic_machine_frame": 1, "minecraft:copper_ingot": 4 },
         "title": "Build a press frame",
         "description": "Fit four copper ingots and four portions of Tech Reborn coal dust around a Tech Reborn basic machine frame. This frame fits Energized Power machines.",
         "icon": "energizedpower:basic_machine_frame",
@@ -175,6 +214,9 @@
       },
       {
         "id": "metal_press",
+        "reward": { "experience": 5 },
+        "story": "The first stroke leaves a dent in the test plate.",
+        "materials": { "energizedpower:iron_plate": 4, "minecraft:piston": 1, "minecraft:iron_ingot": 2, "energizedpower:basic_machine_frame": 1, "techreborn:electronic_circuit": 1 },
         "title": "Assemble the metal press",
         "description": "Fit the new frame with a piston, iron plates, two iron ingots and a Tech Reborn electronic circuit. Power the press with an Energized Power coal engine.",
         "icon": "energizedpower:metal_press",
@@ -184,6 +226,9 @@
       },
       {
         "id": "pressed_gear",
+        "reward": { "item": "minecraft:bricks", "count": 2 },
+        "story": "The press lifts. Every tooth has come out clean.",
+        "materials": { "energizedpower:iron_plate": 2, "energizedpower:gear_press_mold": 1 },
         "title": "Stamp an iron gear",
         "description": "Use four clay balls in the press mold maker and fire the raw gear mold in a furnace. Fit the mold to the powered press, feed it two iron plates and collect the gear.",
         "icon": "energizedpower:iron_gear",
@@ -201,6 +246,9 @@
     "quests": [
       {
         "id": "alloy_kiln",
+        "reward": { "experience": 5 },
+        "story": "Brick by brick, a second hearth rises beside the press.",
+        "materials": { "minecraft:bricks": 6, "energizedpower:iron_gear": 1, "techreborn:iron_furnace": 1, "minecraft:copper_ingot": 1 },
         "title": "Line an alloy furnace",
         "description": "Surround a Tech Reborn iron furnace with six brick blocks, an Energized Power iron gear and a copper ingot. Keep the press running for the next gear.",
         "icon": "redcraft:alloy_furnace",
@@ -210,6 +258,9 @@
       },
       {
         "id": "brass_batch",
+        "reward": { "item": "minecraft:glass", "count": 1 },
+        "story": "A yellow seam runs through the first pour.",
+        "materials": { "minecraft:copper_ingot": 3, "techreborn:tin_ingot": 1 },
         "title": "Cast a batch of brass",
         "description": "Fuel the Blue Craft alloy furnace. Alloy three copper ingots with one tin ingot and take the brass.",
         "icon": "redcraft:brass_ingot",
@@ -219,6 +270,9 @@
       },
       {
         "id": "air_tubes",
+        "reward": { "experience": 5 },
+        "story": "A brass rim at each end holds the glass snug.",
+        "materials": { "redcraft:brass_ingot": 2, "minecraft:glass": 1 },
         "title": "Make pneumatic tubes",
         "description": "Place clear glass between two Blue Craft brass ingots in a row to make eight tubes.",
         "icon": "redcraft:pneumatic_tube",
@@ -228,6 +282,9 @@
       },
       {
         "id": "transposer",
+        "reward": { "experience": 5 },
+        "story": "One redstone pulse sends the first parcel past the bench.",
+        "materials": { "minecraft:cobblestone": 4, "redcraft:pneumatic_tube": 1, "minecraft:oak_planks": 2, "minecraft:piston": 1, "energizedpower:iron_gear": 1 },
         "title": "Build a transposer",
         "description": "Use a pneumatic tube, a pressed iron gear, a piston, planks and cobblestone. Pulse the transposer with redstone to move items into a tube.",
         "icon": "redcraft:transposer",

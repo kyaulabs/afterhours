@@ -78,6 +78,13 @@ Explicit user instructions for this task override the defaults below.
 
 ### Testing
 
+- Whenever a mod is added or the epoch journal changes, review the entire journal
+  tree, including optional chapters. Check each chapter and quest name, icon,
+  flavor line, objective, prerequisite, material count and reward against actual
+  gameplay. Choose item rewards that help with later nodes and respect recipe
+  gates. Read the nodes in order for continuity, then open every tab in game and
+  check that its icons and tooltips communicate the intended progression.
+
 - Integrate each new gameplay mod into the existing recipe and quest progression.
   Audit stock, alternate, tagged, machine and automated recipes for epoch skips.
   Verify locked and unlocked outcomes in game before merging a progression change.

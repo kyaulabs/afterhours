@@ -62,7 +62,7 @@ def compile_journal(chapters, gates):
                               "scoreboard players enable @a ah_journal", f"schedule function {NS}:poll 5t replace"])
     emit("function", "welcome", [
         "scoreboard players enable @s ah_journal",
-        'tellraw @s {"text":"AfterHours Epochs · Open Quick Actions or use /trigger ah_journal to read your workshop journal.","color":"gold"}',
+        'tellraw @s {"text":"AfterHours Epochs · Open your workshop journal with ","color":"gold","extra":[{"keybind":"key.afterhours_epochs.journal"}]}',
         f"function {NS}:check",
     ])
     emit("advancement", ROOT, {"criteria": {"joined": {"trigger": "minecraft:tick"}},
@@ -71,6 +71,9 @@ def compile_journal(chapters, gates):
                      "background": "minecraft:gui/advancements/backgrounds/stone", "show_toast": False,
                      "announce_to_chat": False}, "rewards": {"function": f"{NS}:welcome"}})
     owners = {ROOT: "main"}
+    main_order = {q["id"]: i for i, q in enumerate(q for c in chapters if c["track"] == "main" for q in c["quests"])}
+    item_gates = {item: checkpoint for checkpoint, items in gates.items() for item in items}
+    earned_stage = {ROOT: -1}
     epoch_ids = set()
     previous_main = None
     actions = []
@@ -92,12 +95,35 @@ def compile_journal(chapters, gates):
             if not ID.fullmatch(qid) or qid in owners or not RESOURCE.fullmatch(quest["icon"]):
                 raise ValueError(f"{cid}: duplicate or invalid quest {qid}")
             owners[qid] = track
+            earned_stage[qid] = main_order.get(qid, earned_stage[prev])
+            if not quest["story"].strip() or not quest["materials"] or any(
+                not RESOURCE.fullmatch(item) or type(count) is not int or count < 1
+                for item, count in quest["materials"].items()
+            ):
+                raise ValueError(f"{cid}: invalid journal details for {qid}")
             emit("advancement", "evidence/" + qid, {
                 "criteria": {"task": evidence(quest["goal"])}, "rewards": {"function": f"{NS}:check"}})
+            reward = quest["reward"]
+            xp, item, count = reward.get("experience", 0), reward.get("item"), reward.get("count", 0)
+            if (reward.keys() - {"experience", "item", "count"} or type(xp) is not int or xp < 0
+                    or (not xp and not item) or type(count) is not int or (item is None and count != 0)):
+                raise ValueError(f"{qid}: invalid journal reward")
+            grant = {"experience": xp} if xp else {}
+            if item is not None:
+                if not RESOURCE.fullmatch(item) or not 1 <= count <= 64:
+                    raise ValueError(f"{qid}: invalid item reward or count")
+                gate = item_gates.get(item, item_gates.get(item.split(":")[0] + ":*"))
+                if gate is not None and main_order[gate] > earned_stage[qid]:
+                    raise ValueError(f"{qid}: reward {item} is locked until {gate}")
+                table = "rewards/" + qid
+                emit("loot_table", table, {"type": "minecraft:advancement_reward", "pools": [{
+                    "rolls": 1, "entries": [{"type": "minecraft:item", "name": item,
+                        "modifier": {"type": "minecraft:set_count", "count": count}}]}]})
+                grant["loot"] = [f"{NS}:{table}"]
             emit("advancement", qid, {"parent": f"{NS}:{prev}", "criteria": {"complete": {"trigger": "minecraft:impossible"}},
                  "display": {"icon": {"id": quest["icon"]}, "title": quest["title"], "description": quest["description"],
                              "frame": "goal" if quest is quests[-1] else "task", "announce_to_chat": False},
-                 "rewards": {"experience": 5}})
+                 "rewards": grant})
             condition = selector({prev: True, "evidence/" + qid: True, qid: False})
             checks.append(f"execute if entity {condition} run advancement grant @s only {NS}:{qid}")
             prev = qid
@@ -125,7 +151,7 @@ def compile_journal(chapters, gates):
                 if i < stage:
                     body.append(message("✓ " + q["title"], "green"))
                 elif i == stage:
-                    body.extend([message("→ " + q["title"], "gold"), message(q["description"])])
+                    body.extend([message("→ " + q["title"], "gold"), message(q["story"], "gray"), message(q["description"])])
                 else:
                     body.append(message("· " + q["title"], "gray"))
             emit("dialog", path, {"type": "minecraft:notice", "title": title, "pause": False, "body": body,
@@ -157,7 +183,10 @@ def compile_journal(chapters, gates):
 
 def build_epochs(source):
     gates = json.loads((source / "gates.json").read_text(encoding="utf-8"))
-    entries = compile_journal(json.loads((source / "chapters.json").read_text(encoding="utf-8")), gates)
+    chapters = json.loads((source / "chapters.json").read_text(encoding="utf-8"))
+    entries = compile_journal(chapters, gates)
+    entries["afterhours_journal.json"] = json.dumps({"chapters": chapters}).encode()
+    entries["assets/afterhours_epochs/lang/en_us.json"] = b'{"key.afterhours_epochs.journal":"Open epoch journal"}'
     for name in ("fabric.mod.json", "afterhours_epochs.mixins.json", "gates.json"):
         entries[name] = (source / name).read_bytes().replace(b"\r\n", b"\n")
     entries.update(compile_runtime(source))
