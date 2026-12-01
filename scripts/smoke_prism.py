@@ -169,6 +169,10 @@ def run(args, tmp):
         result = run_log.read_text(encoding="utf-8", errors="replace")
     finally:
         run_log.replace(log)
+        gallery = DIST / "echo-atlas"
+        gallery.mkdir(exist_ok=True)
+        for shot in (game / "screenshots").glob("atlas-*.png"):
+            shutil.copyfile(shot, gallery / shot.name)
     pauses = sorted(int(ns) / 1e6 for ns in re.findall(r'Safepoint "(?:G1|Z)[^"]*".*Total: (\d+) ns', result))
     if pauses:
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
@@ -206,10 +210,6 @@ def run(args, tmp):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     shutil.copyfile(game / "screenshots/ore-lift.png", DIST / "ore-lift.png")
-    gallery = DIST / "echo-atlas"
-    gallery.mkdir(exist_ok=True)
-    for shot in (game / "screenshots").glob("atlas-*.png"):
-        shutil.copyfile(shot, gallery / shot.name)
     for scene in ("lens", "approach", "fade", "transition", "worker", "cargo", "return"):
         name = f"memory-{scene}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)

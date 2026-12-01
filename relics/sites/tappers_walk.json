@@ -3,7 +3,7 @@
   "region": "woodland",
   "hint": "A staggered line of stripped trunks stands on a plank walk.",
   "floor": "spruce_planks",
-  "plan": ["P___P___P", "..P...P..", ".1..2..3.", "__..@..__"],
+  "plan": ["P___P___P__", "..P.....P..", "...1..2..3.", "...........", "_.....@..._", "_........._", "__.......__"],
   "columns": {
     "P": ["stripped_spruce_log", "spruce_log", "spruce_leaves"]
   },

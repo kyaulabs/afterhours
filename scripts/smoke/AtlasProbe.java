@@ -119,6 +119,7 @@ final class AtlasProbe {
             if (Meridian.has(player, "complete_survey")) throw new IllegalStateException("Survey unlocked at " + index);
             var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(id(site)).orElseThrow();
             anchor = findNatural(level, surveyStart, structure, site);
+            System.out.println("Surveying " + site + " at " + anchor.toShortString());
             stand(anchor.above());
             var paper = new ItemStack(Items.PAPER);
             rub(paper);
@@ -183,10 +184,10 @@ final class AtlasProbe {
             frames++;
             if (game.level.getGameTime() - viewStart >= 160 + captured * (site.equals(Meridian.ID) ? 140 : 120) && captured < 3) {
                 var frame = MemoryPlayback.shot(0);
-                if (frame == null || frame.eye().distanceTo(frame.target()) < 1.65)
-                    throw new IllegalStateException("Camera crowded its subject at " + site + ", shot " + (captured + 1));
                 String file = "atlas-" + site + "-" + (++captured) + ".png";
                 Screenshot.grab(game.gameDirectory, file, game.gameRenderer.mainRenderTarget(), 1, result -> {});
+                if (frame == null || frame.eye().distanceTo(frame.target()) < 1.65)
+                    throw new IllegalStateException("Camera crowded its subject at " + site + ", shot " + captured + ": " + frame);
             }
         }
     }
