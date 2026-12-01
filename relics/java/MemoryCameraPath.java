@@ -79,6 +79,44 @@ public final class MemoryCameraPath {
         return next == subjects.size() ? 1 : subjects.get(next).at();
     }
 
+    /** Choose one unobstructed angle for a whole beat so a wall cannot push the eye inside its subject. */
+    MemoryCameraPath fitToSite(Minecraft game, MemoryCue cue) {
+        if (subjects.isEmpty()) return this;
+        var fitted = new ArrayList<Key>();
+        for (var subject : subjects) {
+            double end = subjectEnd(subject);
+            var beat = keys.stream().filter(k -> k.at >= subject.at && (k.at < end || end == 1)).toList();
+            double best = -1;
+            var choice = beat;
+            search:
+            for (double angle : new double[]{0, 35, -35, 70, -70, 110, -110, 180}) {
+                for (double up : new double[]{0, 1.2, 2.6}) {
+                    var candidate = new ArrayList<Key>();
+                    double clearance = 1;
+                    for (var key : beat) {
+                        var offset = key.eye.subtract(key.target).yRot((float)Math.toRadians(angle)).add(0, up, 0);
+                        var eye = key.target.add(offset);
+                        candidate.add(new Key(key.at, eye, key.target, key.cut));
+                        var worldEye = cue.world(eye);
+                        var center = cue.world(key.target);
+                        var shoulder = worldEye.subtract(center).cross(new Vec3(0, 1, 0)).normalize().scale(.32);
+                        for (var aim : List.of(center, center.add(shoulder), center.subtract(shoulder), center.add(0, .28, 0))) {
+                            var visible = MemoryApproach.visibleEye(game, aim, worldEye);
+                            clearance = Math.min(clearance, visible.distanceTo(aim) / worldEye.distanceTo(aim));
+                        }
+                    }
+                    if (clearance > best) {
+                        best = clearance;
+                        choice = candidate;
+                    }
+                    if (best > .999) break search;
+                }
+            }
+            fitted.addAll(choice);
+        }
+        return new MemoryCameraPath(fitted, wideOffset, captions, subjects);
+    }
+
     String caption(double fraction) {
         for (int i = captions.size() - 1; i >= 0; i--) {
             var c = captions.get(i);

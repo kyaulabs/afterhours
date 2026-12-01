@@ -51,7 +51,7 @@ public final class MemoryPlayback implements ClientModInitializer {
         lastSound = null;
         if (game.level == null || game.player == null) return;
         try {
-            var path = MemoryCameraPath.load(game, cue.memory());
+            var path = MemoryCameraPath.load(game, cue.memory()).fitToSite(game, cue);
             var approach = cue.approachTicks() > 0 ? MemoryApproach.compose(game, cue, path) : null;
             current = new Session(cue, game.level, game.level.getGameTime(), path, approach, game.player.getInventory().getSelectedSlot());
         } catch (IOException | RuntimeException failure) {

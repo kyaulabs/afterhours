@@ -178,6 +178,9 @@ final class AtlasProbe {
             }
             frames++;
             if (game.level.getGameTime() - viewStart >= 160 + captured * (site.equals(Meridian.ID) ? 140 : 120) && captured < 3) {
+                var frame = MemoryPlayback.shot(0);
+                if (frame == null || frame.eye().distanceTo(frame.target()) < 1.65)
+                    throw new IllegalStateException("Camera crowded its subject at " + site + ", shot " + (captured + 1));
                 String file = "atlas-" + site + "-" + (++captured) + ".png";
                 Screenshot.grab(game.gameDirectory, file, game.gameRenderer.mainRenderTarget(), 1, result -> {});
             }
