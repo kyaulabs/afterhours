@@ -281,6 +281,29 @@
       }
     ]
   },
+  "dispatch_bench": {
+    "title": "The dispatch bench",
+    "steps": [
+      {
+        "title": "Set the sender",
+        "text": "Set down an ordinary copper bulb. Touch its east face with the etched plate, then place a dropper at that face, pointing into a barrel.",
+        "place": [
+          {"at": [1, 0, 0], "block": "minecraft:copper_bulb"},
+          {"at": [2, 0, 0], "block": "minecraft:dropper", "state": {"facing": "east"}},
+          {"at": [3, 0, 0], "block": "minecraft:barrel"}
+        ]
+      },
+      {
+        "title": "Wire the receipt",
+        "text": "Run the receiving machine's acknowledgment to the rear. This lever stands in for its return signal. Start the relay empty-handed. Flick the lever on and off to send the next batch.",
+        "place": [
+          {"at": [1, 0, 0], "block": "afterhours_relics:sequence_relay", "state": {"facing": "east"}},
+          {"at": [0, 0, 0], "block": "minecraft:stone"},
+          {"at": [0, 1, 0], "block": "minecraft:lever", "state": {"face": "floor"}}
+        ]
+      }
+    ]
+  },
   "goods_shed": {
     "title": "The goods shed",
     "steps": [

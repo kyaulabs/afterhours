@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "afterhours_relics:ore_lift",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 19760817,
+    "spacing": 18,
+    "separation": 7
+  }
+}

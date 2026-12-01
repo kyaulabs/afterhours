@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 
 
-def compile_runtime(source):
+def compile_runtime(source, libraries=None):
     cache = source.parent / "dist/epoch-compiler"
     cache.mkdir(parents=True, exist_ok=True)
     javac = shutil.which("javac", path=str(Path(os.environ["JAVA_HOME"]) / "bin")
@@ -20,7 +20,7 @@ def compile_runtime(source):
     jars = []
     with TemporaryDirectory(dir=cache) as directory:
         work = Path(directory)
-        for dep in json.loads((source / "compiler-libraries.json").read_text()):
+        for dep in json.loads((libraries or source / "compiler-libraries.json").read_text()):
             jar = cache / dep["file"]
             if not jar.is_file() or hashlib.sha256(jar.read_bytes()).hexdigest() != dep["sha256"]:
                 with urlopen(dep["url"], timeout=90) as response:

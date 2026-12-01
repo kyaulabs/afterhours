@@ -21,7 +21,7 @@ Press **J** again or **Esc** to close. To change the shortcut, find **Open epoch
 | Industrial | Grow a crystal from molten ore. Assemble its generator, raise an Ala distillation column, then draw a bucket of heavy fuel oil. A cave crystal cannot earn the growing milestone. |
 | Atomic | Link the plant's networks with an XNet router. Press shielding plates for the containment wall, then fit the reactor controls. The Ala guide book covers constructing and operating the reactor room. |
 
-Five optional branches follow the main workshop through the ages.
+Six optional branches follow the main workshop through the ages.
 
 | Branch | Opens after | What to build |
 | --- | --- | --- |
@@ -30,6 +30,13 @@ Five optional branches follow the main workshop through the ages.
 | Village kitchen | Copper pick | Set a furnace into a brick stove. Fit a copper base to the iron cooking pot and place it on the lit stove. Cook a carrot, potato, beetroot, and cabbage leaf. Put a bowl in the container slot to serve the soup. |
 | Signal workshop | Transposer | Set the reward lamp beside a timer output. Aim at it and press **M**. The quest checks your subscribed Redstone Multimeter group for the lamp’s first power-on event. **Pause** freezes the timeline and **F7** opens the meter. |
 | Freight yard | XNet switchboard | Use a Blue Craft timer and Energized Power plates to signal a copper rail crossing. Send out a battery wagon, then unload a chest minecart through a hopper and route its copper into the warehouse. |
+| Echoes | Transposer | Read an abandoned ore lift with a witness lens, restore its return circuit, and take the dispatch sequence home on a glass plate. |
+
+Look for a roofed timber lift house in newly generated plains, meadows, forests, or taiga. Inside an existing world, travel beyond the terrain you have already explored. With commands enabled, `/locate structure afterhours_relics:ore_lift` finds a nearby site. Use the lens on a block inside and keep it in hand for four seconds. Try watching from the loading floor and then from the landing.
+
+The old dispatch box starts and stops with an empty hand. The dropper lifts raw iron, the hoppers feed the barrel, and the comparator reads each arrival. Trace the last spark to find the broken return. You can rearrange the unloading deck or run a fresh wire. The box looks for ore leaving the sender, ore arriving on the raised deck, and a fresh pulse at its rear contact. If the box is waiting on an old load, stop it and start a fresh one. Refill the dropper with raw iron if needed. Touch a blank plate to the box after a successful cycle.
+
+At home, touch the output face of an ordinary copper bulb with the etched plate. The opposite face receives acknowledgments. Start the bound relay empty-handed to send one short pulse. It waits for the return input to rise and fall before sending the next one. Stop it empty-handed when the shift is over. The same plate can bind another bulb. The last Echoes quest includes a rotatable 3D bench you can build to try it.
 
 Basic copper track opens with the stone furnace. For the power siding, face the charger and uncharger up, lay track across both, and feed energy into the charger. Stop the wagon over each machine. Use the basic uncharger with an empty main hand while it still holds some of the delivery. The goods shed uses a separate chest minecart. Set the powered XNet controller’s item channel to extract from the receiving chest and insert into the drawer controller. Use the drawer controller with an empty main hand once its connected drawers hold eight copper ingots. Both freight layouts and the kitchen have rotatable, step-by-step 3D guides in the journal.
 

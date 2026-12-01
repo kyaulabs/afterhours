@@ -1,0 +1,17 @@
+{
+  "item.afterhours_relics.witness_lens": "Witness Lens",
+  "item.afterhours_relics.blank_plate": "Blank Glass Plate",
+  "item.afterhours_relics.sequence_plate": "Dispatch Plate",
+  "block.afterhours_relics.archive_relay": "Ore Lift Dispatch Box",
+  "block.afterhours_relics.sequence_relay": "Bound Sequence Relay",
+  "echoes.sending": "Dispatch sent. Waiting for a pulse at the rear contact.",
+  "echoes.stopped": "Dispatch stopped.",
+  "echoes.epoch": "Build the workshop transposer before working a dispatch plate.",
+  "echoes.recorded": "Etched into the glass: send one batch, wait for its return.",
+  "echoes.unfinished": "The plate stays clear. The lift needs a load and a return pulse.",
+  "echoes.bound": "Relay bound. This face sends. The opposite face receives.",
+  "echoes.silent": "Nothing stirs in the glass here. Look inside an old ore lift.",
+  "echoes.memory.load": "A sleeve brushes the lever. One lump of iron drops into the cradle.",
+  "echoes.memory.lift": "Iron clears the lift. A brass tongue clicks on the landing.",
+  "echoes.memory.return": "A spark follows the back wall, steps down, and finds the dispatch box."
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "afterhours_relics",
+  "version": "0.1.0",
+  "name": "Echoes",
+  "description": "Read the last working shift of an abandoned ore lift and carry its return circuit home.",
+  "authors": [
+    "KYAU Labs"
+  ],
+  "license": "AGPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.kyaulabs.relics.Echoes"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "26.3",
+    "java": ">=25"
+  }
+}

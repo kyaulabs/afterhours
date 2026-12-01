@@ -125,7 +125,7 @@ def run(args, tmp):
             for path in bundle.namelist():
                 name = Path(path).name
                 if name.startswith(("fabric-transfer-api-", "fabric-api-lookup-api-", "fabric-menu-api-",
-                                    "fabric-events-interaction-", "fabric-api-base-", "energy-")) and name.endswith(".jar"):
+                                    "fabric-events-interaction-", "fabric-lifecycle-events-", "fabric-api-base-", "energy-")) and name.endswith(".jar"):
                     library = tmp / name
                     library.write_bytes(bundle.read(path))
                     probe_jars.append(library)
@@ -173,6 +173,7 @@ def run(args, tmp):
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
+                   "AFTERHOURS_ECHOES_OK",
                    "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
@@ -189,12 +190,13 @@ def run(args, tmp):
             raise ValueError(f"Expected 20 {weather} samples at the configured resolution and distances. See {log}")
         print(f"{weather}: median {statistics.median(samples):g} FPS, range {min(samples)}-{max(samples)}")
     previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room",
-                                                   "soup_stove", "power_siding", "goods_shed")
+                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench")
                 for angle in ("", "-turned")]
     for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight", "atomic-complete", *previews):
+                    "pantry", "village_kitchen", "freight", "echoes", "atomic-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
+    shutil.copyfile(game / "screenshots/ore-lift.png", DIST / "ore-lift.png")
 
 
 if __name__ == "__main__":

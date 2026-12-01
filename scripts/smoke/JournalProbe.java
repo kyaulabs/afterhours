@@ -23,7 +23,8 @@ class JournalProbe {
             {"Atomic Age", "Fit the reactor controls", "reactor_room"},
             {"Village kitchen (optional)", "Serve the noon pot", "soup_stove"},
             {"Freight yard (optional)", "Sign for a live delivery", "power_siding"},
-            {"Freight yard (optional)", "Count the copper home", "goods_shed"}
+            {"Freight yard (optional)", "Count the copper home", "goods_shed"},
+            {"Echoes (optional)", "Put the plate to work", "dispatch_bench"}
     };
     private int structure, angle;
     private JsonArray chapters;
@@ -74,7 +75,7 @@ class JournalProbe {
         if (!closed && visited > 0 && structure == 0) {
             String prior = chapters.get(visited - 1).getAsJsonObject().get("id").getAsString();
             if (java.util.Set.of("wood", "iron", "charcoal", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight").contains(prior))
+                    "pantry", "village_kitchen", "freight", "echoes").contains(prior))
                 capture(game, prior);
         }
         if (visited < chapters.size()) {
