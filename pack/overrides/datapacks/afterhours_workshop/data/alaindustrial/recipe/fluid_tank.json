@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": "redcraft:brass_ingot",
+    "G": "#c:glass_panes/colorless",
+    "I": "energizedpower:iron_gear",
+    "T": "#c:ingots/tin"
+  },
+  "pattern": [
+    "BGB",
+    "GIG",
+    "TGT"
+  ],
+  "result": {
+    "id": "alaindustrial:fluid_tank"
+  }
+}

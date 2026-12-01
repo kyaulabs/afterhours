@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "redcraft:stone_wafer",
+    "C": "techreborn:electronic_circuit",
+    "A": "redcraft:stone_anode",
+    "P": "redcraft:stone_pointer",
+    "G": "energizedpower:iron_gear"
+  },
+  "pattern": ["WCW", "APA", "WGW"],
+  "result": { "id": "redcraft:timer" }
+}

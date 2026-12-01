@@ -3,8 +3,23 @@
   "game": "minecraft",
   "versionId": "0.2.0-alpha.2",
   "name": "AfterHours",
-  "summary": "A technology questline from wood tools to metal pressing and pneumatic automation, with Complementary Unbound.",
+  "summary": "Build a workshop through the ages, from a wooden pick to factory networks, crystal power and industrial reactors, with Complementary Unbound.",
   "files": [
+    {
+      "path": "mods/alaindustrial-fabric-26.3-0.1.241.jar",
+      "hashes": {
+        "sha512": "f81278a3ec979a7a6353172ce8671880875394523b8fe330373d03ad909ce5a541c7f3523be1f0c4eeb38cff9ce705a8e5326851a171e14a77beea1b1b822355",
+        "sha1": "bc09b891912dca1f3192802e8d5b62ebb7ca910a"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/ACLWFBlU/versions/tTRb1zGB/alaindustrial-fabric-26.3-0.1.241.jar"
+      ],
+      "fileSize": 13321950
+    },
     {
       "path": "mods/AmbientSounds_FABRIC_v6.3.11_mc26.3.jar",
       "hashes": {
@@ -126,6 +141,21 @@
       "fileSize": 1422746
     },
     {
+      "path": "mods/deepresonance-fabric-26.3-9.0.0-fabric.jar",
+      "hashes": {
+        "sha1": "8e1eb7c875c2044f6f873ffc6b99c8cb975428bf",
+        "sha512": "f13273c33561a914f40b4b163bb6f3dee070ec77cfcbffa165e70e0ae0e8fa6472677d649ed98cbb88d5e6432ca3c22c3a1a0be0463b168f71bb59dbb32bab2e"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/gzruRGfo/versions/XMD6BYu3/deepresonance-fabric-26.3-9.0.0-fabric.jar"
+      ],
+      "fileSize": 917258
+    },
+    {
       "path": "mods/dungeons-and-taverns-6.2.0.jar",
       "hashes": {
         "sha1": "217ef7708dfb5c32f10021ddde2dd723c1ed2cbe",
@@ -231,6 +261,21 @@
       "fileSize": 1526741
     },
     {
+      "path": "mods/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar",
+      "hashes": {
+        "sha512": "b9339c21e14beec2eae0ca215317284bcaacef72e1d1dee8b3dfbe2de0eefaa758a172446df85419b6534557c479abe972d7d21f4ec194f2d436f9ed4329cb9f",
+        "sha1": "a0d802d2cb010a5054c72f1ccf248433b6e0bafb"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/ohNO6lps/versions/JpKvrr9J/ForgeConfigAPIPort-v26.3.1-mc26.3.x-Fabric.jar"
+      ],
+      "fileSize": 609574
+    },
+    {
       "path": "mods/globalpacks-fabric-26.3-26.3.4.jar",
       "hashes": {
         "sha1": "c1341af0f1b32d7233aa06fb73976ac7cce772a8",
@@ -304,6 +349,21 @@
         "https://cdn.modrinth.com/data/gvQqBUqZ/versions/Lal8mJGR/lithium-fabric-0.26.4%2Bmc26.3.jar"
       ],
       "fileSize": 921530
+    },
+    {
+      "path": "mods/mcjtylib-fabric-26.3-11.0.6-fabric.jar",
+      "hashes": {
+        "sha512": "9cb964585b26c5b281ab71d9fcbf930b5ca278ea5d4456bd0486e797145b68069861c3421c3689d2e7233c88526decd236778a613c0b0a10dd95e96480abc7dc",
+        "sha1": "98f39a03f6ebbff4dfe9b353592cc194c03b05db"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/1Zu0uTEE/versions/hA9PZcsN/mcjtylib-fabric-26.3-11.0.6-fabric.jar"
+      ],
+      "fileSize": 839842
     },
     {
       "path": "mods/mezz_config-26.3-fabric-0.7.1.jar",
@@ -411,6 +471,36 @@
       "fileSize": 85386
     },
     {
+      "path": "mods/redstone-multimeter-fabric-mc26.3-1.17.0.jar",
+      "hashes": {
+        "sha512": "54fc790f7a838bd4444f26af412c29c945b64fa3ac5a5b7b5328562a3d5f33b59943b2a0b32f8c32effe9018d3c60416e31d43899902a78113f26738716cc119",
+        "sha1": "2bc7277152f57b505546d05d518c9261932c48be"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/X6YTb3G1/versions/1Kpe8jHN/redstone-multimeter-fabric-mc26.3-1.17.0.jar"
+      ],
+      "fileSize": 583725
+    },
+    {
+      "path": "mods/rftoolsbase-fabric-26.3-9.0.3-fabric.jar",
+      "hashes": {
+        "sha512": "dcacabfdf77e91febfd39445e47dc0df1385138e907dc7e30c16c54f60a006767b3a25f2e877533b28b30c07c5701dbb680c8694c0baa2be0d3017cf100194b9",
+        "sha1": "836c34692192a663c7db9fd18a2889ac23ba516a"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/hIO8IsD8/versions/Hls7LDIs/rftoolsbase-fabric-26.3-9.0.3-fabric.jar"
+      ],
+      "fileSize": 514349
+    },
+    {
       "path": "mods/shulkerboxtooltip-fabric-5.4.3+26.3.jar",
       "hashes": {
         "sha1": "e81054001c0899e5c0689418f4272977fe6b0bf6",
@@ -514,6 +604,21 @@
         "https://cdn.modrinth.com/data/PdTZt0rA/versions/kfgiQpXv/UnboundThirdPerson-mc26.3-v1.0.6-fabric.jar"
       ],
       "fileSize": 423139
+    },
+    {
+      "path": "mods/xnet-fabric-26.3-10.0.3-fabric.jar",
+      "hashes": {
+        "sha512": "c927f08b7dbe290f56a16ad442832adf52c658294ea36587faa9aed46ceb504fd7daf58241b8fd1eb6b2f29665b42906c26f578010be73a37914c7026e7a9fb2",
+        "sha1": "dfe0d9094569d0af38f238c48faf9dceb78b2910"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/iu1jkWqa/versions/wQmdnxcS/xnet-fabric-26.3-10.0.3-fabric.jar"
+      ],
+      "fileSize": 675358
     },
     {
       "path": "shaderpacks/ComplementaryUnbound_r5.10.zip",

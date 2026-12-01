@@ -1,0 +1,11 @@
+# Keep the first crystal plant on the industrial grid. A better crystal and a second generator still pay off.
+powerPerTickOut = 512
+maxPowerInputPerBlock = 512
+
+[crystals]
+maximumPowerTick = 256
+
+[crystallizer]
+# A full batch still costs six buckets. At 20 ticks a second it grows in one minute.
+rclPerCrystal = 6000
+rclPerTick = 5

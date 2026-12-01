@@ -127,6 +127,118 @@
   "transposer": [
     "energizedpower:*",
     "redcraft:*",
-    "techreborn:*"
+    "techreborn:*",
+    "xnet:controller",
+    "rftoolsbase:machine_frame"
+  ],
+  "switchboard": [
+    "xnet:connector_blue",
+    "xnet:connector_green",
+    "xnet:connector_red",
+    "xnet:connector_yellow",
+    "xnet:netcable_blue",
+    "xnet:netcable_green",
+    "xnet:netcable_red",
+    "xnet:netcable_yellow",
+    "xnet:facade",
+    "alaindustrial:fluid_tank",
+    "rftoolsbase:smartwrench",
+    "redcraft:sorting_machine",
+    "redcraft:regulator",
+    "redcraft:retriever"
+  ],
+  "buffer_tank": [
+    "deepresonance:resonating_plate",
+    "deepresonance:smelter",
+    "deepresonance:tank",
+    "deepresonance:filter_material",
+    "redcraft:pump"
+  ],
+  "ore_smelter": [
+    "deepresonance:machine_frame",
+    "deepresonance:crystallizer",
+    "deepresonance:purifier",
+    "deepresonance:valve",
+    "redcraft:blulectric_alloy_furnace",
+    "redcraft:blulectric_furnace",
+    "techreborn:industrial_grinder",
+    "techreborn:industrial_electrolyzer"
+  ],
+  "crystal_grower": [
+    "deepresonance:resonating_crystal_generated"
+  ],
+  "grown_crystal": [
+    "deepresonance:generator_controller"
+  ],
+  "crystal_power": [
+    "deepresonance:*",
+    "alaindustrial:distillation_column",
+    "alaindustrial:pump",
+    "alaindustrial:oil_bucket",
+    "rftoolsbase:*",
+    "redcraft:accelerator",
+    "redcraft:blulectric_motor",
+    "redcraft:frame_motor",
+    "techreborn:advanced_solar_panel",
+    "energizedpower:solar_panel_4"
+  ],
+  "oil_column": [
+    "alaindustrial:fuel_oil_bucket",
+    "alaindustrial:diesel_bucket"
+  ],
+  "fuel_batch": [
+    "xnet:router",
+    "xnet:connector_upgrade",
+    "xnet:advanced_connector_blue",
+    "xnet:advanced_connector_green",
+    "xnet:advanced_connector_red",
+    "xnet:advanced_connector_yellow",
+    "alaindustrial:*",
+    "redcraft:sortron",
+    "techreborn:industrial_solar_panel",
+    "energizedpower:solar_panel_5"
+  ],
+  "plant_router": [
+    "xnet:connector_routing",
+    "xnet:advanced_connector_routing",
+    "xnet:netcable_routing",
+    "alaindustrial:reactor_casing"
+  ],
+  "containment": [
+    "alaindustrial:reactor_controller",
+    "alaindustrial:reactor_circuit",
+    "alaindustrial:control_rod_drive"
+  ],
+  "reactor_controls": [
+    "xnet:*",
+    "alaindustrial:teleporter",
+    "alaindustrial:teleporter_remote",
+    "alaindustrial:quantum_solar_panel",
+    "alaindustrial:quantum_lunar_panel",
+    "alaindustrial:ultimate_solar_panel",
+    "alaindustrial:ultimate_lunar_panel",
+    "alaindustrial:uranium_fuel_rod",
+    "alaindustrial:quarry_controller",
+    "energizedpower:teleporter",
+    "energizedpower:inventory_teleporter",
+    "energizedpower:teleporter_matrix",
+    "energizedpower:teleporter_processing_unit",
+    "energizedpower:solar_panel_6",
+    "energizedpower:solar_panel_7",
+    "energizedpower:quantum_processing_unit",
+    "techreborn:nuclear_reactor",
+    "techreborn:reactor_chamber",
+    "techreborn:fusion_control_computer",
+    "techreborn:fusion_coil",
+    "techreborn:fluid_replicator",
+    "techreborn:matter_fabricator",
+    "techreborn:quantum_solar_panel",
+    "techreborn:ultimate_solar_panel",
+    "techreborn:quantum_storage_unit",
+    "techreborn:quantum_tank_unit",
+    "techreborn:quantum_boots",
+    "techreborn:quantum_leggings",
+    "techreborn:quantum_chestplate",
+    "techreborn:quantum_helmet"
   ]
 }

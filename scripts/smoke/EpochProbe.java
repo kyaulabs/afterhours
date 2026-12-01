@@ -13,6 +13,14 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.level.block.CrafterBlock;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import redstone.multimeter.common.DimPos;
+import redstone.multimeter.common.meter.MeterProperties;
+import redstone.multimeter.interfaces.mixin.IServerLevel;
 
 /** Exercise the real recipe manager, per-player quest criteria, and journal in a disposable world. */
 class EpochProbe {
@@ -22,6 +30,7 @@ class EpochProbe {
     private Slot pressOutput;
     private BlockPos kilnPos;
     private BlockPos moldMaker;
+    private BlockPos timerPos;
     private boolean finished;
     private static final String EP = "energizedpower:", BC = "redcraft:";
     private static final String[] DEPLOYER = {"cobblestone","chest","cobblestone",
@@ -29,6 +38,8 @@ class EpochProbe {
     private static final String[] FRAME = {"copper_ingot","techreborn:coal_dust","copper_ingot",
             "techreborn:coal_dust","techreborn:basic_machine_frame","techreborn:coal_dust",
             "copper_ingot","techreborn:coal_dust","copper_ingot"};
+    private static final String[] TIMER = {BC+"stone_wafer","techreborn:electronic_circuit",BC+"stone_wafer",
+            BC+"stone_anode",BC+"stone_pointer",BC+"stone_anode",BC+"stone_wafer",EP+"iron_gear",BC+"stone_wafer"};
 
     EpochProbe(MinecraftServer server) {
         this.server = server;
@@ -41,17 +52,17 @@ class EpochProbe {
         return player.getAdvancements().getOrStartProgress(entry).isDone();
     }
 
-    private void expect(String quest, boolean value) {
+    void expect(String quest, boolean value) {
         if (done(quest) != value) throw new IllegalStateException("Unexpected quest state: " + quest);
     }
 
-    private ItemStack stack(String name) {
+    ItemStack stack(String name) {
         if (name.isEmpty()) return ItemStack.EMPTY;
         return new ItemStack(BuiltInRegistries.ITEM.getOptional(Identifier.parse(name))
                 .orElseThrow(() -> new IllegalStateException("Missing item " + name)));
     }
 
-    private void grid(String expected, int width, String... slots) {
+    void grid(String expected, int width, String... slots) {
         List<ItemStack> items = new ArrayList<>();
         for (String slot : slots) items.add(stack(slot));
         var input = CraftingInput.of(width, items.size() / width, items);
@@ -87,7 +98,7 @@ class EpochProbe {
         grid(null, 3, battery,frame,"furnace");
         grid(null, 3, cobble,cobble,cobble,cobble,"",cobble,cobble,cobble,cobble);
         grid(null, 3, FRAME);
-        if (crafterHasFrame()) throw new IllegalStateException("Crafter skipped the Electrical Age");
+        if (crafterHas(FRAME)) throw new IllegalStateException("Crafter skipped the Electrical Age");
         expect("kiln", false);
         int startingXp = player.totalExperience;
         int sticks = owned("stick");
@@ -141,7 +152,7 @@ class EpochProbe {
         expect("charcoal", false);
         checkGrinderOutput(false);
         checkReturningPlayer();
-        if (!crafterHasFrame()) throw new IllegalStateException("Crafter retained a locked recipe after unlock");
+        if (!crafterHas(FRAME)) throw new IllegalStateException("Crafter retained a locked recipe after unlock");
         checkPersonalGrid();
         grid(null, 3, "copper_ingot","iron_ingot","copper_ingot","iron_ingot",EP+"silicon_block","iron_ingot",
                 "copper_ingot","iron_ingot","copper_ingot");
@@ -183,8 +194,8 @@ class EpochProbe {
         System.out.println("AFTERHOURS_PRESS_STARTED");
     }
 
-    private boolean crafterHasFrame() {
-        var input = CraftingInput.of(3, 3, java.util.Arrays.stream(FRAME).map(this::stack).toList());
+    private boolean crafterHas(String[] shape) {
+        var input = CraftingInput.of(3, 3, java.util.Arrays.stream(shape).map(this::stack).toList());
         return CrafterBlock.getPotentialResults(server.overworld(), input).isPresent();
     }
 
@@ -260,12 +271,12 @@ class EpochProbe {
         }
     }
 
-    private void place(String id, BlockPos pos) {
+    void place(String id, BlockPos pos) {
         server.overworld().setBlockAndUpdate(pos, BuiltInRegistries.BLOCK.getOptional(
                 Identifier.parse(id)).orElseThrow().defaultBlockState());
     }
 
-    private List<Slot> machineSlots(BlockPos pos) {
+    List<Slot> machineSlots(BlockPos pos) {
         var level = server.overworld();
         var provider = level.getBlockState(pos).getMenuProvider(level, pos);
         var menu = provider.createMenu(1, player.getInventory(), player);
@@ -274,6 +285,16 @@ class EpochProbe {
 
     void advanceWorkshop() {
         if (finished || pressOutput == null) return;
+        if (timerPos != null) {
+            if (!done("lamp_trace")) return;
+            if (owned("repeater") != 2) throw new IllegalStateException("Wrong lamp trace reward");
+            System.out.println("AFTERHOURS_METER_OK");
+            new IndustryProbe(server, this).run(kilnPos.above(8));
+            System.out.println("AFTERHOURS_EPOCHS_OK");
+            finished = true;
+            server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "trigger ah_journal set 9");
+            return;
+        }
         if (kilnPos == null) {
             if (pressOutput.getItem().isEmpty()) return;
             take(pressOutput, EP+"iron_gear");
@@ -304,6 +325,8 @@ class EpochProbe {
         if (!blocked.get(0).getItem().is(stack("stone").getItem()) || !blocked.get(10).getItem().isEmpty())
             throw new IllegalStateException("Alloy furnace made an early stone wafer");
         expect("brass_batch", true);
+        grid(null, 3, TIMER);
+        if (crafterHas(TIMER)) throw new IllegalStateException("Crafter made a timer before the transposer");
         grid(BC+"pneumatic_tube", 3, BC+"brass_ingot","glass",BC+"brass_ingot");
         grid(null, 3, "cobblestone","cobblestone","cobblestone","oak_planks","piston","oak_planks",
                 "cobblestone","redstone","cobblestone");
@@ -321,20 +344,64 @@ class EpochProbe {
         expect("charcoal", false);
         collect("charcoal");
         expect("charcoal", true);
-        System.out.println("AFTERHOURS_EPOCHS_OK");
-        finished = true;
-        // Same unprivileged command as the Pneumatic Age button in Quick Actions.
-        server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "trigger ah_journal set 9");
+        grid(null, 3, BC+"stone_wafer",BC+"stone_wire",BC+"stone_wafer",BC+"stone_wire",BC+"stone_pointer",
+                BC+"stone_wire",BC+"stone_anode",BC+"stone_cathode",BC+"stone_anode");
+        if (!crafterHas(TIMER)) throw new IllegalStateException("Crafter retained a locked timer");
+        grid(BC+"timer", 3, TIMER);
+        expect("signal_timer", true);
+        if (owned("redstone_lamp") != 1) throw new IllegalStateException("Missing lamp for signal workshop");
+        startTimer();
     }
 
-    private void take(Slot slot, String item) {
+    private void startTimer() {
+        var level = server.overworld();
+        var multimeter = ((IServerLevel)level).getMultimeter();
+        var group = multimeter.getSubscription(player);
+        if (group == null) throw new IllegalStateException("Multimeter client never subscribed");
+        if (multimeter.options.meter.allow_teleports) throw new IllegalStateException("Meter teleport enabled");
+        timerPos = kilnPos.above(4);
+        // Power an unmetered lamp and a metered non-lamp first. Neither earns the trace.
+        var control = timerPos.east(4);
+        place("redstone_lamp", control);
+        var door = control.north();
+        place("oak_trapdoor", door);
+        multimeter.addMeter(player, new MeterProperties(new DimPos(level, door), null, null, null, null));
+        place("redstone_block", control.east());
+        place("redstone_block", door.east());
+        expect("lamp_trace", false);
+        for (var lamp : List.of(timerPos.north(), timerPos.south())) {
+            place("redstone_lamp", lamp);
+            var pos = new DimPos(level, lamp);
+            multimeter.addMeter(player, new MeterProperties(pos, null, null, null, null));
+            if (group.getMeterAt(pos) == null) throw new IllegalStateException("Meter missing from lamp");
+        }
+        expect("lamp_trace", false);
+        placeItem(BC+"timer", timerPos);
+        System.out.println("AFTERHOURS_TIMER_STARTED");
+    }
+
+    void placeItem(String item, BlockPos pos) {
+        if (server.overworld().isEmptyBlock(pos.below())) place("stone", pos.below());
+        var previous = player.getMainHandItem().copy();
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack(item));
+        try {
+            var hit = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false);
+            var context = new UseOnContext(player, InteractionHand.MAIN_HAND, hit);
+            if (!player.getMainHandItem().useOn(context).consumesAction() || server.overworld().isEmptyBlock(pos))
+                throw new IllegalStateException("Could not place " + item);
+        } finally {
+            player.setItemInHand(InteractionHand.MAIN_HAND, previous);
+        }
+    }
+
+    void take(Slot slot, String item) {
         var result = slot.remove(slot.getItem().getCount());
         if (!result.is(stack(item).getItem())) throw new IllegalStateException("Expected machine output " + item);
         player.getInventory().add(result);
         player.inventoryMenu.broadcastChanges();
     }
 
-    private void collect(String id) {
+    void collect(String id) {
         var item = stack(id);
         player.getInventory().add(item.copy());
         player.inventoryMenu.broadcastChanges();

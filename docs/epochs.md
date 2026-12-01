@@ -1,6 +1,8 @@
 # AfterHours epochs
 
-Press **J** in a world to open the journal at your first unfinished main age. Main ages run across the top. The charcoal tab sits below the window. Select a quest icon to read a line from the workshop and see what the quest uses. Hover over the node for instructions or an item for its name and quantity. Select the icon under **After** to jump to the prerequisite, even in another age.
+Press **J** in a world to open the journal at your first unfinished main age. Main ages run across the top and down the right edge. Optional workshops sit below the window. A bell marks the start of a new main age, and its first task appears under the age name. Select a quest icon to read a line from the workshop and see what the quest uses. Hover over the node for instructions or an item for its name and quantity. Select the icon under **After** to jump to the prerequisite, even in another age.
+
+For machine placement, choose **View in 3D** on the quest. Drag with the left mouse button to turn the build, scroll to zoom and use the step controls to see where each block goes. Escape returns to the same quest.
 
 Rewards arrive when you complete a quest. Your first bench gives you two sticks for the wooden pick. Fitting the copper head earns a copper helmet. Fitting the iron head earns an iron sword. The press frame gives you a piston for the metal press and five XP. The journal shows each item and its count. A bottle stands for experience points. Completed quests keep their original payout when you upgrade a world.
 
@@ -15,25 +17,30 @@ Press **J** again or **Esc** to close. To change the shortcut, find **Open epoch
 | Electricity | Use the iron furnace in a solid-fuel generator. Craft a grinder and collect a batch of coal dust. |
 | Machines | Build an Energized Power frame around a Tech Reborn frame. Fit an electronic circuit to the metal press, make a gear mold, and press two iron plates into an iron gear. |
 | Pneumatics | Line a Blue Craft 3 alloy furnace with the pressed gear and a Tech Reborn iron furnace. Alloy copper and tin into brass, craft eight pneumatic tubes, and use one tube and another gear in a transposer. |
+| Automation | Put a Blue Craft transposer in the XNet controller. Place same-color connectors on the controller and a destination, then join them with cable. Build an Ala fluid tank and fit it to a Deep Resonance ore smelter. |
+| Industrial | Grow a crystal from molten ore. Assemble its generator, raise an Ala distillation column, then draw a bucket of heavy fuel oil. A cave crystal cannot earn the growing milestone. |
+| Atomic | Link the plant's networks with an XNet router. Press shielding plates for the containment wall, then fit the reactor controls. The Ala guide book covers constructing and operating the reactor room. |
 
-The charcoal-burning chapter opens after the Stone Age furnace. Every later main epoch is reachable with that side chapter still open. Magic and other future specializations belong on side branches.
+The charcoal workshop opens after the stone furnace. The signal workshop opens after the transposer. Build a timer with your circuit and gear, set the reward lamp beside one of its outputs, then aim at the lamp and press **M**. The quest pays out when your subscribed Redstone Multimeter group logs the lamp receiving power. **Pause** freezes the timeline and **F7** opens the multimeter. Meter teleportation is disabled. Both workshops are optional.
+
+A powered ore smelter draws lava from the tank below and sends resonating liquid to the tank above. Keep the lava tank at least one-quarter full. A crystallizer above six buckets of liquid grows one crystal in a minute at full power. The pack caps a perfect crystal at 256 energy per tick and the generator output at 512. Stack the three sections from one column recipe and power the base. Five buckets of crude oil give one bucket of heavy fuel oil alongside the diesel.
 
 Your inventory grid, crafting table, smithing table, and stonecutter check your completed quests. To craft an alloy furnace, for example, you must finish the Machine Age even if someone gives you all the ingredients. Furnaces, automatic crafters, and workshop machines use the furthest milestone anyone has earned in that world. Different recipes for the same output share its gate. JEI can show a pattern before you qualify to craft it. You can still use equipment you find or trade for.
 
-Journal progress belongs to the individual player and survives reconnects. Craft objectives recognize the recipe used at a crafting table or in the inventory grid. The journal remembers qualifying actions performed out of order and credits them when their prerequisites are complete. Existing worlds keep their completed quests. Players who finished the first batch of coal dust can start the Machine Age when they next join.
+Journal progress belongs to the individual player and survives reconnects. Craft objectives recognize the recipe used at a crafting table or in the inventory grid. The journal remembers qualifying actions performed out of order and credits them when their prerequisites are complete. Existing worlds keep their completed quests. Players who already built the transposer can start the Age of Automation when they next join.
 
 ## Author an epoch
 
 Edit [chapters.json](../epochs/chapters.json). Chapters appear in file order. A main chapter’s `requires` names the last quest in the preceding main chapter. A side chapter may branch from any earlier quest. Each quest within a chapter follows the one above it. Keep chapter and quest IDs stable across releases because worlds save completion by ID.
 
-For example, a later pack version could open Industrial Automation after the first transposer. This chapter template adds a rolling mill as its first objective.
+For example, a later pack version could open an Aerospace Age after the reactor controls. This chapter template adds a rolling mill as its first objective.
 
 ```json
 {
-  "id": "automation",
-  "title": "Industrial Automation",
+  "id": "aerospace",
+  "title": "Aerospace Age",
   "track": "main",
-  "requires": "transposer",
+  "requires": "reactor_controls",
   "quests": [
     {
       "id": "rolling_mill",
@@ -53,11 +60,11 @@ For magic or another optional pursuit, set `track` to `side` and choose the work
 
 Write `story` like an item tooltip. A maker's mark, a villager's habit, or a mishap with a familiar block can give an item a past in a line or two. Let a detail turn up again in a later age. Put crafting instructions in the objective and item counts in `materials`. Show one working route when equivalent materials exist and explain alternatives in the objective. Set `reward` to an `item` and `count`, an `experience` amount, or both. The build checks item rewards against the same tier gates as recipes.
 
-Use `craft` for a recipe ID, `craft_any` for a list of equivalent recipe IDs, and `obtain` for an item ID. For a machine output, write the objective to match what can be measured. The first grinder quest checks that the player crafted the machine. The coal-dust quest checks that they obtained its product.
+Use `meter_powered` for a block whose power-on event a subscribed group must record, `craft` for a recipe ID, `craft_any` for a list of equivalent recipe IDs, and `obtain` for an item ID. For a machine output, write the objective to match what can be measured. The first grinder quest checks that the player crafted the machine. The coal-dust quest checks that they obtained its product.
 
 Put recipe replacements in `pack/overrides/datapacks/afterhours_workshop/data/<upstream namespace>/recipe/` under the original recipe path. Check bulk and alternate recipes for the same output. The iron furnace has two upstream crafting recipes, so AfterHours replaces both. The generator then consumes that furnace, keeping the earlier workshop useful.
 
-List unlocked outputs in `epochs/gates.json` under the main quest that earns them. The three tech mods open their full catalogs after the first transposer. Earlier entries unlock individual items. For example, grinding coal opens the Energized Power frame, coal engine, and mold maker. The gear mold is available there, and the rod mold opens after the transposer. When extending the main questline past that point, assign the new tier’s machines and processing outputs to their intended milestones.
+List unlocked outputs in `epochs/gates.json` under the main quest that earns them. An exact output overrides its mod's default checkpoint. The transposer opens local network construction. Drawing fuel oil opens advanced connectors, and fitting reactor controls opens wireless routing, fusion and matter fabrication. Keep the recipe for the next milestone reachable with the current equipment. Check material tags and in-world upgrades as well as the crafting grid.
 
 Check how each new machine selects a recipe. Blue Craft 3’s alloy furnace uses Minecraft’s recipe manager. Tech Reborn’s grinder checks its output slots through Reborn Core. The Energized Power mold maker accepts a recipe ID from its menu. Test each route with the ingredients loaded before and after its milestone.
 

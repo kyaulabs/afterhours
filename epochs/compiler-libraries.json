@@ -53,5 +53,15 @@
     "file": "fabric-lifecycle-events-v1-4.1.10+ffef5f675d.jar",
     "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-lifecycle-events-v1/4.1.10+ffef5f675d/fabric-lifecycle-events-v1-4.1.10+ffef5f675d.jar",
     "sha256": "7d6488d52fff65d7b5b4e1afbecb4fd7b4fca62eb4c8c5b03789fd44f6275aae"
+  },
+  {
+    "file": "redstone-multimeter-fabric-mc26.3-1.17.0.jar",
+    "url": "https://cdn.modrinth.com/data/X6YTb3G1/versions/1Kpe8jHN/redstone-multimeter-fabric-mc26.3-1.17.0.jar",
+    "sha256": "d9ef80ed45cc78b1c89ce69a0f86fecb5717cd59a49a96c77794f5bd93969bc5"
+  },
+  {
+    "file": "alaindustrial-fabric-26.3-0.1.241.jar",
+    "url": "https://cdn.modrinth.com/data/ACLWFBlU/versions/tTRb1zGB/alaindustrial-fabric-26.3-0.1.241.jar",
+    "sha256": "1ddfcba38f841dcf2c621fa77e16a005fcef93547d63c3f64a83bbd06c193bcf"
   }
 ]

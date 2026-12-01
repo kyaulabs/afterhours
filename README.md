@@ -9,14 +9,14 @@
 
 ## About
 
-AfterHours is a Fabric modpack for Minecraft Java 26.3. Keep your first wooden pick. You’ll refit it with stone, copper, and iron, then use your iron furnace to build a Tech Reborn generator. In the `0.2.0-alpha.2` development build, coal dust from your grinder goes into an Energized Power machine frame. Your metal press then stamps gears for a Blue Craft 3 alloy furnace and transposer. Charcoal burning is optional throughout. [Epochs and workshop recipes](docs/epochs.md)
+AfterHours is a Fabric modpack for Minecraft Java 26.3. Keep your wooden pick. You'll refit it with stone, copper, and iron before the village workshop can run on a generator. In the `0.2.0-alpha.2` development build, a Tech Reborn circuit and an Energized Power gear drive a Blue Craft timer you can watch with Redstone Multimeter. A transposer becomes part of your first XNet controller. Later ages put those networks to work growing Deep Resonance crystals, refining oil, and building Ala Industrial reactor controls. Press **J** to see what earns the next age. [Epochs and workshop recipes](docs/epochs.md)
 
 ## Play
 
 1. On the GitHub Releases page, open the AfterHours prerelease you want and download `AfterHours-<version>.mrpack` under **Assets**. The adjacent `.sha256` file contains its checksum. [AfterHours releases](https://github.com/kyaulabs/afterhours/releases)
 2. In Prism Launcher, choose **Add Instance → Import** and select the downloaded file. Prism asks whether you trust `mods/afterhours-epochs.jar` because the pack bundles its own quest journal. For the pack from the AfterHours release page, confirm the prompt to install the journal.
 3. Use **Launch** with Java 25 while online the first time. Prism needs to resolve Minecraft’s runtime libraries, including LWJGL. Starting a fresh import with **Launch Offline** can fail before the title screen.
-4. In the `0.2.0-alpha.2` development build, press **J** to open the epoch journal. Pick an age tab, then a quest icon to see its materials, prerequisite, and reward. In any version, **Quick Actions → Epoch journal** or `/trigger ah_journal` opens the journal. Each player keeps their own progress.
+4. In the `0.2.0-alpha.2` development build, press **J** to open the epoch journal. Pick an age tab, then a quest icon to see its materials, prerequisite, and reward. For machine placement, choose **View in 3D** to rotate the build and step through its assembly. In any version, **Quick Actions → Epoch journal** or `/trigger ah_journal` opens the journal. Each player keeps their own progress.
 
 The starting profile uses Complementary Unbound High through Iris and OpenGL, with a 90 FPS cap, 16 chunks of render distance, and 8 chunks of simulation distance. On the reference PC, use the JVM argument `-XX:+UseZGC` with 2048 MiB minimum and 6144 MiB maximum memory. Prism stores these Java settings separately from the pack archive. [Pack settings](docs/vanilla-plus.md)
 

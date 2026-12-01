@@ -61,19 +61,27 @@ public final class EpochJournalScreen extends Screen {
         top = (height - HEIGHT) / 2;
         completed = readProgress();
         if (chapter == null) {
+            var ages = BOOK.chapters().stream().filter(c -> c.track().equals("main")).toList();
             chapter = BOOK.chapters().stream().filter(c -> c.id().equals(requested)).findFirst()
-                    .orElseGet(() -> BOOK.chapters().stream().filter(c -> c.track().equals("main"))
-                            .filter(c -> !completed.contains(c.quests().getLast().id())).findFirst()
-                            .orElse(BOOK.chapters().getFirst()));
+                    .orElseGet(() -> ages.stream().filter(c -> !completed.contains(c.quests().getLast().id()))
+                            .findFirst().orElse(ages.getLast()));
         }
         if (selected == null) selected = chapter.quests().stream().filter(q -> !completed.contains(q.id()))
                 .findFirst().orElse(chapter.quests().getLast());
         story = font.split(Component.literal(selected.story()), 224);
+        if (selected.structure() != null) {
+            addRenderableWidget(Button.builder(Component.literal("View in 3D"), button ->
+                    minecraft.gui.setScreen(JournalStructures.open(selected.structure(), this)))
+                    .bounds(left + 137, top + 1, 62, 15).build());
+        }
         int main = 0, side = 0;
         for (Chapter c : BOOK.chapters()) {
             boolean optional = c.track().equals("side");
-            var edge = optional ? AdvancementTabType.BELOW : AdvancementTabType.ABOVE;
-            int index = optional ? side++ : main++;
+            int ordinal = optional ? side++ : main++;
+            int topSlots = AdvancementTabType.ABOVE.getMax();
+            var edge = optional ? AdvancementTabType.BELOW
+                    : ordinal < topSlots ? AdvancementTabType.ABOVE : AdvancementTabType.RIGHT;
+            int index = !optional && ordinal >= topSlots ? ordinal - topSlots : ordinal;
             var icon = JournalBook.item(c.quests().getFirst().icon());
             String label = c.title() + (optional ? " (optional)" : "");
             iconButton(left + edge.getX(index), top + edge.getY(index), edge.getWidth(), edge.getHeight(),

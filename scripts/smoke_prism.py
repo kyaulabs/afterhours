@@ -115,7 +115,21 @@ def run(args, tmp):
     probes = sorted((ROOT / "scripts/smoke").glob("*Probe.java"))
     for probe in probes:
         shutil.copyfile(probe, tmp / probe.name)
-    write_args(tmp / "compile.args", ["-classpath", cp, *(probe.name for probe in probes)])
+    mods = sorted((game / "mods").glob("*.jar"))
+    # Fabric Loader exposes nested modules at runtime. javac needs the transfer and energy APIs on disk.
+    probe_jars = list(mods)
+    for mod in mods:
+        if not mod.name.startswith(("fabric-api-", "TechReborn-")):
+            continue
+        with ZipFile(mod) as bundle:
+            for path in bundle.namelist():
+                name = Path(path).name
+                if name.startswith(("fabric-transfer-api-", "fabric-api-lookup-api-", "energy-")) and name.endswith(".jar"):
+                    library = tmp / name
+                    library.write_bytes(bundle.read(path))
+                    probe_jars.append(library)
+    probe_cp = ";".join([cp, *(jar.as_posix() for jar in probe_jars)])
+    write_args(tmp / "compile.args", ["-classpath", probe_cp, *(probe.name for probe in probes)])
     subprocess.run([jdk / "javac.exe", "@compile.args"], cwd=tmp, check=True)
     probe = tmp / "probe.jar"
     with ZipFile(probe, "w") as jar:
@@ -157,7 +171,7 @@ def run(args, tmp):
     if pauses:
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
-    for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
+    for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
             raise ValueError(f"Missing {marker!r} in {log}")
@@ -172,7 +186,9 @@ def run(args, tmp):
         if len(samples) != 20:
             raise ValueError(f"Expected 20 {weather} samples at the configured resolution and distances. See {log}")
         print(f"{weather}: median {statistics.median(samples):g} FPS, range {min(samples)}-{max(samples)}")
-    for chapter in ("wood", "iron", "charcoal", "pneumatics"):
+    previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room")
+                for angle in ("", "-turned")]
+    for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic", "atomic-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
 
