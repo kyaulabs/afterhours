@@ -87,7 +87,7 @@ def compile_sites(source, entries):
         "type": "minecraft:random_spread", "spacing": 17, "separation": 8, "salt": 11473109}})
     emit(f"{DATA}/tags/worldgen/structure/witness_sites", {"values": [f"{NS}:{key}" for key in index]})
     emit("echoes_field_notes", index)
-    for goal in ("complete_survey", "meridian"):
+    for goal in ("complete_survey", "meridian", "folio_claimed"):
         emit(f"{DATA}/advancement/{goal}", {"criteria": {"found": {"trigger": "minecraft:impossible"}}})
     emit(f"{ASSETS}/items/site_rubbing", {"model": {"type": "minecraft:model", "model": NS + ":item/rubbings/ore_lift"}})
     emit(lang_path, lang)

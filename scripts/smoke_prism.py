@@ -187,7 +187,7 @@ def run(args, tmp):
     with ZipFile(game / "mods/afterhours-relics.jar") as relics:
         survey = json.loads(relics.read("echoes_field_notes.json"))
     milestones = ["afterhours_relics:field_notes/" + site for site in survey]
-    milestones.extend(("afterhours_relics:complete_survey", "afterhours_relics:meridian",
+    milestones.extend(("afterhours_relics:complete_survey", "afterhours_relics:meridian", "afterhours_relics:folio_claimed",
                        "afterhours_epochs:take_rubbing", "afterhours_epochs:last_leaf"))
     if missing := [key for key in milestones if not record.get(key, {}).get("done")]:
         raise ValueError(f"The saved player record is missing {missing}")

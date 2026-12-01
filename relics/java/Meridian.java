@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Prediction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -70,13 +69,29 @@ public final class Meridian {
 
     static void finish(ServerPlayer player) {
         if (!has(player, "complete_survey")) return;
-        boolean first = award(player, "meridian");
-        if (!first) {
-            int plate = player.getInventory().findSlotMatchingItem(new ItemStack(Echoes.BLANK));
-            if (plate < 0 || player.getInventory().contains(new ItemStack(Echoes.FOLIO))) return;
-            player.getInventory().removeItem(plate, 1);
+        award(player, "meridian");
+        if (!has(player, "folio_claimed")) {
+            claim(player);
+            return;
         }
-        player.getInventory().placeItemBackInInventory(new ItemStack(Echoes.FOLIO), Prediction.SERVER_ONLY);
+        var inventory = player.getInventory();
+        int plate = inventory.findSlotMatchingItem(new ItemStack(Echoes.BLANK));
+        if (plate < 0 || inventory.contains(stack -> stack.is(Echoes.FOLIO))) return;
+        inventory.setItem(plate, new ItemStack(Echoes.FOLIO));
+        player.inventoryMenu.broadcastChanges();
+        player.sendSystemMessage(Component.translatable("echoes.folio_gift"));
+    }
+
+    static void claim(ServerPlayer player) {
+        if (!has(player, "meridian") || has(player, "folio_claimed")) return;
+        int slot = player.getInventory().getFreeSlot();
+        if (slot < 0) {
+            player.sendSystemMessage(Component.translatable("echoes.folio_full"));
+            return;
+        }
+        player.getInventory().setItem(slot, new ItemStack(Echoes.FOLIO));
+        award(player, "folio_claimed");
+        player.inventoryMenu.broadcastChanges();
         player.sendSystemMessage(Component.translatable("echoes.folio_gift"));
     }
 }

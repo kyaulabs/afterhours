@@ -50,7 +50,7 @@ At a ruin, look at the stone with the square mark on top and hold right-click fo
 | Snow country | The ice cellar, snow signal, spring washhouse, night observatory |
 | Ore lift | A spruce headframe above an unloading deck in plains, meadows, forests or taiga |
 
-After you witness all 25 different memories, open the field index again. It now gives you a personal Overworld survey point. Only your completed survey reveals the gold sparks there. Aim at them with your lens. Finishing this last memory earns the **Keeper’s Folio**, which opens your own 27-slot Ender Chest wherever you carry it. To replace a lost folio, revisit the survey point with a blank glass plate and watch again.
+After you witness all 25 different memories, open the field index again. It now gives you a personal Overworld survey point. Only your completed survey reveals the gold sparks there. Aim at them with your lens. Finishing this last memory earns the **Keeper’s Folio**, which opens your own 27-slot Ender Chest wherever you carry it. If your inventory is full, free one slot and open the field notes to collect your folio. To replace a lost copy, revisit the survey point with a blank glass plate and watch again.
 
 With commands enabled, `/locate structure #afterhours_relics:witness_sites` finds a regular ruin. Use `/locate structure afterhours_relics:ore_lift` for the workshop quest.
 

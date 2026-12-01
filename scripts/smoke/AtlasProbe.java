@@ -125,6 +125,10 @@ final class AtlasProbe {
             if (!player.getMainHandItem().is(Items.PAPER)) throw new IllegalStateException("Unseen rubbing granted");
         }
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Echoes.LENS));
+        if (site.equals(Meridian.ID) && !replacingFolio) {
+            while (player.getInventory().getFreeSlot() >= 0)
+                player.getInventory().setItem(player.getInventory().getFreeSlot(), new ItemStack(Items.COBBLESTONE, 64));
+        }
         player.inventoryMenu.broadcastChanges();
         age = captured = frames = 0;
         armed = playing = false;
@@ -206,7 +210,17 @@ final class AtlasProbe {
             index++;
             prepare();
         } else {
-            if (!player.getInventory().contains(new ItemStack(Echoes.FOLIO))) throw new IllegalStateException("No legendary reward");
+            if (!replacingFolio) {
+                if (Meridian.has(player, "folio_claimed") || player.getInventory().contains(stack -> stack.is(Echoes.FOLIO)))
+                    throw new IllegalStateException("Full inventory spent the pending reward");
+                int slot = (player.getInventory().getSelectedSlot() + 1) % 9;
+                player.getInventory().setItem(slot, ItemStack.EMPTY);
+                player.setShiftKeyDown(true);
+                Echoes.LENS.use(level, player, InteractionHand.MAIN_HAND);
+                player.setShiftKeyDown(false);
+            }
+            if (!Meridian.has(player, "folio_claimed") || !player.getInventory().contains(stack -> stack.is(Echoes.FOLIO)))
+                throw new IllegalStateException("No legendary reward after making room");
             Echoes.FOLIO.use(level, player, InteractionHand.MAIN_HAND);
             if (!(player.containerMenu instanceof ChestMenu menu) || menu.getContainer() != player.getEnderChestInventory()
                     || menu.getRowCount() != 3) throw new IllegalStateException("Folio did not open the personal Ender Chest");

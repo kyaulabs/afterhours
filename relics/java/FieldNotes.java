@@ -112,6 +112,7 @@ public final class FieldNotes {
     public static Component title(String site) { return Component.translatable("echoes.site." + site); }
 
     static void open(ServerPlayer player) {
+        Meridian.claim(player);
         var seen = new ArrayList<String>();
         var copied = new ArrayList<String>();
         for (String site : SITES.keySet()) {
