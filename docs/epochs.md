@@ -1,6 +1,6 @@
 # AfterHours epochs
 
-Press **J** in a world to open the journal at your first unfinished main age. Main ages run across the top and down the right edge. Optional workshops sit below the window. A bell marks the start of a new main age, and its first task appears under the age name. Select a quest icon to read a line from the workshop and see what the quest uses. Hover over the node for instructions or an item for its name and quantity. Select the icon under **After** to jump to the prerequisite, even in another age.
+Press **J** in a world to open the journal at your first unfinished main age. The tabs across the top list the main ages in order, followed by optional workshops. Use the arrows at either end to see more chapters, then select a tab to open it. A bell marks the start of a new main age, and its first task appears under the age name. Select a quest icon to read a line from the workshop and see what the quest uses. Hover over the node for instructions or an item for its name and quantity. Select the icon under **After** to jump to the prerequisite, even on another page of tabs.
 
 For machine placement, choose **View in 3D** on the quest. Drag with the left mouse button to turn the build, scroll to zoom and use the step controls to see where each block goes. Escape returns to the same quest.
 

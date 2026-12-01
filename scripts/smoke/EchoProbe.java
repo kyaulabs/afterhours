@@ -119,7 +119,8 @@ final class EchoProbe {
         if (elapsed==245) {
             assertHome(2);
             var center = Vec3.atCenterOf(relay).relative(front,1).add(0,.8,0);
-            var view = center.relative(front.getClockWise(),8).relative(front,-3).add(0,2.2,0);
+            // The last two rows of the template are clear at the open front, even in a forest.
+            var view = center.relative(front.getClockWise(),3.8).relative(front,-2.5);
             player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
             player.teleportTo(view.x,view.y,view.z);
             player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,center);

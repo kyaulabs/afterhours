@@ -115,6 +115,7 @@ public class WorldProbe implements ClientModInitializer {
         }
         if (seconds >= 84 && journalSeen && epochs != null && epochs.echoes.finished) {
             liftViewSeconds++;
+            if (!game.gui.hud.isHidden()) game.gui.hud.toggle();
             if (liftViewSeconds == 3)
                 net.minecraft.client.Screenshot.grab(game.gameDirectory, "ore-lift.png", game.gameRenderer.mainRenderTarget(),
                         1, result -> System.out.println("Ore lift screenshot " + result.getString()));

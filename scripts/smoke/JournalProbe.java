@@ -83,7 +83,11 @@ class JournalProbe {
             String title = c.get("title").getAsString();
             if (visited == 1 && !screen.getNarrationMessage().getString().contains("Wood Age"))
                 throw new IllegalStateException("Fresh journal opened on the wrong tab");
-            click(screen, title + (c.get("track").getAsString().equals("side") ? " (optional)" : ""));
+            if (visited == 1 && chapters.size() > 9 && (button(screen, "<").orElseThrow().active
+                    || !button(screen, ">").orElseThrow().active))
+                throw new IllegalStateException("Incorrect arrows on the first journal page");
+            openChapter(screen, title + (c.get("track").getAsString().equals("side") ? " (optional)" : ""));
+            checkTabRow(screen);
             for (var entry : c.getAsJsonArray("quests")) {
                 var quest = entry.getAsJsonObject();
                 click(screen, quest.get("title").getAsString());
@@ -131,13 +135,20 @@ class JournalProbe {
             }
             click(screen, c.getAsJsonArray("quests").get(0).getAsJsonObject().get("title").getAsString());
         } else if (structure < STRUCTURES.length) {
-            click(screen, STRUCTURES[structure][0]);
+            openChapter(screen, STRUCTURES[structure][0]);
             click(screen, STRUCTURES[structure][1]);
             click(screen, "View in 3D");
             var preview = (dev.alaindustrial.client.blueprint.BlueprintScreen)game.gui.screen();
             preview.holdStill(preview.blueprint().steps().size() - 1);
         } else if (!closed) {
-            click(screen, "Pneumatic Age");
+            openChapter(screen, "Echoes (optional)");
+            if (!button(screen, "<").orElseThrow().active || button(screen, ">").orElseThrow().active)
+                throw new IllegalStateException("Incorrect arrows on the final journal page");
+            click(screen, "Grind the witness lens");
+            click(screen, "Build a transposer");
+            if (button(screen, "Pneumatic Age").isEmpty()
+                    || !screen.getNarrationMessage().getString().contains("Pneumatic Age. Build a transposer"))
+                throw new IllegalStateException("The prerequisite did not reveal its tab on another page");
             click(screen, "Line an alloy furnace");
             click(screen, "Stamp an iron gear");
             if (!screen.getNarrationMessage().getString().contains("Machine Age. Stamp an iron gear"))
@@ -177,9 +188,49 @@ class JournalProbe {
                 result -> System.out.println("Journal screenshot " + chapter + " " + result.getString()));
     }
 
+    private java.util.Optional<Button> button(Screen screen, String label) {
+        return screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
+                .filter(b -> b.getMessage().getString().equals(label)).findFirst();
+    }
+
+    private void openChapter(Screen screen, String label) {
+        String reading = screen.getNarrationMessage().getString();
+        for (String arrow : new String[]{">", "<"}) {
+            int turns = 0;
+            while (button(screen, label).isEmpty() && button(screen, arrow).filter(b -> b.active).isPresent()) {
+                if (++turns > chapters.size()) throw new IllegalStateException("Journal pages loop at " + label);
+                click(screen, arrow);
+                if (!reading.equals(screen.getNarrationMessage().getString()))
+                    throw new IllegalStateException("Paging away changed the open quest");
+            }
+        }
+        click(screen, label);
+    }
+
+    private void checkTabRow(Screen screen) {
+        var previous = button(screen, "<");
+        var next = button(screen, ">");
+        if (previous.isPresent() != (chapters.size() > 9) || next.isPresent() != previous.isPresent())
+            throw new IllegalStateException("Journal arrows do not match the chapter count");
+        int y = -1;
+        for (var entry : chapters) {
+            var c = entry.getAsJsonObject();
+            var tab = button(screen, c.get("title").getAsString()
+                    + (c.get("track").getAsString().equals("side") ? " (optional)" : ""));
+            if (tab.isEmpty()) continue;
+            var widget = tab.get();
+            if ((y >= 0 && widget.getY() != y) || widget.getBottom() > screen.height / 2)
+                throw new IllegalStateException("Chapter tab outside the top row");
+            if (previous.isPresent() && (previous.get().getRight() > widget.getX()
+                    || next.orElseThrow().getX() < widget.getRight()))
+                throw new IllegalStateException("Page arrow overlaps a chapter tab");
+            y = widget.getY();
+        }
+        if (y < 0) throw new IllegalStateException("Empty journal page");
+    }
+
     private void click(Screen screen, String label) {
-        var widget = screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
-                .filter(b -> b.getMessage().getString().equals(label)).findFirst().orElseThrow();
+        var widget = button(screen, label).orElseThrow(() -> new IllegalStateException("Missing journal control " + label));
         if (widget.getX() < 0 || widget.getY() < 0 || widget.getRight() > screen.width || widget.getBottom() > screen.height)
             throw new IllegalStateException("Journal control outside the viewport: " + label);
         var event = new MouseButtonEvent(widget.getX() + widget.getWidth() / 2.0, widget.getY() + widget.getHeight() / 2.0,
