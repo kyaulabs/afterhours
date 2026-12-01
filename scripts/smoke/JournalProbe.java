@@ -15,9 +15,17 @@ import net.minecraft.client.input.MouseButtonInfo;
 
 /** Drive the real registered key, tab and node widgets, then the server-triggered journal. */
 class JournalProbe {
+    private static final String[][] STRUCTURES = {
+            {"Signal workshop (optional)", "Trace a lamp pulse", "pulse"},
+            {"Age of Automation", "Buffer a fluid line", "switchboard"},
+            {"Age of Automation", "Build an ore smelter", "smelter"},
+            {"Industrial Age", "Raise a distillation column", "column"},
+            {"Atomic Age", "Fit the reactor controls", "reactor_room"}
+    };
+    private int structure, angle;
     private JsonArray chapters;
     private int visited;
-    private boolean closed, inspected, captured;
+    private boolean closed, inspected, captured, reopened;
 
     boolean visit(Minecraft game) {
         var screen = game.gui.screen();
@@ -28,16 +36,42 @@ class JournalProbe {
             if (!key.saveString().equals("key.keyboard.j")) throw new IllegalStateException("Journal key conflict or missing J");
             long bindings = Arrays.stream(game.options.keyMappings).filter(k -> k.saveString().equals(key.saveString())).count();
             if (bindings != 1) throw new IllegalStateException("J has " + bindings + " active bindings");
+            if (!redstone.multimeter.client.Keybinds.TOGGLE_METER.saveString().equals("key.keyboard.m")
+                    || !redstone.multimeter.client.Keybinds.PAUSE_TIMELINE.saveString().equals("key.keyboard.pause")
+                    || !redstone.multimeter.client.Keybinds.OPEN_MULTIMETER_SCREEN.saveString().equals("key.keyboard.f7"))
+                throw new IllegalStateException("Incorrect multimeter hotkeys");
             try (var in = new InputStreamReader(getClass().getResourceAsStream("/afterhours_journal.json"), StandardCharsets.UTF_8)) {
                 chapters = JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("chapters");
             } catch (java.io.IOException e) { throw new IllegalStateException(e); }
             KeyMapping.click(InputConstants.getKey("key.keyboard.j"));
             return false;
         }
+        if (screen instanceof dev.alaindustrial.client.blueprint.BlueprintScreen preview) {
+            String scene = STRUCTURES[structure][2];
+            if (angle == 0) {
+                capture(game, "3d-" + scene);
+                var button = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
+                var start = new MouseButtonEvent(screen.width / 2.0, screen.height / 3.0, button);
+                var drag = new MouseButtonEvent(start.x() + 90, start.y() + 13, button);
+                screen.mouseClicked(start, false);
+                if (!screen.mouseDragged(drag, 90, 13)) throw new IllegalStateException("Cannot orbit " + scene);
+                screen.mouseReleased(drag);
+                angle++;
+            } else {
+                capture(game, "3d-" + scene + "-turned");
+                preview.onClose();
+                if (!game.gui.screen().getNarrationMessage().getString().contains(STRUCTURES[structure][1]))
+                    throw new IllegalStateException("3D viewer lost its journal quest");
+                structure++;
+                angle = 0;
+            }
+            return false;
+        }
         if (screen == null || !screen.getTitle().getString().equals("Epoch journal")) return false;
-        if (!closed && visited > 0) {
+        if (!closed && visited > 0 && structure == 0) {
             String prior = chapters.get(visited - 1).getAsJsonObject().get("id").getAsString();
-            if (prior.equals("wood") || prior.equals("iron") || prior.equals("charcoal")) capture(game, prior);
+            if (java.util.Set.of("wood", "iron", "charcoal", "signal_work", "automation", "industry", "atomic").contains(prior))
+                capture(game, prior);
         }
         if (visited < chapters.size()) {
             var c = chapters.get(visited++).getAsJsonObject();
@@ -48,6 +82,10 @@ class JournalProbe {
             for (var entry : c.getAsJsonArray("quests")) {
                 var quest = entry.getAsJsonObject();
                 click(screen, quest.get("title").getAsString());
+                var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+                items.getOptional(net.minecraft.resources.Identifier.parse(quest.get("icon").getAsString())).orElseThrow();
+                for (String material : quest.getAsJsonObject("materials").keySet())
+                    items.getOptional(net.minecraft.resources.Identifier.parse(material)).orElseThrow();
                 String story = quest.get("story").getAsString();
                 // The journal has two 224-pixel lines above the material and reward labels.
                 if (screen.getFont().split(net.minecraft.network.chat.Component.literal(story), 224).size() > 2)
@@ -67,9 +105,34 @@ class JournalProbe {
                 }
                 if (reward.has("experience") != grant.contains("experience points"))
                     throw new IllegalStateException("Incorrect XP reward " + grant);
+                if (quest.has("structure")) {
+                    click(screen, "View in 3D");
+                    var preview = (dev.alaindustrial.client.blueprint.BlueprintScreen)game.gui.screen();
+                    var plan = preview.blueprint();
+                    for (var step : plan.steps()) for (var part : step.blocks()) {
+                        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                                .getOptional(net.minecraft.resources.Identifier.parse(part.blockId())).orElseThrow();
+                        // Ala's demonstration of an invalid reactor wall deliberately substitutes ordinary glass.
+                        if (plan.id().startsWith("afterhours_")) part.props().forEach((key, value) -> {
+                            var prop = block.getStateDefinition().getProperty(key);
+                            if (prop == null || prop.getValue(value).isEmpty()) throw new IllegalStateException(part.toString());
+                        });
+                        for (String item : part.contents()) items.getOptional(net.minecraft.resources.Identifier.parse(item)).orElseThrow();
+                    }
+                    if (net.minecraft.network.chat.Component.translatable(plan.titleKey()).getString().equals(plan.titleKey()))
+                        throw new IllegalStateException("Untranslated 3D guide " + plan.id());
+                    preview.onClose();
+                }
             }
             click(screen, c.getAsJsonArray("quests").get(0).getAsJsonObject().get("title").getAsString());
+        } else if (structure < STRUCTURES.length) {
+            click(screen, STRUCTURES[structure][0]);
+            click(screen, STRUCTURES[structure][1]);
+            click(screen, "View in 3D");
+            var preview = (dev.alaindustrial.client.blueprint.BlueprintScreen)game.gui.screen();
+            preview.holdStill(preview.blueprint().steps().size() - 1);
         } else if (!closed) {
+            click(screen, "Pneumatic Age");
             click(screen, "Line an alloy furnace");
             click(screen, "Stamp an iron gear");
             if (!screen.getNarrationMessage().getString().contains("Machine Age. Stamp an iron gear"))
@@ -77,6 +140,13 @@ class JournalProbe {
             screen.keyPressed(new KeyEvent(InputConstants.KEY_J, 0, 0));
             if (game.gui.screen() != null) throw new IllegalStateException("J did not close the journal");
             closed = true;
+        } else if (reopened) {
+            String detail = screen.getNarrationMessage().getString();
+            if (!detail.contains("Atomic Age") || !detail.contains("Fit the reactor controls") || !detail.contains("Complete"))
+                throw new IllegalStateException("J did not return to the final age");
+            capture(game, "atomic-complete");
+            screen.onClose();
+            return true;
         } else {
             String detail = screen.getNarrationMessage().getString();
             if (!detail.contains("Pneumatic Age") || !detail.contains("Complete"))
@@ -90,7 +160,8 @@ class JournalProbe {
                 captured = true;
             } else {
                 screen.onClose();
-                return true;
+                reopened = true;
+                KeyMapping.click(InputConstants.getKey("key.keyboard.j"));
             }
         }
         return false;
@@ -104,6 +175,8 @@ class JournalProbe {
     private void click(Screen screen, String label) {
         var widget = screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast)
                 .filter(b -> b.getMessage().getString().equals(label)).findFirst().orElseThrow();
+        if (widget.getX() < 0 || widget.getY() < 0 || widget.getRight() > screen.width || widget.getBottom() > screen.height)
+            throw new IllegalStateException("Journal control outside the viewport: " + label);
         var event = new MouseButtonEvent(widget.getX() + widget.getWidth() / 2.0, widget.getY() + widget.getHeight() / 2.0,
                 new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0));
         if (!screen.mouseClicked(event, false)) throw new IllegalStateException("Could not click " + label);

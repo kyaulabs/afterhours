@@ -1,0 +1,9 @@
+rsmm.keybind.openMultimeterScreen=key.keyboard.f7
+rsmm.keybind.openMeterControlsScreen=key.keyboard.f8
+rsmm.keybind.openOptionsScreen=key.keyboard.f9
+rsmm.keybind.pauseTimeline=key.keyboard.pause
+rsmm.keybind.scrollTimeline=key.keyboard.right.alt
+rsmm.keybind.toggleFocusMode=key.keyboard.semicolon
+rsmm.keybind.toggleHud=key.keyboard.home
+rsmm.keybind.openTickPhaseTreeScreen=key.keyboard.unknown
+rsmm.keybind.toggleLogPrinter=key.keyboard.unknown

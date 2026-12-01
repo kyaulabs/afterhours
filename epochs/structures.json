@@ -1,0 +1,232 @@
+{
+  "grinding": {
+    "title": "The first grinding line",
+    "steps": [
+      {
+        "title": "Set the generator",
+        "text": "Leave a side free for the grinder. Coal goes in the generator.",
+        "place": [
+          {"at": [0, 0, 0], "block": "techreborn:solid_fuel_generator"}
+        ]
+      },
+      {
+        "title": "Share a face",
+        "text": "Place the grinder directly against the generator. Feed coal into the grinder for coal dust.",
+        "place": [
+          {"at": [1, 0, 0], "block": "techreborn:grinder"}
+        ]
+      }
+    ]
+  },
+  "press": {
+    "title": "A powered metal press",
+    "steps": [
+      {
+        "title": "Place the coal engine",
+        "text": "Fuel the engine and keep one side clear.",
+        "place": [
+          {"at": [0, 0, 0], "block": "energizedpower:coal_engine"}
+        ]
+      },
+      {
+        "title": "Set the press alongside",
+        "text": "Place the press against the engine. Fit the fired mold and feed the press two iron plates.",
+        "place": [
+          {"at": [1, 0, 0], "block": "energizedpower:metal_press"}
+        ]
+      }
+    ]
+  },
+  "transposer": {
+    "title": "The first delivery",
+    "steps": [
+      {
+        "title": "Set the transposer",
+        "text": "Face the output toward the delivery line. A redstone pulse moves one item through the machine.",
+        "place": [
+          {"at": [0, 0, 0], "block": "redcraft:transposer", "state": {"facing": "west"}}
+        ]
+      },
+      {
+        "title": "Run a delivery tube",
+        "text": "Place a pneumatic tube on the output and a receiving chest at the far end.",
+        "place": [
+          {"at": [1, 0, 0], "item": "redcraft:pneumatic_tube"},
+          {"at": [2, 0, 0], "block": "minecraft:chest"}
+        ]
+      }
+    ]
+  },
+  "pulse": {
+    "title": "A metered lamp",
+    "steps": [
+      {
+        "title": "Lay the timer flat",
+        "text": "Place the timer on a solid block. Leave one of its output sides free.",
+        "place": [
+          {"at": [0, 0, 0], "block": "minecraft:stone"},
+          {"at": [0, 1, 0], "item": "redcraft:timer"}
+        ]
+      },
+      {
+        "title": "Meter the lamp",
+        "text": "Place a lamp beside an output. Aim at the lamp and press M to record the next pulse.",
+        "place": [
+          {"at": [0, 1, -1], "block": "minecraft:redstone_lamp", "state": {"lit": "true"}}
+        ]
+      }
+    ]
+  },
+  "switchboard": {
+    "title": "A local fluid network",
+    "steps": [
+      {
+        "title": "Place the endpoints",
+        "text": "Leave three blocks between the controller and the portable tank.",
+        "place": [
+          {"at": [0, 0, 0], "block": "xnet:controller"},
+          {"at": [4, 0, 0], "block": "alaindustrial:fluid_tank"}
+        ]
+      },
+      {
+        "title": "Fit matching connectors",
+        "text": "Fit a blue connector to the inward face of each endpoint.",
+        "place": [
+          {"at": [1, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [3, 0, 0], "item": "xnet:connector_blue"}
+        ]
+      },
+      {
+        "title": "Close the cable run",
+        "text": "Join the connectors with blue network cable. The tank appears in the controller.",
+        "place": [
+          {"at": [2, 0, 0], "item": "xnet:netcable_blue"}
+        ]
+      }
+    ]
+  },
+  "smelter": {
+    "title": "The ore smelter stack",
+    "steps": [
+      {
+        "title": "Set down the lava tank",
+        "text": "Fill a Deep Resonance tank at least one-quarter full of lava.",
+        "place": [
+          {"at": [0, 0, 0], "block": "deepresonance:tank"}
+        ]
+      },
+      {
+        "title": "Seat the smelter",
+        "text": "Place the ore smelter on top of the lava tank. Supply power and resonating ore.",
+        "place": [
+          {"at": [0, 1, 0], "block": "deepresonance:smelter"}
+        ]
+      },
+      {
+        "title": "Catch the liquid",
+        "text": "Place an empty Deep Resonance tank directly above the smelter. It catches the resonating liquid.",
+        "place": [
+          {"at": [0, 2, 0], "block": "deepresonance:tank"}
+        ]
+      }
+    ]
+  },
+  "grower": {
+    "title": "A crystal growing station",
+    "steps": [
+      {
+        "title": "Fill the lower tank",
+        "text": "Collect six buckets of resonating liquid in a Deep Resonance tank.",
+        "place": [
+          {"at": [0, 0, 0], "block": "deepresonance:tank"}
+        ]
+      },
+      {
+        "title": "Seat the crystallizer",
+        "text": "Place the crystallizer on the tank and connect power. Collect the grown crystal from its output.",
+        "place": [
+          {"at": [0, 1, 0], "block": "deepresonance:crystallizer"}
+        ]
+      }
+    ]
+  },
+  "generator": {
+    "title": "The crystal generator",
+    "steps": [
+      {
+        "title": "Place the generator part",
+        "text": "The generator part is the core of the power plant.",
+        "place": [
+          {"at": [0, 0, 0], "block": "deepresonance:generator_part"}
+        ]
+      },
+      {
+        "title": "Fit the controller",
+        "text": "Fit the controller to a side of the generator part and apply a redstone signal to enable it.",
+        "place": [
+          {"at": [1, 0, 0], "block": "deepresonance:generator_controller"}
+        ]
+      },
+      {
+        "title": "Mount the collector",
+        "text": "Place one energy collector on top of the generator part. A charged crystal nearby supplies the collector.",
+        "place": [
+          {"at": [0, 1, 0], "block": "deepresonance:energy_collector"},
+          {"at": [0, 0, 2], "block": "deepresonance:resonating_crystal_generated"}
+        ]
+      }
+    ]
+  },
+  "column": {
+    "title": "The distillation column",
+    "steps": [
+      {
+        "title": "Place the first section",
+        "text": "One craft gives three sections. Choose a spot with two clear blocks overhead.",
+        "place": [
+          {"at": [0, 0, 0], "block": "alaindustrial:distillation_column"}
+        ]
+      },
+      {
+        "title": "Stack the second section",
+        "text": "Place another column section directly on the first.",
+        "place": [
+          {"at": [0, 1, 0], "block": "alaindustrial:distillation_column"}
+        ]
+      },
+      {
+        "title": "Complete the tower",
+        "text": "Stack the last section. The base forms a control panel. Power the base and load crude oil there.",
+        "place": [
+          {"at": [0, 0, 0], "block": "alaindustrial:distillation_column", "state": {"formed": "true"}},
+          {"at": [0, 1, 0], "block": "alaindustrial:distillation_column_middle"},
+          {"at": [0, 2, 0], "block": "alaindustrial:distillation_column_top"}
+        ]
+      }
+    ]
+  },
+  "router": {
+    "title": "The plant router",
+    "steps": [
+      {
+        "title": "Meet the local network",
+        "text": "Connect the router to the local controller with a matching pair of connectors and blue cable.",
+        "place": [
+          {"at": [0, 0, 0], "block": "xnet:controller"},
+          {"at": [1, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [2, 0, 0], "item": "xnet:netcable_blue"},
+          {"at": [3, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [4, 0, 0], "block": "xnet:router"}
+        ]
+      },
+      {
+        "title": "Start the routing backbone",
+        "text": "Fit a routing connector to another face of the router. Run routing cable from there toward the routing connector on the next router.",
+        "place": [
+          {"at": [4, 0, 1], "item": "xnet:connector_routing"},
+          {"at": [4, 0, 2], "item": "xnet:netcable_routing"}
+        ]
+      }
+    ]
+  }
+}

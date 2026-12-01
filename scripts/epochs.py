@@ -37,6 +37,8 @@ def evidence(goal):
         raise ValueError(f"Invalid quest goal: {goal}")
     if kind == "obtain":
         return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": value}]}}
+    if kind == "meter_powered":
+        return {"trigger": f"{NS}:meter_powered", "conditions": {"blocks": value}}
     if kind not in ("craft", "craft_any"):
         raise ValueError(f"Unknown goal: {kind}")
     return {"trigger": "minecraft:recipe_crafted", "conditions": {"recipes": value}}
@@ -67,12 +69,19 @@ def compile_journal(chapters, gates):
     ])
     emit("advancement", ROOT, {"criteria": {"joined": {"trigger": "minecraft:tick"}},
          "display": {"icon": {"id": "minecraft:crafting_table"}, "title": "AfterHours Epochs",
-                     "description": "Build a workshop from wood tools to pneumatic automation.",
+                     "description": "Take a village workshop from a wooden pick to an industrial reactor.",
                      "background": "minecraft:gui/advancements/backgrounds/stone", "show_toast": False,
                      "announce_to_chat": False}, "rewards": {"function": f"{NS}:welcome"}})
     owners = {ROOT: "main"}
+    next_age = {c["requires"]: c for c in chapters if c["track"] == "main" and c["requires"]}
     main_order = {q["id"]: i for i, q in enumerate(q for c in chapters if c["track"] == "main" for q in c["quests"])}
     item_gates = {item: checkpoint for checkpoint, items in gates.items() for item in items}
+
+    def check_item_stage(item, stage, quest, role):
+        gate = item_gates.get(item, item_gates.get(item.split(":")[0] + ":*"))
+        if gate is not None and main_order[gate] > stage:
+            raise ValueError(f"{quest}: {role} {item} is locked until {gate}")
+
     earned_stage = {ROOT: -1}
     epoch_ids = set()
     previous_main = None
@@ -101,6 +110,8 @@ def compile_journal(chapters, gates):
                 for item, count in quest["materials"].items()
             ):
                 raise ValueError(f"{cid}: invalid journal details for {qid}")
+            for material in quest["materials"]:
+                check_item_stage(material, earned_stage[prev], qid, "material")
             emit("advancement", "evidence/" + qid, {
                 "criteria": {"task": evidence(quest["goal"])}, "rewards": {"function": f"{NS}:check"}})
             reward = quest["reward"]
@@ -109,12 +120,20 @@ def compile_journal(chapters, gates):
                     or (not xp and not item) or type(count) is not int or (item is None and count != 0)):
                 raise ValueError(f"{qid}: invalid journal reward")
             grant = {"experience": xp} if xp else {}
+            if qid in next_age:
+                age = next_age[qid]
+                ceremony = "age_up/" + age["id"]
+                emit("function", ceremony, [
+                    "title @s times 8 45 12",
+                    "title @s subtitle " + json.dumps({"text": age["quests"][0]["title"], "color": "yellow"}),
+                    "title @s title " + json.dumps({"text": age["title"], "color": "gold"}),
+                    "playsound minecraft:block.bell.use master @s ~ ~ ~ 0.65 1",
+                ])
+                grant["function"] = f"{NS}:{ceremony}"
             if item is not None:
                 if not RESOURCE.fullmatch(item) or not 1 <= count <= 64:
                     raise ValueError(f"{qid}: invalid item reward or count")
-                gate = item_gates.get(item, item_gates.get(item.split(":")[0] + ":*"))
-                if gate is not None and main_order[gate] > earned_stage[qid]:
-                    raise ValueError(f"{qid}: reward {item} is locked until {gate}")
+                check_item_stage(item, earned_stage[qid], qid, "reward")
                 table = "rewards/" + qid
                 emit("loot_table", table, {"type": "minecraft:advancement_reward", "pools": [{
                     "rolls": 1, "entries": [{"type": "minecraft:item", "name": item,
@@ -181,12 +200,46 @@ def compile_journal(chapters, gates):
     return data
 
 
+def compile_structures(source, chapters):
+    scenes = json.loads((source / "structures.json").read_text(encoding="utf-8"))
+    used = {q["structure"] for c in chapters for q in c["quests"] if "structure" in q}
+    if used != set(scenes) | {"reactor_shell", "reactor_room"}:
+        raise ValueError("Journal structure links and blueprints disagree")
+    plans = {}
+    language = {"key.afterhours_epochs.journal": "Open epoch journal"}
+    for name, scene in scenes.items():
+        plan_id = "afterhours_" + name
+        key = "blueprint.alaindustrial." + plan_id
+        language[key + ".title"] = scene["title"]
+        steps, placed, subjects = [], {}, []
+        for i, step in enumerate(scene["steps"], 1):
+            language[f"{key}.step{i}.title"] = step["title"]
+            language[f"{key}.step{i}.text"] = step["text"]
+            for part in step["place"]:
+                x, y, z = part["at"]
+                item = part.get("item")
+                identifier = item or part["block"]
+                if not RESOURCE.fullmatch(identifier):
+                    raise ValueError(f"{name}: invalid model {identifier}")
+                if identifier not in subjects:
+                    subjects.append(identifier)
+                # Some multipart blocks only expose their geometry as a 3D item model.
+                placed[x, y, z] = dict(blockId="minecraft:air" if item else identifier, x=x, y=y, z=z,
+                                       props=part.get("state", {}), lateProps={}, contents=[item] if item else [])
+            blocks = list(placed.values())
+            focus = list(placed).index((x, y, z))
+            steps.append(dict(blocks=blocks, highlight=focus, position=focus, flows=[], verdict="NONE", items=[]))
+        plans[name] = dict(id=plan_id, subjects=subjects, steps=steps)
+    return {"afterhours_structures.json": json.dumps({"plans": plans}).encode(),
+            "assets/afterhours_epochs/lang/en_us.json": json.dumps(language).encode()}
+
+
 def build_epochs(source):
     gates = json.loads((source / "gates.json").read_text(encoding="utf-8"))
     chapters = json.loads((source / "chapters.json").read_text(encoding="utf-8"))
     entries = compile_journal(chapters, gates)
     entries["afterhours_journal.json"] = json.dumps({"chapters": chapters}).encode()
-    entries["assets/afterhours_epochs/lang/en_us.json"] = b'{"key.afterhours_epochs.journal":"Open epoch journal"}'
+    entries.update(compile_structures(source, chapters))
     for name in ("fabric.mod.json", "afterhours_epochs.mixins.json", "gates.json"):
         entries[name] = (source / name).read_bytes().replace(b"\r\n", b"\n")
     entries.update(compile_runtime(source))

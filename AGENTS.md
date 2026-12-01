@@ -84,8 +84,14 @@ Explicit user instructions for this task override the defaults below.
   gameplay. Choose item rewards that help with later nodes and respect recipe
   gates. Read the nodes in order for continuity, then open every tab in game and
   check that its icons and tooltips communicate the intended progression.
+  Show multiblock placement in an in-game 3D view. Let players rotate the build
+  and inspect its assembly steps, including hidden layers. Verify the model
+  against the installed blocks and inspect it from more than one angle in game.
 
 - Integrate each new gameplay mod into the existing recipe and quest progression.
+  Design technology epochs around a new workshop capability. Combine machines,
+  materials and processes from several mods, and carry earlier equipment into
+  the next age. Unlock individual systems from a mod as the workshop needs them.
   Audit stock, alternate, tagged, machine and automated recipes for epoch skips.
   Verify locked and unlocked outcomes in game before merging a progression change.
 

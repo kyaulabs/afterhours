@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "P": "deepresonance:resonating_plate",
+    "I": "#c:ingots/iron",
+    "B": "redcraft:brass_ingot",
+    "T": "alaindustrial:fluid_tank",
+    "C": "techreborn:electronic_circuit"
+  },
+  "pattern": [
+    "PIP",
+    "BTB",
+    "ICI"
+  ],
+  "result": {
+    "id": "alaindustrial:distillation_column",
+    "count": 3
+  }
+}

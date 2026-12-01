@@ -9,6 +9,7 @@
   ],
   "environment": "*",
   "entrypoints": {
+    "main": ["net.kyaulabs.afterhours.MeterCriteria"],
     "client": ["net.kyaulabs.afterhours.client.EpochJournalClient"]
   },
   "depends": {
@@ -18,6 +19,10 @@
     "techreborn": "6.2.2",
     "energizedpower": ">=3.0.11",
     "redcraft": "0.1.0-alpha.2",
+    "rsmm_fabric": "1.17.0",
+    "xnet": "26.3-10.0.3-fabric",
+    "deepresonance": "26.3-9.0.0-fabric",
+    "alaindustrial": "0.1.241",
     "java": ">=25"
   },
   "mixins": [
