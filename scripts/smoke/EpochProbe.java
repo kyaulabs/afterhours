@@ -289,7 +289,8 @@ class EpochProbe {
             if (!done("lamp_trace")) return;
             if (owned("repeater") != 2) throw new IllegalStateException("Wrong lamp trace reward");
             System.out.println("AFTERHOURS_METER_OK");
-            new IndustryProbe(server, this).run(kilnPos.above(8));
+            // Keep the factory in the player's loaded chunks, above terrain, structures and mobs.
+            new IndustryProbe(server, this).run(kilnPos.atY(server.overworld().getMaxY() - 12));
             System.out.println("AFTERHOURS_EPOCHS_OK");
             finished = true;
             server.getCommands().performPrefixedCommand(player.createCommandSourceStack(), "trigger ah_journal set 9");
@@ -388,7 +389,8 @@ class EpochProbe {
             var hit = new BlockHitResult(Vec3.atBottomCenterOf(pos), Direction.UP, pos.below(), false);
             var context = new UseOnContext(player, InteractionHand.MAIN_HAND, hit);
             if (!player.getMainHandItem().useOn(context).consumesAction() || server.overworld().isEmptyBlock(pos))
-                throw new IllegalStateException("Could not place " + item);
+                throw new IllegalStateException("Could not place " + item + " at " + pos + " over "
+                        + server.overworld().getBlockState(pos.below()) + ", target " + server.overworld().getBlockState(pos));
         } finally {
             player.setItemInHand(InteractionHand.MAIN_HAND, previous);
         }
