@@ -84,7 +84,8 @@ final class EchoProbe {
         if (relay == null || finished) return;
         elapsed++;
         if (elapsed == -14) {
-            var spot = relay.relative(front.getOpposite(), 2).relative(front.getClockWise(), 2);
+            // The unloading apron has two clear rows. Stand both witnesses outside the roof beams.
+            var spot = relay.relative(front, 2).relative(front.getClockWise(), 3);
             var game = net.minecraft.client.Minecraft.getInstance();
             game.execute(() -> CinemaProbe.placeGuest(game, spot, front));
         }

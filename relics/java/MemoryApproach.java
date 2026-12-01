@@ -52,7 +52,11 @@ record MemoryApproach(Vec3 eye, Vec3 group, MemoryCameraPath.Shot entry) {
             int visible = 0;
             for (var point : List.of(head, chest.add(shoulder), chest.subtract(shoulder), person.position().add(0, .22, 0))) {
                 var hit = game.level.clip(new ClipContext(eye, point, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, game.player));
-                if (hit.getType() == HitResult.Type.MISS) visible++;
+                if (hit.getType() == HitResult.Type.MISS) {
+                    visible++;
+                    // For a group portrait, a clear face matters more than extra camera distance.
+                    if (people.size() > 1 && point == head) score += 750;
+                }
             }
             score += visible * 8 + (visible == 4 ? 65 : 0);
             // Project their centers onto the same plane, in blocks at the group's distance.
