@@ -368,6 +368,9 @@ class EpochProbe {
         if (group == null) throw new IllegalStateException("Multimeter client never subscribed");
         if (multimeter.options.meter.allow_teleports) throw new IllegalStateException("Meter teleport enabled");
         timerPos = kilnPos.above(4);
+        // At forest spawns the timer's headroom can contain a trunk or leaves.
+        place("stone", timerPos.below());
+        level.removeBlock(timerPos, false);
         // Power an unmetered lamp and a metered non-lamp first. Neither earns the trace.
         var control = timerPos.east(4);
         place("redstone_lamp", control);
