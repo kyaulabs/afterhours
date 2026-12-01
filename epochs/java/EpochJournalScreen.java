@@ -22,6 +22,8 @@ import net.minecraft.world.item.ItemStack;
 public final class EpochJournalScreen extends Screen {
     private static final JournalBook BOOK = JournalBook.BOOK;
     private static final int WIDTH = 252, HEIGHT = 140, GOLD = 0xffffd173, PAPER = 0xffeee5d2;
+    // The window texture's flat title strip spans rows 3 through 16.
+    private static final int HEADER_TOP = 3, HEADER_HEIGHT = 14, GUIDE_HEIGHT = 12;
     private static final Identifier WINDOW = Identifier.withDefaultNamespace("textures/gui/advancements/window.png");
     private static final Identifier STONE = Identifier.withDefaultNamespace("textures/gui/advancements/backgrounds/stone.png");
     private static final Identifier CHECK = Identifier.withDefaultNamespace("icon/checkmark");
@@ -72,7 +74,7 @@ public final class EpochJournalScreen extends Screen {
         if (selected.structure() != null) {
             addRenderableWidget(Button.builder(Component.literal("View in 3D"), button ->
                     minecraft.gui.setScreen(JournalStructures.open(selected.structure(), this)))
-                    .bounds(left + 137, top + 1, 62, 15).build());
+                    .bounds(left + 137, headerY(GUIDE_HEIGHT), 62, GUIDE_HEIGHT).build());
         }
         int main = 0, side = 0;
         for (Chapter c : BOOK.chapters()) {
@@ -125,6 +127,10 @@ public final class EpochJournalScreen extends Screen {
         int n = chapter.quests().size();
         int spacing = Math.min(52, 224 / n);
         return left + (WIDTH - (n - 1) * spacing - 26) / 2 + index * spacing;
+    }
+
+    private int headerY(int elementHeight) {
+        return top + HEADER_TOP + (HEADER_HEIGHT - elementHeight) / 2;
     }
 
     private String prerequisite(Chapter c, Quest q) {
@@ -182,9 +188,10 @@ public final class EpochJournalScreen extends Screen {
         g.fill(left + 8, top + 61, left + 244, top + 133, 0xff22201d);
         g.fill(left + 8, top + 61, left + 244, top + 62, 0xff796c55);
         g.blit(RenderPipelines.GUI_TEXTURED, WINDOW, left, top, 0, 0, WIDTH, HEIGHT, 256, 256);
-        g.text(font, chapter.title(), left + 10, top + 5, 0xff37332d, false);
+        int titleY = headerY(font.lineHeight) + 1;
+        g.text(font, chapter.title(), left + 10, titleY, 0xff37332d, false);
         String progress = count(chapter) + " / " + chapter.quests().size();
-        g.text(font, progress, left + 241 - font.width(progress), top + 5, 0xff37332d, false);
+        g.text(font, progress, left + 241 - font.width(progress), titleY, 0xff37332d, false);
         g.text(font, selected.title(), left + 13, top + 67, GOLD);
         String state = state(selected);
         g.text(font, state, left + 239 - font.width(state), top + 67, 0xffc9c3b7);
