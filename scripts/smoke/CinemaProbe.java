@@ -71,6 +71,17 @@ final class CinemaProbe {
                     if (guest == null || !camera.isDetached() || firstEye.distanceToSqr(playerStart) < 25
                             || opacity(game.player, 0) != 1 || opacity(guest, 0) != 1)
                         throw new IllegalStateException("Opening did not show the witnesses in a wide shot");
+                    var eye = camera.position();
+                    var group = game.player.getEyePosition().lerp(guest.getEyePosition(), .5);
+                    var side = group.subtract(eye).cross(new Vec3(0, 1, 0)).normalize();
+                    double separation = Math.abs(game.player.position().subtract(guest.position()).dot(side));
+                    if (separation < .65) throw new IllegalStateException("Opening lined the witnesses up behind one another");
+                    for (var person : java.util.List.of(game.player, guest)) {
+                        var ray = new net.minecraft.world.level.ClipContext(eye, person.getEyePosition(),
+                                net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE, game.player);
+                        if (game.level.clip(ray).getType() != net.minecraft.world.phys.HitResult.Type.MISS)
+                            throw new IllegalStateException("Workshop obscures a witness in the opening");
+                    }
                     capture(game, "approach");
                 }
                 if (ticks == approach - 16) {

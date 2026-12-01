@@ -1,7 +1,10 @@
 package net.kyaulabs.relics.client;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.kyaulabs.relics.MemoryCue;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -24,22 +27,42 @@ record MemoryApproach(Vec3 eye, Vec3 group, MemoryCameraPath.Shot entry) {
         Vec3 best = subject;
         double bestScore = -1;
         // Keep the wearer in sight. Prefer clear angles that also show the other people.
-        for (int angle : new int[]{0, 35, -35, 70, -70, 115, -115, 180}) {
+        for (int angle : new int[]{0, 25, -25, 50, -50, 75, -75, 100, -100, 125, -125, 150, -150, 180}) {
             var side = preferred.yRot((float)Math.toRadians(angle));
             for (double height : new double[]{1, .4, .08}) {
                 var wanted = group.add(side.x, side.y * height, side.z);
-                var candidate = visibleEye(game, subject, wanted);
+                var candidate = visibleEye(game, group, visibleEye(game, subject, wanted));
                 double distance = candidate.distanceTo(subject);
-                int visible = 0;
-                for (var person : people) {
-                    var center = person.getEyePosition().add(0, -.55, 0);
-                    if (visibleEye(game, center, candidate).distanceToSqr(candidate) < .05) visible++;
-                }
-                double score = visible * 40 + distance - Math.abs(angle) * .005;
+                double score = composition(game, people, group, candidate) + Math.min(distance, preferred.length()) - Math.abs(angle) * .005;
                 if (distance > 1 && score > bestScore) { best = candidate; bestScore = score; }
             }
         }
         return new MemoryApproach(best, group, path.sample(cue, 0));
+    }
+
+    private static double composition(Minecraft game, List<? extends Player> people, Vec3 group, Vec3 eye) {
+        var forward = group.subtract(eye).normalize();
+        var side = forward.cross(new Vec3(0, 1, 0)).normalize();
+        var projections = new ArrayList<Double>();
+        double score = 0;
+        for (var person : people) {
+            var head = person.getEyePosition();
+            var chest = head.add(0, -.48, 0);
+            var shoulder = side.scale(person.getBbWidth() * .52);
+            int visible = 0;
+            for (var point : List.of(head, chest.add(shoulder), chest.subtract(shoulder), person.position().add(0, .22, 0))) {
+                var hit = game.level.clip(new ClipContext(eye, point, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, game.player));
+                if (hit.getType() == HitResult.Type.MISS) visible++;
+            }
+            score += visible * 8 + (visible == 4 ? 65 : 0);
+            // Project their centers onto the same plane, in blocks at the group's distance.
+            var offset = chest.subtract(eye);
+            projections.add(offset.dot(side) * eye.distanceTo(group) / Math.max(.1, offset.dot(forward)));
+        }
+        projections.sort(Double::compare);
+        for (int i = 1; i < projections.size(); i++)
+            score += 35 * Math.min(1, (projections.get(i) - projections.get(i - 1)) / 1.2);
+        return score;
     }
 
     private static Vec3 visibleEye(Minecraft game, Vec3 subject, Vec3 wanted) {
