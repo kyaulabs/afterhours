@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 /** The remembered shift is an illustration. Only the real workshop can engrave a plate. */
 public final class LiftMemory {
     public static final int APPROACH_TICKS = 120, STORY_TICKS = 320, ORE_LIFTS = 100, RETURN_START = 200;
-    private record Replay(ServerLevel level, MemoryCue cue) {}
+    private record Replay(ServerLevel level, MemoryCue cue, net.minecraft.world.InteractionHand hand, int slot) {}
     private static final Map<UUID, Replay> viewers = new HashMap<>();
 
     static void look(ServerPlayer player, ServerLevel level, BlockPos hit) {
@@ -25,7 +25,7 @@ public final class LiftMemory {
             double d = pos.distSqr(hit);
             if (d < distance) { nearest = pos.immutable(); distance = d; }
         }
-        if (nearest == null) {
+        if (nearest == null || player.distanceToSqr(Vec3.atCenterOf(nearest)) > 196) {
             player.sendOverlayMessage(Component.translatable("echoes.silent"));
             return;
         }
@@ -33,7 +33,12 @@ public final class LiftMemory {
         var previous = viewers.get(player.getUUID());
         if (previous != null && previous.level == level && previous.cue.origin().equals(nearest)) return;
         var cue = MemoryCue.play(player, Echoes.id("ore_lift"), nearest, state.getValue(SequenceRelay.FACING), APPROACH_TICKS, STORY_TICKS);
-        viewers.put(player.getUUID(), new Replay(level, cue));
+        viewers.put(player.getUUID(), new Replay(level, cue, player.getUsedItemHand(), player.getInventory().getSelectedSlot()));
+    }
+
+    static void dismiss(ServerPlayer player, long started) {
+        var replay = viewers.get(player.getUUID());
+        if (replay != null && replay.cue.started() == started) viewers.remove(player.getUUID());
     }
 
     static void tick(MinecraftServer server) {
@@ -42,7 +47,8 @@ public final class LiftMemory {
             var player = server.getPlayerList().getPlayer(entry.getKey());
             var cue = replay.cue;
             if (player == null) return true;
-            if (player.level() != replay.level || !player.isAlive() || !player.isHolding(Echoes.LENS)
+            if (player.level() != replay.level || !player.isAlive() || !player.getItemInHand(replay.hand).is(Echoes.LENS)
+                    || player.getInventory().getSelectedSlot() != replay.slot
                     || player.distanceToSqr(Vec3.atCenterOf(cue.origin())) > 196
                     || !replay.level.getBlockState(cue.origin()).is(Echoes.ARCHIVE)) {
                 cue.stop(player);

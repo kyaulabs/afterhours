@@ -10,13 +10,13 @@ import net.kyaulabs.relics.MemoryCue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.phys.Vec3;
 
 /** Only the player who used the lens receives a session. No entity or camera option is replaced. */
 public final class MemoryPlayback implements ClientModInitializer {
-    record Session(MemoryCue cue, ClientLevel level, long start, MemoryCameraPath path, MemoryApproach approach) {
+    record Session(MemoryCue cue, ClientLevel level, long start, MemoryCameraPath path, MemoryApproach approach, int slot) {
         double elapsed(float partial) { return level.getGameTime() - start + partial; }
         double time(float partial) { return elapsed(partial) - cue.approachTicks(); }
     }
@@ -39,7 +39,7 @@ public final class MemoryPlayback implements ClientModInitializer {
         try {
             var path = MemoryCameraPath.load(game, cue.memory());
             var approach = cue.approachTicks() > 0 ? MemoryApproach.compose(game, cue, path) : null;
-            current = new Session(cue, game.level, game.level.getGameTime(), path, approach);
+            current = new Session(cue, game.level, game.level.getGameTime(), path, approach, game.player.getInventory().getSelectedSlot());
         } catch (IOException | RuntimeException failure) {
             System.getLogger("Echoes").log(System.Logger.Level.WARNING, "Could not load the camera for " + cue.memory(), failure);
         }
@@ -47,6 +47,10 @@ public final class MemoryPlayback implements ClientModInitializer {
 
     static Session active(Minecraft game) {
         if (current == null) return null;
+        if (game.player != null && current.level == game.level && game.player.getInventory().getSelectedSlot() != current.slot) {
+            dismiss();
+            return null;
+        }
         if (game.level != current.level || game.player == null || !game.player.isAlive()
                 || current.time(0) >= current.cue.ticks()
                 || !game.player.isHolding(Echoes.LENS) && current.elapsed(0) > 1) current = null;
@@ -54,6 +58,13 @@ public final class MemoryPlayback implements ClientModInitializer {
     }
 
     public static boolean isPlaying() { return active(Minecraft.getInstance()) != null; }
+
+    public static void dismiss() {
+        if (current == null) return;
+        var cue = current.cue;
+        current = null;
+        ClientPlayNetworking.send(new MemoryCue.Dismiss(cue.started()));
+    }
 
     public static MemoryCameraPath.Shot shot(float partial) {
         var session = active(Minecraft.getInstance());
@@ -63,15 +74,17 @@ public final class MemoryPlayback implements ClientModInitializer {
         return session.path.sample(session.cue, session.time(partial));
     }
 
-    public static float avatarOpacity(AvatarRenderState avatar) {
+    public static float opacity(EntityRenderState entity) {
+        if (current == null || !(entity instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState)
+                && (entity.entityType == null || !DefaultAttributes.hasSupplier(entity.entityType))) return 1;
         var game = Minecraft.getInstance();
         var session = active(game);
         if (session == null) return 1;
         float partial = game.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        var center = Vec3.atCenterOf(session.cue.origin());
-        if (avatar.id != game.player.getId() && center.distanceToSqr(avatar.x, avatar.y, avatar.z) > 196) return 1;
-        if (session.time(partial) >= 0) return 0;
-        return (float)Math.clamp(-session.time(partial) / Math.min(32, session.cue.approachTicks()), 0, 1);
+        double time = session.time(partial);
+        if (time >= 0) return 0;
+        double x = Math.clamp(-time / Math.min(80, session.cue.approachTicks()), 0, 1);
+        return (float)(x * x * (3 - 2 * x));
     }
 
     public static void overlay(GuiGraphicsExtractor graphics, float partial) {
@@ -79,11 +92,6 @@ public final class MemoryPlayback implements ClientModInitializer {
         var session = active(game);
         if (session == null) return;
         double t = session.time(partial);
-        // A short dissolve hides the last frame of clothing, equipment and name tags.
-        if (session.approach != null && t > -12 && t < 12) {
-            int alpha = (int)Math.round(255 * (1 - Math.abs(t) / 12.0));
-            graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), alpha << 24);
-        }
         if (t < 0) return;
         var key = session.path.caption(t / session.cue.ticks());
         if (key == null) return;

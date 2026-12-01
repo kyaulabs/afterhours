@@ -1008,7 +1008,7 @@
         "id": "read_hoist",
         "title": "Watch the last delivery",
         "story": "The shift bell is gone. Someone still ducks at the sound.",
-        "description": "Use the lens inside the lift. Keep it in hand while the view follows the worker and the ore, then trace the last spark back to the dispatch box.",
+        "description": "Aim into the lift and hold right-click for three seconds. Release when the camera draws back. Follow the ore and the last spark. Escape or switching items ends the memory early.",
         "icon": "minecraft:raw_iron",
         "goal": {
           "witnessed": "afterhours_relics:archive_relay"

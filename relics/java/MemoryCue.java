@@ -28,6 +28,16 @@ public record MemoryCue(Identifier memory, BlockPos origin, Direction front, lon
 
     @Override public Type<MemoryCue> type() { return TYPE; }
 
+    public record Dismiss(long started) implements CustomPacketPayload {
+        public static final Type<Dismiss> TYPE = new Type<>(Echoes.id("dismiss_memory"));
+        static void register() {
+            net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(TYPE,
+                    StreamCodec.composite(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, Dismiss::started, Dismiss::new));
+            ServerPlayNetworking.registerGlobalReceiver(TYPE, (message, context) -> LiftMemory.dismiss(context.player(), message.started));
+        }
+        @Override public Type<Dismiss> type() { return TYPE; }
+    }
+
     public Vec3 world(Vec3 local) {
         return Vec3.atCenterOf(origin).relative(front, local.x).relative(front.getClockWise(), local.z).add(0, local.y, 0);
     }

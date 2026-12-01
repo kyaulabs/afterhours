@@ -1,6 +1,5 @@
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.kyaulabs.relics.Echoes;
-import net.kyaulabs.relics.LiftMemory;
 import net.kyaulabs.relics.SequenceRelay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,6 +22,7 @@ final class EchoProbe {
     private BlockPos relay, home;
     private Direction front;
     private int elapsed;
+    private int after;
     volatile boolean finished;
 
     EchoProbe(EpochProbe workshop, ServerLevel level, ServerPlayer player) {
@@ -55,7 +55,10 @@ final class EchoProbe {
         use(relay, Echoes.BLANK.getDefaultInstance());
         if (!player.getMainHandItem().is(Echoes.BLANK)) throw new IllegalStateException("Unrepaired plate accepted");
         operate(relay);
-        elapsed = CinemaProbe.CHECK_CANCEL ? -100 : -50; // Let the site stream in before putting it on camera.
+        player.setItemInHand(InteractionHand.MAIN_HAND, Echoes.LENS.getDefaultInstance());
+        player.inventoryMenu.broadcastChanges();
+        player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(relay));
+        elapsed = -50; // Let the site and held stack stream in before using the lens.
     }
 
     private BlockPos findDispatchBox() {
@@ -83,19 +86,14 @@ final class EchoProbe {
         if (elapsed == -14) {
             var spot = relay.relative(front.getOpposite(), 2).relative(front.getClockWise(), 2);
             var game = net.minecraft.client.Minecraft.getInstance();
-            game.execute(() -> CinemaProbe.placeGuest(game, spot));
+            game.execute(() -> CinemaProbe.placeGuest(game, spot, front));
         }
-        if ((CinemaProbe.CHECK_CANCEL && elapsed == -52) || elapsed == 0) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, Echoes.LENS.getDefaultInstance());
-            player.inventoryMenu.broadcastChanges();
-            use(relay.above().relative(front), player.getMainHandItem());
+        if (elapsed == 0) {
+            var game = net.minecraft.client.Minecraft.getInstance();
+            game.execute(() -> CinemaProbe.focus(game, relay));
         }
-        if (CinemaProbe.CHECK_CANCEL && elapsed == -34) {
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            player.inventoryMenu.broadcastChanges();
-        }
-        if (CinemaProbe.CHECK_CANCEL && elapsed == -20) workshop.expect("read_hoist", false);
-        int after = elapsed - LiftMemory.APPROACH_TICKS - LiftMemory.STORY_TICKS;
+        if (!CinemaProbe.completed) return;
+        after++;
         if (after == 10) {
             workshop.expect("read_hoist", true);
             if (stock(relay.relative(front,3).above(),Items.RAW_IRON)!=1 || level.getBlockState(relay).getValue(SequenceRelay.PROVEN))
