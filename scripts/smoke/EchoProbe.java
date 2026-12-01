@@ -1,5 +1,6 @@
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.kyaulabs.relics.Echoes;
+import net.kyaulabs.relics.LiftMemory;
 import net.kyaulabs.relics.SequenceRelay;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -79,6 +80,11 @@ final class EchoProbe {
     void tick() {
         if (relay == null || finished) return;
         elapsed++;
+        if (elapsed == -14) {
+            var spot = relay.relative(front.getOpposite(), 2).relative(front.getClockWise(), 2);
+            var game = net.minecraft.client.Minecraft.getInstance();
+            game.execute(() -> CinemaProbe.placeGuest(game, spot));
+        }
         if ((CinemaProbe.CHECK_CANCEL && elapsed == -52) || elapsed == 0) {
             player.setItemInHand(InteractionHand.MAIN_HAND, Echoes.LENS.getDefaultInstance());
             player.inventoryMenu.broadcastChanges();
@@ -89,7 +95,8 @@ final class EchoProbe {
             player.inventoryMenu.broadcastChanges();
         }
         if (CinemaProbe.CHECK_CANCEL && elapsed == -20) workshop.expect("read_hoist", false);
-        if (elapsed==90) {
+        int after = elapsed - LiftMemory.APPROACH_TICKS - LiftMemory.STORY_TICKS;
+        if (after == 10) {
             workshop.expect("read_hoist", true);
             if (stock(relay.relative(front,3).above(),Items.RAW_IRON)!=1 || level.getBlockState(relay).getValue(SequenceRelay.PROVEN))
                 throw new IllegalStateException("Broken lift must deliver once and stop");
@@ -98,7 +105,7 @@ final class EchoProbe {
             operate(relay); // stop the old, waiting dispatch
             operate(relay); // send the next load
         }
-        if (elapsed==165) {
+        if (after == 85) {
             if (!level.getBlockState(relay).getValue(SequenceRelay.PROVEN) || stock(relay.relative(front,3).above(),Items.RAW_IRON)<3)
                 throw new IllegalStateException("Repaired lift never completed a return cycle: " + level.getBlockState(relay)
                         + " delivered=" + stock(relay.relative(front,3).above(),Items.RAW_IRON));
@@ -118,15 +125,15 @@ final class EchoProbe {
             ((Container)level.getBlockEntity(home.east())).setItem(0,new ItemStack(Items.CARROT,6));
             operate(home);
         }
-        if (elapsed==190) {
+        if (after == 110) {
             assertHome(1);
             workshop.place("redstone_block", home.west());
         }
-        if (elapsed==210) {
+        if (after == 130) {
             assertHome(1); // A held receipt cannot free-run.
             level.removeBlock(home.west(),false);
         }
-        if (elapsed==245) {
+        if (after == 165) {
             assertHome(2);
             var center = Vec3.atCenterOf(relay).relative(front,1).add(0,.8,0);
             // The last two rows of the template are clear at the open front, even in a forest.

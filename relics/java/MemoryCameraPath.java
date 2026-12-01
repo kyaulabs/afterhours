@@ -13,16 +13,36 @@ import net.minecraft.world.phys.Vec3;
 /** Keyframes are local to the site: forward, up, right. Time is a fraction of this memory's duration. */
 public final class MemoryCameraPath {
     record Key(double at, Vec3 eye, Vec3 target, boolean cut) {}
+    record Caption(double at, String text) {}
     public record Shot(Vec3 eye, Vec3 target) {}
     private final List<Key> keys;
+    final Vec3 wideOffset;
+    private final List<Caption> captions;
 
-    private MemoryCameraPath(List<Key> keys) { this.keys = List.copyOf(keys); }
+    private MemoryCameraPath(List<Key> keys, Vec3 wideOffset, List<Caption> captions) {
+        this.keys = List.copyOf(keys);
+        this.wideOffset = wideOffset;
+        this.captions = List.copyOf(captions);
+    }
 
     public static MemoryCameraPath load(Minecraft game, Identifier id) throws IOException {
         var path = Identifier.fromNamespaceAndPath(id.getNamespace(), "memories/" + id.getPath() + ".json");
         var keys = new ArrayList<Key>();
+        var captions = new ArrayList<Caption>();
+        Vec3 wide = null;
         try (var reader = game.getResourceManager().getResourceOrThrow(path).openAsReader()) {
-            var frames = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("camera");
+            var data = JsonParser.parseReader(reader).getAsJsonObject();
+            if (data.has("wideOffset")) wide = vector(data.get("wideOffset"));
+            if (data.has("captions")) for (var entry : data.getAsJsonArray("captions")) {
+                var c = entry.getAsJsonObject();
+                var at = c.get("at").getAsDouble();
+                String text = c.get("text").getAsString();
+                if (!Double.isFinite(at) || at < 0 || at >= 1 || text.isBlank()
+                        || !captions.isEmpty() && at <= captions.getLast().at())
+                    throw new IllegalArgumentException("Invalid memory caption in " + id);
+                captions.add(new Caption(at, text));
+            }
+            var frames = data.getAsJsonArray("camera");
             for (var frame : frames) {
                 var k = frame.getAsJsonObject();
                 double at = k.get("at").getAsDouble();
@@ -36,7 +56,15 @@ public final class MemoryCameraPath {
         }
         if (keys.size() < 2 || keys.getFirst().at() != 0 || keys.getLast().at() != 1)
             throw new IllegalArgumentException("Camera track must cover the full memory: " + id);
-        return new MemoryCameraPath(keys);
+        return new MemoryCameraPath(keys, wide, captions);
+    }
+
+    String caption(double fraction) {
+        for (int i = captions.size() - 1; i >= 0; i--) {
+            var c = captions.get(i);
+            if (fraction >= c.at) return c.text;
+        }
+        return null;
     }
 
     private static Vec3 vector(JsonElement value) {

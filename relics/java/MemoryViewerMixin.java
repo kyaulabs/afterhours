@@ -2,7 +2,6 @@ package net.kyaulabs.relics.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.kyaulabs.relics.client.MemoryPlayback;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -19,9 +18,6 @@ abstract class MemoryViewerMixin {
     @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
     private void echoes$keepWitnessOutOfShot(EntityRenderState state, CameraRenderState camera, double x, double y,
             double z, PoseStack pose, SubmitNodeCollector collector, CallbackInfo ci) {
-        if (state instanceof AvatarRenderState avatar && MemoryPlayback.isPlaying()) {
-            var player = Minecraft.getInstance().player;
-            if (player != null && avatar.id == player.getId()) ci.cancel();
-        }
+        if (state instanceof AvatarRenderState avatar && MemoryPlayback.avatarOpacity(avatar) == 0) ci.cancel();
     }
 }

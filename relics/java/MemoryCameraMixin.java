@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Camera.class)
 abstract class MemoryCameraMixin {
+    @Shadow private boolean detached;
     @Shadow protected abstract void setPosition(Vec3 position);
     @Shadow protected abstract void setRotation(float yaw, float pitch);
 
@@ -21,6 +22,7 @@ abstract class MemoryCameraMixin {
     private void echoes$frame(float partial, CallbackInfo ci) {
         var shot = MemoryPlayback.shot(partial);
         if (shot == null) return;
+        detached = true;
         var direction = shot.target().subtract(shot.eye());
         setPosition(shot.eye());
         setRotation((float)Math.toDegrees(Math.atan2(-direction.x, direction.z)),

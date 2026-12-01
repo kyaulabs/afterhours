@@ -11,19 +11,19 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /** A private memory, placed at a structure's origin and rotated with its front. */
-public record MemoryCue(Identifier memory, BlockPos origin, Direction front, long started, int ticks, boolean playing)
+public record MemoryCue(Identifier memory, BlockPos origin, Direction front, long started, int approachTicks, int ticks, boolean playing)
         implements CustomPacketPayload {
     public static final Type<MemoryCue> TYPE = new Type<>(Echoes.id("memory"));
     static final StreamCodec<RegistryFriendlyByteBuf, MemoryCue> CODEC = StreamCodec.of(
             (buf, cue) -> {
                 buf.writeIdentifier(cue.memory); buf.writeBlockPos(cue.origin); buf.writeEnum(cue.front);
-                buf.writeLong(cue.started); buf.writeVarInt(cue.ticks); buf.writeBoolean(cue.playing);
+                buf.writeLong(cue.started); buf.writeVarInt(cue.approachTicks); buf.writeVarInt(cue.ticks); buf.writeBoolean(cue.playing);
             },
             buf -> new MemoryCue(buf.readIdentifier(), buf.readBlockPos(), buf.readEnum(Direction.class),
-                    buf.readLong(), buf.readVarInt(), buf.readBoolean()));
+                    buf.readLong(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean()));
 
     public MemoryCue {
-        if (!front.getAxis().isHorizontal() || ticks < 1) throw new IllegalArgumentException("Invalid memory placement");
+        if (!front.getAxis().isHorizontal() || approachTicks < 0 || ticks < 1) throw new IllegalArgumentException("Invalid memory placement");
     }
 
     @Override public Type<MemoryCue> type() { return TYPE; }
@@ -32,13 +32,13 @@ public record MemoryCue(Identifier memory, BlockPos origin, Direction front, lon
         return Vec3.atCenterOf(origin).relative(front, local.x).relative(front.getClockWise(), local.z).add(0, local.y, 0);
     }
 
-    public static MemoryCue play(ServerPlayer viewer, Identifier memory, BlockPos origin, Direction front, int ticks) {
-        var cue = new MemoryCue(memory, origin, front, viewer.level().getGameTime(), ticks, true);
+    public static MemoryCue play(ServerPlayer viewer, Identifier memory, BlockPos origin, Direction front, int approachTicks, int ticks) {
+        var cue = new MemoryCue(memory, origin, front, viewer.level().getGameTime(), approachTicks, ticks, true);
         ServerPlayNetworking.send(viewer, cue);
         return cue;
     }
 
     public void stop(ServerPlayer viewer) {
-        ServerPlayNetworking.send(viewer, new MemoryCue(memory, origin, front, started, ticks, false));
+        ServerPlayNetworking.send(viewer, new MemoryCue(memory, origin, front, started, approachTicks, ticks, false));
     }
 }

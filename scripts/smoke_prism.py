@@ -198,7 +198,7 @@ def run(args, tmp):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     shutil.copyfile(game / "screenshots/ore-lift.png", DIST / "ore-lift.png")
-    for scene in ("worker", "cargo", "return"):
+    for scene in ("approach", "fade", "worker", "cargo", "return"):
         name = f"memory-{scene}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
 
