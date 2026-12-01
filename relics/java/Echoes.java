@@ -27,7 +27,7 @@ public final class Echoes implements ModInitializer {
     public static final SequenceRelay ARCHIVE = relay("archive_relay", true), RELAY = relay("sequence_relay", false);
     public static final BlockEntityType<CargoLedger> LEDGER = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             id("cargo_ledger"), new BlockEntityType<>(CargoLedger::new, java.util.Set.of(ARCHIVE)));
-    public static final Item LENS = item("witness_lens"), BLANK = item("blank_plate"), PLATE = item("sequence_plate");
+    public static final Item LENS = item("witness_lens", WitnessLens::new), BLANK = item("blank_plate", Item::new), PLATE = item("sequence_plate", Item::new);
     public static final EnterBlockTrigger WITNESSED = new EnterBlockTrigger(), BOUND = new EnterBlockTrigger();
 
     static Identifier id(String name) { return Identifier.parse(ID + ":" + name); }
@@ -38,9 +38,9 @@ public final class Echoes implements ModInitializer {
         return Registry.register(BuiltInRegistries.BLOCK, key, archive ? new CargoLedger.DispatchBox(properties) : new SequenceRelay(properties));
     }
 
-    private static Item item(String name) {
+    private static Item item(String name, java.util.function.Function<Item.Properties, Item> make) {
         var key = ResourceKey.create(Registries.ITEM, id(name));
-        return Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1)));
+        return Registry.register(BuiltInRegistries.ITEM, key, make.apply(new Item.Properties().setId(key).stacksTo(1)));
     }
 
     private static boolean qualified(ServerPlayer player) {
@@ -51,6 +51,7 @@ public final class Echoes implements ModInitializer {
 
     @Override public void onInitialize() {
         net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(MemoryCue.TYPE, MemoryCue.CODEC);
+        MemoryCue.Dismiss.register();
         Registry.register(BuiltInRegistries.TRIGGER_TYPES, id("witnessed"), WITNESSED);
         Registry.register(BuiltInRegistries.TRIGGER_TYPES, id("bound"), BOUND);
         ServerTickEvents.END_SERVER_TICK.register(LiftMemory::tick);
@@ -58,15 +59,14 @@ public final class Echoes implements ModInitializer {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             var held = player.getItemInHand(hand);
             if (player.isSpectator()) return InteractionResult.PASS;
+            if (held.is(LENS)) return LENS.use(level, player, hand);
             var pos = hit.getBlockPos();
             var state = level.getBlockState(pos);
-            boolean lens = held.is(LENS), blank = held.is(BLANK) && state.is(ARCHIVE);
+            boolean blank = held.is(BLANK) && state.is(ARCHIVE);
             boolean plate = held.is(PLATE) && COPPER_BULB.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
-            if (!lens && !blank && !plate) return InteractionResult.PASS;
+            if (!blank && !plate) return InteractionResult.PASS;
             if (player instanceof ServerPlayer owner && level instanceof ServerLevel server) {
-                if (lens) {
-                    LiftMemory.look(owner, server, pos);
-                } else if (player.mayBuild() && level.mayInteract(player, pos)) {
+                if (player.mayBuild() && level.mayInteract(player, pos)) {
                     if (!qualified(owner)) owner.sendOverlayMessage(Component.translatable("echoes.epoch"));
                     else if (blank && state.getValue(SequenceRelay.PROVEN)) {
                         owner.setItemInHand(hand, new ItemStack(PLATE));
