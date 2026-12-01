@@ -50,6 +50,7 @@ public final class Echoes implements ModInitializer {
     }
 
     @Override public void onInitialize() {
+        net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(MemoryCue.TYPE, MemoryCue.CODEC);
         Registry.register(BuiltInRegistries.TRIGGER_TYPES, id("witnessed"), WITNESSED);
         Registry.register(BuiltInRegistries.TRIGGER_TYPES, id("bound"), BOUND);
         ServerTickEvents.END_SERVER_TICK.register(LiftMemory::tick);

@@ -1,0 +1,65 @@
+package net.kyaulabs.relics.client;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import net.kyaulabs.relics.MemoryCue;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.Vec3;
+
+/** Keyframes are local to the site: forward, up, right. Time is a fraction of this memory's duration. */
+public final class MemoryCameraPath {
+    record Key(double at, Vec3 eye, Vec3 target, boolean cut) {}
+    public record Shot(Vec3 eye, Vec3 target) {}
+    private final List<Key> keys;
+
+    private MemoryCameraPath(List<Key> keys) { this.keys = List.copyOf(keys); }
+
+    public static MemoryCameraPath load(Minecraft game, Identifier id) throws IOException {
+        var path = Identifier.fromNamespaceAndPath(id.getNamespace(), "memories/" + id.getPath() + ".json");
+        var keys = new ArrayList<Key>();
+        try (var reader = game.getResourceManager().getResourceOrThrow(path).openAsReader()) {
+            var frames = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("camera");
+            for (var frame : frames) {
+                var k = frame.getAsJsonObject();
+                double at = k.get("at").getAsDouble();
+                var eye = vector(k.get("eye"));
+                var target = vector(k.get("target"));
+                if (!Double.isFinite(at) || at < 0 || at > 1 || eye.distanceToSqr(target) < .0001
+                        || !keys.isEmpty() && at <= keys.getLast().at())
+                    throw new IllegalArgumentException("Invalid camera key in " + id);
+                keys.add(new Key(at, eye, target, k.has("cut") && k.get("cut").getAsBoolean()));
+            }
+        }
+        if (keys.size() < 2 || keys.getFirst().at() != 0 || keys.getLast().at() != 1)
+            throw new IllegalArgumentException("Camera track must cover the full memory: " + id);
+        return new MemoryCameraPath(keys);
+    }
+
+    private static Vec3 vector(JsonElement value) {
+        var xyz = value.getAsJsonArray();
+        if (xyz.size() != 3) throw new IllegalArgumentException("Camera points have three coordinates");
+        var point = new Vec3(xyz.get(0).getAsDouble(), xyz.get(1).getAsDouble(), xyz.get(2).getAsDouble());
+        if (!Double.isFinite(point.lengthSqr())) throw new IllegalArgumentException("Non-finite camera point");
+        return point;
+    }
+
+    public Shot sample(MemoryCue cue, double time) {
+        double fraction = Math.clamp(time / cue.ticks(), 0, 1);
+        Key previous = keys.getFirst();
+        for (int i = 1; i < keys.size(); i++) {
+            Key next = keys.get(i);
+            if (fraction < next.at()) {
+                double u = next.cut() ? 0 : (fraction - previous.at()) / (next.at() - previous.at());
+                u = u * u * (3 - 2 * u);
+                return new Shot(cue.world(previous.eye().lerp(next.eye(), u)),
+                        cue.world(previous.target().lerp(next.target(), u)));
+            }
+            previous = next;
+        }
+        return new Shot(cue.world(previous.eye()), cue.world(previous.target()));
+    }
+}

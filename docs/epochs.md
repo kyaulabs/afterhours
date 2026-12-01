@@ -34,7 +34,7 @@ The six optional workshops follow the ten main ages on the tab strip, in the ord
 | Echoes | Transposer | Read an abandoned ore lift with a witness lens, restore its return circuit, and take the dispatch sequence home on a glass plate. |
 | Freight yard | XNet switchboard | Use a Blue Craft timer and Energized Power plates to signal a copper rail crossing. Send out a battery wagon, then unload a chest minecart through a hopper and route its copper into the warehouse. |
 
-Look for a roofed timber lift house in newly generated plains, meadows, forests, or taiga. Inside an existing world, travel beyond the terrain you have already explored. With commands enabled, `/locate structure afterhours_relics:ore_lift` finds a nearby site. Use the lens on a block inside and keep it in hand for four seconds. Try watching from the loading floor and then from the landing.
+Look for a roofed timber lift house in newly generated plains, meadows, forests, or taiga. Inside an existing world, travel beyond the terrain you have already explored. With commands enabled, `/locate structure afterhours_relics:ore_lift` finds a nearby site. Use the lens on a block inside and keep it in hand for four seconds. The view follows a ghostly worker, a load of iron and the spark that once signaled its arrival. Your player stays where you stood. Put the lens away to leave the memory early.
 
 The old dispatch box starts and stops with an empty hand. The dropper lifts raw iron, the hoppers feed the barrel, and the comparator reads each arrival. Trace the last spark to find the broken return. You can rearrange the unloading deck or run a fresh wire. The box looks for ore leaving the sender, ore arriving on the raised deck, and a fresh pulse at its rear contact. If the box is waiting on an old load, stop it and start a fresh one. Refill the dropper with raw iron if needed. Touch a blank plate to the box after a successful cycle.
 
@@ -76,6 +76,10 @@ For example, a later pack version could open an Aerospace Age after the reactor 
 ```
 
 For magic or another optional pursuit, set `track` to `side` and choose the workshop milestone that opens it. The build rejects any main epoch that depends on a side quest.
+
+Each Echoes memory has its own camera track. For `afterhours_relics:ore_lift`, the client reads `assets/afterhours_relics/memories/ore_lift.json`. Set `at` from 0 at the opening to 1 at the end. Give each keyframe an `eye` and a `target`, measured in blocks forward, up and right from the center of the anchor block. The track turns with the structure. The camera eases between keyframes. Set `"cut": true` to hold the preceding shot until that keyframe.
+
+Start the track with `MemoryCue.play(viewer, memoryId, anchor, facing, ticks)`. Keep the returned cue to stop it early. Draw remembered people with `MemoryGhosts.model` and blocks with `MemoryGhosts.block` so both use the same half-opacity treatment.
 
 Write `story` like an item tooltip. A maker's mark, a villager's habit, or a mishap with a familiar block can give an item a past in a line or two. Let a detail turn up again in a later age. Put crafting instructions in the objective and item counts in `materials`. Show one working route when equivalent materials exist and explain alternatives in the objective. Set `reward` to an `item` and `count`, an `experience` amount, or both. The build checks item rewards against the same tier gates as recipes.
 

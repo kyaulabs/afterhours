@@ -10,10 +10,12 @@
   "license": "AGPL-3.0-only",
   "environment": "*",
   "entrypoints": {
+    "client": ["net.kyaulabs.relics.client.MemoryPlayback"],
     "main": [
       "net.kyaulabs.relics.Echoes"
     ]
   },
+  "mixins": ["echoes.client.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.1",
     "fabric-api": "*",

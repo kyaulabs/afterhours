@@ -136,6 +136,7 @@ def run(args, tmp):
     with ZipFile(probe, "w") as jar:
         for compiled in tmp.glob("*.class"):
             jar.write(compiled, compiled.name)
+        jar.write(ROOT / "scripts/smoke/camera_fixture.json", "assets/afterhours_local_qa/memories/test_track.json")
         jar.writestr("fabric.mod.json", json.dumps({
             "schemaVersion": 1, "id": "afterhours_local_qa", "version": "1.0.0",
             "environment": "client", "entrypoints": {"client": ["WorldProbe"]},
@@ -173,7 +174,7 @@ def run(args, tmp):
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
-                   "AFTERHOURS_ECHOES_OK",
+                   "AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK",
                    "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
@@ -197,6 +198,9 @@ def run(args, tmp):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     shutil.copyfile(game / "screenshots/ore-lift.png", DIST / "ore-lift.png")
+    for scene in ("worker", "cargo", "return"):
+        name = f"memory-{scene}.png"
+        shutil.copyfile(game / "screenshots" / name, DIST / name)
 
 
 if __name__ == "__main__":

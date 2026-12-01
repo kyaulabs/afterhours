@@ -18,6 +18,7 @@ public class WorldProbe implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        CinemaProbe.register();
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (epochs == null) return;
             try {

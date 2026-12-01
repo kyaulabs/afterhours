@@ -49,12 +49,12 @@ final class EchoProbe {
         home = relay.north(12).above(5);
         if (stock(relay.relative(front),Items.RAW_IRON)!=32)
             throw new IllegalStateException("Natural lift has no starting cargo at " + relay);
-        var stand = relay.relative(front.getClockWise());
+        var stand = relay.relative(front.getOpposite()).relative(front.getClockWise(),3);
         player.teleportTo(stand.getX()+.5, stand.getY(), stand.getZ()+.5);
         use(relay, Echoes.BLANK.getDefaultInstance());
         if (!player.getMainHandItem().is(Echoes.BLANK)) throw new IllegalStateException("Unrepaired plate accepted");
         operate(relay);
-        use(relay.above().relative(front), Echoes.LENS.getDefaultInstance());
+        elapsed = -100; // Let the newly located site stream in before putting it on camera.
     }
 
     private BlockPos findDispatchBox() {
@@ -79,6 +79,16 @@ final class EchoProbe {
     void tick() {
         if (relay == null || finished) return;
         elapsed++;
+        if (elapsed == -52 || elapsed == 0) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, Echoes.LENS.getDefaultInstance());
+            player.inventoryMenu.broadcastChanges();
+            use(relay.above().relative(front), player.getMainHandItem());
+        }
+        if (elapsed == -34) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.inventoryMenu.broadcastChanges();
+        }
+        if (elapsed == -20) workshop.expect("read_hoist", false);
         if (elapsed==90) {
             workshop.expect("read_hoist", true);
             if (stock(relay.relative(front,3).above(),Items.RAW_IRON)!=1 || level.getBlockState(relay).getValue(SequenceRelay.PROVEN))
