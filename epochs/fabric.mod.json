@@ -9,8 +9,12 @@
   ],
   "environment": "*",
   "entrypoints": {
-    "main": ["net.kyaulabs.afterhours.MeterCriteria"],
-    "client": ["net.kyaulabs.afterhours.client.EpochJournalClient"]
+    "main": [
+      "net.kyaulabs.afterhours.WorkshopCriteria"
+    ],
+    "client": [
+      "net.kyaulabs.afterhours.client.EpochJournalClient"
+    ]
   },
   "depends": {
     "minecraft": "26.3",
@@ -23,7 +27,10 @@
     "xnet": "26.3-10.0.3-fabric",
     "deepresonance": "26.3-9.0.0-fabric",
     "alaindustrial": "0.1.241",
-    "java": ">=25"
+    "java": ">=25",
+    "copperrails": "1.1.1+mc26.3",
+    "storagedrawers": "26.3.0.1",
+    "farmersdelight": "26.3-3.6.30+refabricated"
   },
   "mixins": [
     "afterhours_epochs.mixins.json"

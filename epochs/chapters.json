@@ -495,5 +495,263 @@
         }
       }
     ]
+  },
+  {
+    "id": "pantry",
+    "title": "Village pantry",
+    "track": "side",
+    "requires": "wooden_pick",
+    "quests": [
+      {
+        "id": "pantry_drawer",
+        "title": "Fit the pantry drawer",
+        "story": "The baker keeps one drawer just for the good potatoes.",
+        "description": "Craft a full-depth single drawer with a wooden chest and six matching planks. Any stock wood recipe counts.",
+        "icon": "storagedrawers:oak_full_drawers_1",
+        "goal": {
+          "craft_any": [
+            "storagedrawers:acacia_full_drawers_1",
+            "storagedrawers:bamboo_full_drawers_1",
+            "storagedrawers:birch_full_drawers_1",
+            "storagedrawers:cherry_full_drawers_1",
+            "storagedrawers:crimson_full_drawers_1",
+            "storagedrawers:dark_oak_full_drawers_1",
+            "storagedrawers:jungle_full_drawers_1",
+            "storagedrawers:mangrove_full_drawers_1",
+            "storagedrawers:oak_full_drawers_1",
+            "storagedrawers:pale_oak_full_drawers_1",
+            "storagedrawers:spruce_full_drawers_1",
+            "storagedrawers:warped_full_drawers_1"
+          ]
+        },
+        "materials": {
+          "minecraft:oak_planks": 6,
+          "minecraft:chest": 1
+        },
+        "reward": {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      },
+      {
+        "id": "cutting_board",
+        "title": "Set the chopping board",
+        "story": "Three knife marks for supper. Four when the smith stays late.",
+        "description": "Make a cutting board with four planks and two sticks. Place it on the kitchen counter.",
+        "icon": "farmersdelight:cutting_board",
+        "goal": {
+          "craft": "farmersdelight:cutting_board"
+        },
+        "materials": {
+          "minecraft:oak_planks": 4,
+          "minecraft:stick": 2
+        },
+        "reward": {
+          "item": "farmersdelight:cabbage",
+          "count": 1
+        }
+      },
+      {
+        "id": "cabbage_leaves",
+        "title": "Put up the greens",
+        "story": "The outside leaves go to the rabbits. Usually.",
+        "description": "Place a cabbage on the board and cut it with a knife. Pick up a cabbage leaf for the soup pot.",
+        "icon": "farmersdelight:cabbage_leaf",
+        "goal": {
+          "obtain": "farmersdelight:cabbage_leaf"
+        },
+        "materials": {
+          "farmersdelight:cutting_board": 1,
+          "farmersdelight:flint_knife": 1,
+          "farmersdelight:cabbage": 1
+        },
+        "reward": {
+          "item": "minecraft:bowl",
+          "count": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "village_kitchen",
+    "title": "Village kitchen",
+    "track": "side",
+    "requires": "copper_pick",
+    "quests": [
+      {
+        "id": "kitchen_stove",
+        "title": "Brick in the stove",
+        "story": "That loose brick is where the baker hides the salt.",
+        "description": "Set a furnace in a surround of four brick blocks with a campfire below it and three iron ingots across the top.",
+        "icon": "farmersdelight:stove",
+        "goal": {
+          "craft": "farmersdelight:stove"
+        },
+        "materials": {
+          "minecraft:bricks": 4,
+          "minecraft:furnace": 1,
+          "minecraft:campfire": 1,
+          "minecraft:iron_ingot": 3
+        },
+        "reward": {
+          "item": "minecraft:brick",
+          "count": 2
+        },
+        "structure": "soup_stove"
+      },
+      {
+        "id": "lined_pot",
+        "title": "Line the soup pot",
+        "story": "The coppersmith was paid in stew for a week.",
+        "description": "Give the iron pot a copper base. Use two bricks for the handles, a wooden shovel for stirring and a water bucket in the middle.",
+        "icon": "farmersdelight:cooking_pot",
+        "goal": {
+          "craft": "farmersdelight:cooking_pot"
+        },
+        "materials": {
+          "minecraft:iron_ingot": 4,
+          "minecraft:copper_ingot": 1,
+          "minecraft:brick": 2,
+          "minecraft:wooden_shovel": 1,
+          "minecraft:water_bucket": 1
+        },
+        "reward": {
+          "item": "minecraft:beetroot",
+          "count": 1
+        },
+        "structure": "soup_stove"
+      },
+      {
+        "id": "village_soup",
+        "title": "Serve the noon pot",
+        "story": "You can hear the bowls come out before the bell rings.",
+        "description": "Set the pot over a lit stove. Cook a carrot, a potato, a beetroot and a cabbage leaf. Collect the vegetable soup in a bowl.",
+        "icon": "farmersdelight:vegetable_soup",
+        "goal": {
+          "obtain": "farmersdelight:vegetable_soup"
+        },
+        "materials": {
+          "farmersdelight:cooking_pot": 1,
+          "minecraft:carrot": 1,
+          "minecraft:potato": 1,
+          "minecraft:beetroot": 1,
+          "farmersdelight:cabbage_leaf": 1,
+          "minecraft:bowl": 1
+        },
+        "reward": {
+          "experience": 10
+        },
+        "structure": "soup_stove"
+      }
+    ]
+  },
+  {
+    "id": "freight",
+    "title": "Freight yard",
+    "track": "side",
+    "requires": "switchboard",
+    "quests": [
+      {
+        "id": "freight_crossing",
+        "title": "Signal the crossing",
+        "story": "The porter can tell which cart is coming by the click.",
+        "description": "Fit a Blue Craft timer between two pressed iron plates. Add a copper rail above and below. Redstone switches the crossing between its two straight routes.",
+        "icon": "copperrails:rail_crossing",
+        "goal": {
+          "craft": "copperrails:rail_crossing"
+        },
+        "materials": {
+          "copperrails:copper_rail": 2,
+          "redcraft:timer": 1,
+          "energizedpower:iron_plate": 2
+        },
+        "reward": {
+          "item": "copperrails:copper_rail",
+          "count": 6
+        },
+        "structure": "power_siding"
+      },
+      {
+        "id": "battery_wagon",
+        "title": "Fit the battery wagon",
+        "story": "The mine got its first light on four little wheels.",
+        "description": "Fit an Energized Power battery box to a minecart. Park the wagon in front of a powered minecart charger.",
+        "icon": "energizedpower:battery_box_minecart",
+        "goal": {
+          "craft": "energizedpower:crafting/battery_box_minecart"
+        },
+        "materials": {
+          "energizedpower:battery_box": 1,
+          "minecraft:minecart": 1
+        },
+        "reward": {
+          "item": "minecraft:powered_rail",
+          "count": 2
+        },
+        "structure": "power_siding"
+      },
+      {
+        "id": "power_receipt",
+        "title": "Sign for a live delivery",
+        "story": "Someone chalked FULL on the wagon. The foreman checks anyway.",
+        "description": "Send the charged wagon past the crossing to a basic minecart uncharger facing the track. Use the uncharger with an empty main hand while its buffer holds energy.",
+        "icon": "energizedpower:minecart_uncharger",
+        "goal": {
+          "inspect_workshop": "energizedpower:minecart_uncharger"
+        },
+        "materials": {
+          "energizedpower:battery_box_minecart": 1,
+          "energizedpower:minecart_charger": 1,
+          "energizedpower:minecart_uncharger": 1
+        },
+        "reward": {
+          "item": "minecraft:comparator",
+          "count": 1
+        },
+        "structure": "power_siding"
+      },
+      {
+        "id": "drawer_controller",
+        "title": "Wire the goods shed",
+        "story": "The storekeeper still keeps a tally behind his ear.",
+        "description": "Fit a full-depth drawer between brass and a blue XNet connector. Mount a comparator above and a pressed gear below. Connect the controller to the receiving chest through XNet.",
+        "icon": "storagedrawers:controller",
+        "goal": {
+          "craft": "storagedrawers:controller"
+        },
+        "materials": {
+          "storagedrawers:oak_full_drawers_1": 1,
+          "redcraft:brass_ingot": 1,
+          "xnet:connector_blue": 1,
+          "minecraft:comparator": 1,
+          "energizedpower:iron_gear": 1
+        },
+        "reward": {
+          "item": "minecraft:hopper",
+          "count": 1
+        },
+        "structure": "goods_shed"
+      },
+      {
+        "id": "copper_receipt",
+        "title": "Count the copper home",
+        "story": "Eight ingots on the board, eight strokes in the book.",
+        "description": "Unload copper from a chest minecart into the receiving chest. Route it to the drawer controller. Use the controller with an empty main hand when its drawers hold at least eight copper ingots.",
+        "icon": "minecraft:copper_ingot",
+        "goal": {
+          "inspect_workshop": "storagedrawers:controller"
+        },
+        "materials": {
+          "minecraft:chest_minecart": 1,
+          "minecraft:hopper": 1,
+          "storagedrawers:controller": 1,
+          "minecraft:copper_ingot": 8
+        },
+        "reward": {
+          "experience": 15
+        },
+        "structure": "goods_shed"
+      }
+    ]
   }
 ]

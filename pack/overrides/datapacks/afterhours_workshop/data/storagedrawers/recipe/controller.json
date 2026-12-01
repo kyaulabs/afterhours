@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "BDX",
+    " G "
+  ],
+  "key": {
+    "C": "minecraft:comparator",
+    "B": "redcraft:brass_ingot",
+    "D": "#storagedrawers:full_drawers",
+    "X": "xnet:connector_blue",
+    "G": "energizedpower:iron_gear"
+  },
+  "result": {
+    "id": "storagedrawers:controller",
+    "count": 1
+  }
+}

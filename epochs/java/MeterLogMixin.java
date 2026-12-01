@@ -1,6 +1,6 @@
 package net.kyaulabs.afterhours.mixin;
 
-import net.kyaulabs.afterhours.MeterCriteria;
+import net.kyaulabs.afterhours.WorkshopCriteria;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;
@@ -26,7 +26,7 @@ abstract class MeterLogMixin {
         var players = server.getServer().getPlayerList();
         for (var subscriber : meterGroup.getSubscribers()) {
             var player = players.getPlayer(subscriber);
-            if (player != null) MeterCriteria.POWERED.trigger(player, state);
+            if (player != null) WorkshopCriteria.POWERED.trigger(player, state);
         }
     }
 }

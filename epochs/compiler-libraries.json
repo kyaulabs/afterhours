@@ -63,5 +63,20 @@
     "file": "alaindustrial-fabric-26.3-0.1.241.jar",
     "url": "https://cdn.modrinth.com/data/ACLWFBlU/versions/tTRb1zGB/alaindustrial-fabric-26.3-0.1.241.jar",
     "sha256": "1ddfcba38f841dcf2c621fa77e16a005fcef93547d63c3f64a83bbd06c193bcf"
+  },
+  {
+    "file": "StorageDrawers-fabric-26.3.0.1.jar",
+    "url": "https://cdn.modrinth.com/data/guitPqEi/versions/wE2d96Vp/StorageDrawers-fabric-26.3.0.1.jar",
+    "sha256": "d4f32450b7c23848a6b425efd71efc34e555cf75a0f0ec06fccebd1255097fee"
+  },
+  {
+    "file": "energizedpower-3.0.11+26.3.x-fabric.jar",
+    "url": "https://cdn.modrinth.com/data/6pku8gW1/versions/pUGKenTt/energizedpower-3.0.11%2B26.3.x-fabric.jar",
+    "sha256": "09d8b9406cdc6f43b98b72b039465e125d9702211bb804a142b2983fe2455245"
+  },
+  {
+    "file": "fabric-events-interaction-v0-5.3.11+b9b88df45d.jar",
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-events-interaction-v0/5.3.11+b9b88df45d/fabric-events-interaction-v0-5.3.11+b9b88df45d.jar",
+    "sha256": "3ca19bdf4a53fb8b64ea519607b99b329ee964b07a2cad681b785c2e746f0e81"
   }
 ]

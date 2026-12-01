@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "BFB",
+    "BCB"
+  ],
+  "key": {
+    "I": "#c:ingots/iron",
+    "B": "minecraft:bricks",
+    "F": "minecraft:furnace",
+    "C": "minecraft:campfire"
+  },
+  "result": {
+    "id": "farmersdelight:stove",
+    "count": 1
+  }
+}

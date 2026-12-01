@@ -11,6 +11,8 @@
 
 AfterHours is a Fabric modpack for Minecraft Java 26.3. Keep your wooden pick. You'll refit it with stone, copper, and iron before the village workshop can run on a generator. In the `0.2.0-alpha.2` development build, a Tech Reborn circuit and an Energized Power gear drive a Blue Craft timer you can watch with Redstone Multimeter. A transposer becomes part of your first XNet controller. Later ages put those networks to work growing Deep Resonance crystals, refining oil, and building Ala Industrial reactor controls. Press **J** to see what earns the next age. [Epochs and workshop recipes](docs/epochs.md)
 
+The village grows alongside the workshop. Fit a Storage Drawers pantry, cut cabbage on a Farmer’s Delight board, and serve soup from a copper-lined pot. Once the switchboard is running, Copper Rails can carry a battery wagon to an outlying machine or bring copper back to an XNet-fed warehouse. The journal has optional quests for all three builds.
+
 ## Play
 
 1. On the GitHub Releases page, open the AfterHours prerelease you want and download `AfterHours-<version>.mrpack` under **Assets**. The adjacent `.sha256` file contains its checksum. [AfterHours releases](https://github.com/kyaulabs/afterhours/releases)

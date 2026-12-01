@@ -124,7 +124,8 @@ def run(args, tmp):
         with ZipFile(mod) as bundle:
             for path in bundle.namelist():
                 name = Path(path).name
-                if name.startswith(("fabric-transfer-api-", "fabric-api-lookup-api-", "energy-")) and name.endswith(".jar"):
+                if name.startswith(("fabric-transfer-api-", "fabric-api-lookup-api-", "fabric-menu-api-",
+                                    "fabric-events-interaction-", "fabric-api-base-", "energy-")) and name.endswith(".jar"):
                     library = tmp / name
                     library.write_bytes(bundle.read(path))
                     probe_jars.append(library)
@@ -171,7 +172,8 @@ def run(args, tmp):
     if pauses:
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
-    for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
+    for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
+                   "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
             raise ValueError(f"Missing {marker!r} in {log}")
@@ -186,9 +188,11 @@ def run(args, tmp):
         if len(samples) != 20:
             raise ValueError(f"Expected 20 {weather} samples at the configured resolution and distances. See {log}")
         print(f"{weather}: median {statistics.median(samples):g} FPS, range {min(samples)}-{max(samples)}")
-    previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room")
+    previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room",
+                                                   "soup_stove", "power_siding", "goods_shed")
                 for angle in ("", "-turned")]
-    for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic", "atomic-complete", *previews):
+    for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
+                    "pantry", "village_kitchen", "freight", "atomic-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
 
