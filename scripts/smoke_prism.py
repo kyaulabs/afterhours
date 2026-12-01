@@ -139,7 +139,7 @@ def run(args, tmp):
         jar.write(ROOT / "scripts/smoke/camera_fixture.json", "assets/afterhours_local_qa/memories/test_track.json")
         jar.writestr("fabric.mod.json", json.dumps({
             "schemaVersion": 1, "id": "afterhours_local_qa", "version": "1.0.0",
-            "environment": "client", "entrypoints": {"client": ["WorldProbe"]},
+            "environment": "client", "entrypoints": {"client": ["MenuProbe" if args.menu_only else "WorldProbe"]},
         }))
     width, height = args.size.split("x")
     launcher = configparser.ConfigParser(interpolation=None, strict=False)
@@ -160,15 +160,18 @@ def run(args, tmp):
         "--gameDir", game.as_posix(), "--assetsDir", (prism / "assets").as_posix(), "--assetIndex", assets,
         "--width", width, "--height", height, "--disableMultiplayer",
     ])
-    log = DIST / "smoke.log"
+    log = DIST / (f"menu-{args.size}.log" if args.menu_only else "smoke.log")
     run_log = tmp / "smoke.log"
     try:
         with run_log.open("wb") as output:
             subprocess.run([jdk / "javaw.exe", "@launch.args"], cwd=game, stdout=output,
-                           stderr=subprocess.STDOUT, timeout=1500, check=True)
+                           stderr=subprocess.STDOUT, timeout=300 if args.menu_only else 1500, check=True)
         result = run_log.read_text(encoding="utf-8", errors="replace")
     finally:
         run_log.replace(log)
+        if args.menu_only:
+            for shot in (game / "screenshots").glob("menu-*.png"):
+                shutil.copyfile(shot, DIST / f"{shot.stem}-{args.size}.png")
         gallery = DIST / "echo-atlas"
         gallery.mkdir(exist_ok=True)
         for shot in (game / "screenshots").glob("atlas-*.png"):
@@ -177,6 +180,13 @@ def run(args, tmp):
     if pauses:
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
+    if args.menu_only:
+        for marker in ("AFTERHOURS_MENU_OK", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
+                       "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
+            if marker not in result:
+                raise ValueError(f"Missing {marker!r} in {log}")
+        print(f"Title controls, resource reload and terrain entry verified at {args.size}")
+        return
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
                    "AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK",
                    "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
@@ -220,6 +230,7 @@ if __name__ == "__main__":
     parser.add_argument("instance", type=Path, help="Cached instance under Prism's instances directory")
     parser.add_argument("--download-missing", action="store_true", help="Cache missing, hash-verified pack files and Mojang runtime libraries under dist/")
     parser.add_argument("--size", default="1280x720", help="Framebuffer size, e.g. 3440x1440")
+    parser.add_argument("--menu-only", action="store_true", help="Check the title controls and loading screens, then enter a fresh world")
     parser.add_argument("--jvm-arg", action="append", help="Override the instance JVM arguments for this test. Repeat per flag.")
     args = parser.parse_args()
     args.instance = args.instance.resolve(strict=True)
