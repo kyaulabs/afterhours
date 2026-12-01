@@ -21,7 +21,7 @@ Press **J** again or **Esc** to close. To change the shortcut, find **Open epoch
 | Industrial | Grow a crystal from molten ore. Assemble its generator, raise an Ala distillation column, then draw a bucket of heavy fuel oil. A cave crystal cannot earn the growing milestone. |
 | Atomic | Link the plant's networks with an XNet router. Press shielding plates for the containment wall, then fit the reactor controls. The Ala guide book covers constructing and operating the reactor room. |
 
-Six optional branches follow the main workshop through the ages.
+The six optional workshops follow the ten main ages on the tab strip, in the order their prerequisites open.
 
 | Branch | Opens after | What to build |
 | --- | --- | --- |
@@ -29,8 +29,8 @@ Six optional branches follow the main workshop through the ages.
 | Charcoal burning | Stone furnace | Fire a batch of charcoal for the workshop. |
 | Village kitchen | Copper pick | Set a furnace into a brick stove. Fit a copper base to the iron cooking pot and place it on the lit stove. Cook a carrot, potato, beetroot, and cabbage leaf. Put a bowl in the container slot to serve the soup. |
 | Signal workshop | Transposer | Set the reward lamp beside a timer output. Aim at it and press **M**. The quest checks your subscribed Redstone Multimeter group for the lamp’s first power-on event. **Pause** freezes the timeline and **F7** opens the meter. |
-| Freight yard | XNet switchboard | Use a Blue Craft timer and Energized Power plates to signal a copper rail crossing. Send out a battery wagon, then unload a chest minecart through a hopper and route its copper into the warehouse. |
 | Echoes | Transposer | Read an abandoned ore lift with a witness lens, restore its return circuit, and take the dispatch sequence home on a glass plate. |
+| Freight yard | XNet switchboard | Use a Blue Craft timer and Energized Power plates to signal a copper rail crossing. Send out a battery wagon, then unload a chest minecart through a hopper and route its copper into the warehouse. |
 
 Look for a roofed timber lift house in newly generated plains, meadows, forests, or taiga. Inside an existing world, travel beyond the terrain you have already explored. With commands enabled, `/locate structure afterhours_relics:ore_lift` finds a nearby site. Use the lens on a block inside and keep it in hand for four seconds. Try watching from the loading floor and then from the landing.
 

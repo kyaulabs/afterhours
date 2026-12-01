@@ -195,10 +195,15 @@ def compile_journal(chapters, gates):
     checks.append("scoreboard players operation #workshop ah_stage > @s ah_stage")
     emit("function", "check", checks)
     emit("function", "open", dispatch + ["scoreboard players set @s ah_journal 0"])
+    # Keep existing numeric trigger targets. The screen, dialog and playtest share
+    # a reading order: the main chain, then workshops in the order they unlock.
+    order = sorted(range(len(chapters)), key=lambda i: (
+        chapters[i]["track"] == "side", earned_stage[chapters[i]["quests"][0]["id"]]))
+    data["afterhours_journal.json"] = json.dumps({"chapters": [chapters[i] for i in order]}).encode()
     emit("dialog", "journal", {"type": "minecraft:multi_action", "title": "AfterHours Epochs",
          "external_title": "Epoch journal", "pause": False, "after_action": "close", "columns": 2,
          "body": [message("Choose an epoch to see your progress. Optional chapters can be played independently once open.")],
-         "actions": actions})
+         "actions": [actions[i] for i in order]})
     return data
 
 
@@ -240,7 +245,6 @@ def build_epochs(source):
     gates = json.loads((source / "gates.json").read_text(encoding="utf-8"))
     chapters = json.loads((source / "chapters.json").read_text(encoding="utf-8"))
     entries = compile_journal(chapters, gates)
-    entries["afterhours_journal.json"] = json.dumps({"chapters": chapters}).encode()
     entries.update(compile_structures(source, chapters))
     for name in ("fabric.mod.json", "afterhours_epochs.mixins.json", "gates.json"):
         entries[name] = (source / name).read_bytes().replace(b"\r\n", b"\n")

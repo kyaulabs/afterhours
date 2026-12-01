@@ -16,19 +16,20 @@ import net.minecraft.client.input.MouseButtonInfo;
 /** Drive the real registered key, tab and node widgets, then the server-triggered journal. */
 class JournalProbe {
     private static final String[][] STRUCTURES = {
-            {"Signal workshop (optional)", "Trace a lamp pulse", "pulse"},
             {"Age of Automation", "Buffer a fluid line", "switchboard"},
             {"Age of Automation", "Build an ore smelter", "smelter"},
             {"Industrial Age", "Raise a distillation column", "column"},
             {"Atomic Age", "Fit the reactor controls", "reactor_room"},
             {"Village kitchen (optional)", "Serve the noon pot", "soup_stove"},
+            {"Signal workshop (optional)", "Trace a lamp pulse", "pulse"},
+            {"Echoes (optional)", "Put the plate to work", "dispatch_bench"},
             {"Freight yard (optional)", "Sign for a live delivery", "power_siding"},
-            {"Freight yard (optional)", "Count the copper home", "goods_shed"},
-            {"Echoes (optional)", "Put the plate to work", "dispatch_bench"}
+            {"Freight yard (optional)", "Count the copper home", "goods_shed"}
     };
     private int structure, angle;
     private JsonArray chapters;
     private int visited;
+    private int lastTabX = -1;
     private boolean closed, inspected, captured, reopened;
 
     boolean visit(Minecraft game) {
@@ -86,8 +87,20 @@ class JournalProbe {
             if (visited == 1 && chapters.size() > 9 && (button(screen, "<").orElseThrow().active
                     || !button(screen, ">").orElseThrow().active))
                 throw new IllegalStateException("Incorrect arrows on the first journal page");
-            openChapter(screen, title + (c.get("track").getAsString().equals("side") ? " (optional)" : ""));
+            String tab = title + (c.get("track").getAsString().equals("side") ? " (optional)" : "");
+            if (button(screen, tab).isEmpty()) {
+                if (!button(screen, ">").orElseThrow().active)
+                    throw new IllegalStateException("The next chapter is not to the right: " + title);
+                click(screen, ">");
+                lastTabX = -1;
+            }
+            int x = button(screen, tab).orElseThrow().getX();
+            if (x <= lastTabX) throw new IllegalStateException("Chapter order moved backwards at " + title);
+            lastTabX = x;
+            click(screen, tab);
             checkTabRow(screen);
+            if (visited == chapters.size() && button(screen, ">").filter(b -> b.active).isPresent())
+                throw new IllegalStateException("The last chapter is not on the last page");
             for (var entry : c.getAsJsonArray("quests")) {
                 var quest = entry.getAsJsonObject();
                 click(screen, quest.get("title").getAsString());
@@ -142,8 +155,6 @@ class JournalProbe {
             preview.holdStill(preview.blueprint().steps().size() - 1);
         } else if (!closed) {
             openChapter(screen, "Echoes (optional)");
-            if (!button(screen, "<").orElseThrow().active || button(screen, ">").orElseThrow().active)
-                throw new IllegalStateException("Incorrect arrows on the final journal page");
             click(screen, "Grind the witness lens");
             click(screen, "Build a transposer");
             if (button(screen, "Pneumatic Age").isEmpty()

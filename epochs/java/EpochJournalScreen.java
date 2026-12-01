@@ -1,6 +1,5 @@
 package net.kyaulabs.afterhours.client;
 
-import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -25,8 +24,7 @@ public final class EpochJournalScreen extends Screen {
     // The window texture's flat title strip spans rows 3 through 16.
     private static final int HEADER_TOP = 3, HEADER_HEIGHT = 14, GUIDE_HEIGHT = 12;
     private static final int TAB_WIDTH = 26, TAB_RISE = 28, ARROW_SIZE = 16;
-    private static final List<Chapter> TABS = BOOK.chapters().stream()
-            .sorted(Comparator.comparing(c -> c.track().equals("side"))).toList();
+    private static final List<Chapter> TABS = BOOK.chapters();
     private static final boolean PAGED = TABS.size() > WIDTH / TAB_WIDTH;
     private static final int TABS_PER_PAGE = (PAGED ? WIDTH - 2 * (ARROW_SIZE + 4) : WIDTH) / TAB_WIDTH;
     private static final Identifier WINDOW = Identifier.withDefaultNamespace("textures/gui/advancements/window.png");
