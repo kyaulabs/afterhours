@@ -1,0 +1,35 @@
+{
+  "title": "The listening gallery",
+  "region": "upland",
+  "hint": "Two arcs of dark stone face a pale pedestal on an open hillside.",
+  "floor": "polished_andesite",
+  "plan": ["__DDD__", "DD...DD", "D.1.2.D", ".P.@.3.", "__P.P__"],
+  "columns": {
+    "D": ["cobbled_deepslate", "deepslate_brick_wall"],
+    "P": ["polished_diorite_slab"]
+  },
+  "approach": [-8, 4, 14],
+  "beats": [
+    {
+      "subject": "deepresonance:pedestal",
+      "motion": "stand",
+      "angle": "wide",
+      "sound": "block.stone.place",
+      "line": "The mason stood where you are and clapped once. The hill answered twice."
+    },
+    {
+      "subject": "minecraft:amethyst_block",
+      "motion": "lift",
+      "angle": "low",
+      "sound": "block.amethyst_cluster.hit",
+      "line": "The crystal came up out of the cradle. That thin note went on for hours."
+    },
+    {
+      "subject": "deepresonance:energy_collector",
+      "motion": "stand",
+      "angle": "right",
+      "sound": "block.amethyst_block.resonate",
+      "line": "At the far end of the gallery the collector caught what the stone sent back."
+    }
+  ]
+}

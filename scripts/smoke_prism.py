@@ -165,16 +165,20 @@ def run(args, tmp):
     try:
         with run_log.open("wb") as output:
             subprocess.run([jdk / "javaw.exe", "@launch.args"], cwd=game, stdout=output,
-                           stderr=subprocess.STDOUT, timeout=420, check=True)
+                           stderr=subprocess.STDOUT, timeout=1500, check=True)
         result = run_log.read_text(encoding="utf-8", errors="replace")
     finally:
         run_log.replace(log)
+        gallery = DIST / "echo-atlas"
+        gallery.mkdir(exist_ok=True)
+        for shot in (game / "screenshots").glob("atlas-*.png"):
+            shutil.copyfile(shot, gallery / shot.name)
     pauses = sorted(int(ns) / 1e6 for ns in re.findall(r'Safepoint "(?:G1|Z)[^"]*".*Total: (\d+) ns', result))
     if pauses:
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
-                   "AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK",
+                   "AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK",
                    "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
@@ -183,6 +187,14 @@ def run(args, tmp):
         raise ValueError(f"Shader fallback in {log}")
     if error := re.search(r"Mod \S+ provides a broken implementation of ModMenuApi", result):
         raise ValueError(f"{error.group()}. See {log}")
+    record = json.loads((game / "saves/AfterHoursQA/players/advancements/00000000-0000-4000-8000-000000000001.json").read_text())
+    with ZipFile(game / "mods/afterhours-relics.jar") as relics:
+        survey = json.loads(relics.read("echoes_field_notes.json"))
+    milestones = ["afterhours_relics:field_notes/" + site for site in survey]
+    milestones.extend(("afterhours_relics:complete_survey", "afterhours_relics:meridian", "afterhours_relics:folio_claimed",
+                       "afterhours_epochs:take_rubbing", "afterhours_epochs:last_leaf"))
+    if missing := [key for key in milestones if not record.get(key, {}).get("done")]:
+        raise ValueError(f"The saved player record is missing {missing}")
     rows = re.findall(r"AFTERHOURS_SAMPLE (clear|rain) (\d+) (\d+x\d+) (\d+) (\d+)", result)
     for weather in ("clear", "rain"):
         samples = [int(fps) for phase, fps, size, render, sim in rows

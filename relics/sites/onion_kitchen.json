@@ -1,0 +1,36 @@
+{
+  "title": "The onion kitchen",
+  "region": "farmland",
+  "hint": "Look for a brick chimney with two hearths and a little sill for the cook.",
+  "floor": "bricks",
+  "plan": ["_BBHHB_", "BW...WB", "B1.2.3B", "...@...", "_....._"],
+  "columns": {
+    "B": ["bricks"],
+    "H": ["bricks", "bricks", "bricks", "bricks"],
+    "W": ["stripped_oak_log", "oak_slab"]
+  },
+  "approach": [-8, 4, 12],
+  "beats": [
+    {
+      "subject": "villager",
+      "motion": "walk",
+      "angle": "left",
+      "sound": "entity.villager.work_farmer",
+      "line": "Someone has worn a hollow in the bricks between the two hearths."
+    },
+    {
+      "subject": "farmersdelight:cooking_pot",
+      "motion": "stand",
+      "angle": "high",
+      "sound": "block.bubble_column.bubble_pop",
+      "line": "One pot of broth, still on the stove. There are bowls for six."
+    },
+    {
+      "subject": "farmersdelight:onion_crate",
+      "motion": "lower",
+      "angle": "right",
+      "sound": "block.wood.place",
+      "line": "You know what the last onion is for. Plant it by the door."
+    }
+  ]
+}

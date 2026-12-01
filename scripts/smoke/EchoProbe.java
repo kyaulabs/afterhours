@@ -84,7 +84,8 @@ final class EchoProbe {
         if (relay == null || finished) return;
         elapsed++;
         if (elapsed == -14) {
-            var spot = relay.relative(front.getOpposite(), 2).relative(front.getClockWise(), 2);
+            // The unloading apron has two clear rows. Stand both witnesses outside the roof beams.
+            var spot = relay.relative(front, 2).relative(front.getClockWise(), 3);
             var game = net.minecraft.client.Minecraft.getInstance();
             game.execute(() -> CinemaProbe.placeGuest(game, spot, front));
         }
@@ -96,6 +97,10 @@ final class EchoProbe {
         after++;
         if (after == 10) {
             workshop.expect("read_hoist", true);
+            use(relay, new ItemStack(Items.PAPER));
+            if (!net.kyaulabs.relics.FieldNotes.has(player, "ore_lift", "copied"))
+                throw new IllegalStateException("The dispatch box did not issue its rubbing");
+            player.inventoryMenu.broadcastChanges();
             if (stock(relay.relative(front,3).above(),Items.RAW_IRON)!=1 || level.getBlockState(relay).getValue(SequenceRelay.PROVEN))
                 throw new IllegalStateException("Broken lift must deliver once and stop");
             // Place the missing piece using the same redstone item a player would use.

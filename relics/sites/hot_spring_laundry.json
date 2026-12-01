@@ -1,0 +1,34 @@
+{
+  "title": "The spring washhouse",
+  "region": "snowfield",
+  "hint": "A pale stone basin has two washing boards on the edge nearest the spring.",
+  "floor": "diorite",
+  "plan": ["__BBB__", "BB...BB", "B1.2..B", "B..@.3.", "_BB.BB_"],
+  "columns": {
+    "B": ["polished_diorite_slab"]
+  },
+  "approach": [-10, 5, 12],
+  "beats": [
+    {
+      "subject": "minecraft:blue_ice",
+      "motion": "stand",
+      "angle": "left",
+      "sound": "block.glass.hit",
+      "line": "Snow settles on the rim. In the middle a circle of water stays open."
+    },
+    {
+      "subject": "techreborn:thermal_generator",
+      "motion": "stand",
+      "angle": "low",
+      "sound": "block.lava.ambient",
+      "line": "Someone put a pipe down to the warm rock. The washhouse had light all winter."
+    },
+    {
+      "subject": "minecraft:red_carpet",
+      "motion": "carry",
+      "angle": "right",
+      "sound": "block.wool.step",
+      "line": "A red blanket steams on the rail. You can almost feel it against your chin."
+    }
+  ]
+}

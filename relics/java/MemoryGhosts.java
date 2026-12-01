@@ -18,6 +18,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Draw remembered subjects at the current pose, with 50% surface opacity and normal world occlusion. */
 public final class MemoryGhosts {
     private static final int GHOST_COLOR = 0x80C8F4FF;
+    private static final java.util.Map<BlockState, java.util.List<BlockStateModelPart>> meshes = new java.util.IdentityHashMap<>();
+    private static Object previousModels;
 
     public static <S> void model(LevelRenderContext context, Model<? super S> model, S state, Identifier skin) {
         context.submitNodeCollector().submitModel(model, state, context.poseStack(), RenderTypes.entityTranslucentCull(skin),
@@ -26,8 +28,15 @@ public final class MemoryGhosts {
 
     public static void block(LevelRenderContext context, BlockState state) {
         var models = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
-        var parts = new ArrayList<BlockStateModelPart>();
-        models.get(state).collectParts(RandomSource.create(0), parts);
+        if (previousModels != models) {
+            meshes.clear();
+            previousModels = models;
+        }
+        var parts = meshes.computeIfAbsent(state, key -> {
+            var baked = new ArrayList<BlockStateModelPart>();
+            models.get(key).collectParts(RandomSource.create(0), baked);
+            return baked;
+        });
         context.submitNodeCollector().submitCustomGeometry(context.poseStack(),
                 RenderTypes.entityTranslucentCull(TextureAtlas.LOCATION_BLOCKS), (transform, vertices) -> {
                     var instance = new QuadInstance();

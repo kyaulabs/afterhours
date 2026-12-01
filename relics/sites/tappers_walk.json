@@ -1,0 +1,34 @@
+{
+  "title": "The tappers’ walk",
+  "region": "woodland",
+  "hint": "A staggered line of stripped trunks stands on a plank walk.",
+  "floor": "spruce_planks",
+  "plan": ["P___P___P__", "..P.....P..", "...1..2..3.", "...........", "_.....@..._", "_........._", "__.......__"],
+  "columns": {
+    "P": ["stripped_spruce_log", "spruce_log", "spruce_leaves"]
+  },
+  "approach": [-9, 3, 13],
+  "beats": [
+    {
+      "subject": "villager",
+      "motion": "walk",
+      "angle": "wide",
+      "sound": "block.wood.step",
+      "line": "From tree to tree, the same short walk. You could do it in the dark."
+    },
+    {
+      "subject": "techreborn:rubber_log",
+      "motion": "stand",
+      "angle": "left",
+      "sound": "block.wood.hit",
+      "line": "One pale cut on the trunk. The next cut goes a little lower."
+    },
+    {
+      "subject": "redcraft:battery_box",
+      "motion": "stand",
+      "angle": "high",
+      "sound": "block.lever.click",
+      "line": "At the end of the walk a cable bends. Rubber lets the two wires lie together."
+    }
+  ]
+}

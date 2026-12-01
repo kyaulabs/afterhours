@@ -1,0 +1,35 @@
+{
+  "title": "The seed exchange",
+  "region": "farmland",
+  "hint": "Four stalls share a threshing floor. One counter opens onto the road.",
+  "floor": "oak_planks",
+  "plan": ["PCCPCCP", "C1...2C", "P..@..P", "__3..__", "__...__"],
+  "columns": {
+    "P": ["stripped_oak_log", "oak_fence", "oak_slab"],
+    "C": ["oak_planks"]
+  },
+  "approach": [8, 3, 14],
+  "beats": [
+    {
+      "subject": "minecraft:hay_block",
+      "motion": "lower",
+      "angle": "high",
+      "sound": "block.grass.place",
+      "line": "Put the sheaf on the boards. A few seeds always catch in the cracks."
+    },
+    {
+      "subject": "storagedrawers:oak_full_drawers_4",
+      "motion": "stand",
+      "angle": "right",
+      "sound": "block.barrel.open",
+      "line": "Wheat in the top drawer. Beetroot in the one you have to kick."
+    },
+    {
+      "subject": "minecraft:melon",
+      "motion": "carry",
+      "angle": "low",
+      "sound": "block.wood.step",
+      "line": "Someone came home with a melon instead. A fair trade, that summer."
+    }
+  ]
+}

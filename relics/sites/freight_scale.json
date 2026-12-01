@@ -1,0 +1,34 @@
+{
+  "title": "The freight scale",
+  "region": "dryland",
+  "hint": "A long weighbridge runs between two low sandstone curbs.",
+  "floor": "cut_sandstone",
+  "plan": ["CCCCCCCCC", ".1..2..3.", "C..@....C", "___..____"],
+  "columns": {
+    "C": ["cut_sandstone_slab"]
+  },
+  "approach": [-12, 4, 10],
+  "beats": [
+    {
+      "subject": "minecraft:hay_block",
+      "motion": "slide",
+      "angle": "wide",
+      "sound": "block.grass.step",
+      "line": "The wagon looked full. The weighbridge had a different opinion."
+    },
+    {
+      "subject": "energizedpower:minecart_uncharger",
+      "motion": "stand",
+      "angle": "right",
+      "sound": "block.lever.click",
+      "line": "Even the battery cart stopped here. They drew off its charge while it waited."
+    },
+    {
+      "subject": "storagedrawers:compacting_drawers_3",
+      "motion": "stand",
+      "angle": "left",
+      "sound": "block.wooden_trapdoor.open",
+      "line": "Loose nuggets went in the top. The clerk counted blocks at the bottom."
+    }
+  ]
+}

@@ -38,8 +38,8 @@ final class CinemaProbe {
         guest.setId(-32000);
         guest.snapTo(spot.getX() + .5, spot.getY(), spot.getZ() + .5, 120, 0);
         game.level.addEntity(guest);
-        cow = placeMob(game, EntityTypes.COW, spot.relative(front.getClockWise(), 2), -32001);
-        zombie = placeMob(game, EntityTypes.ZOMBIE, spot.relative(front, 3).relative(front.getClockWise(), 2), -32002);
+        cow = placeMob(game, EntityTypes.COW, spot.relative(front.getClockWise()), -32001);
+        zombie = placeMob(game, EntityTypes.ZOMBIE, spot.relative(front.getOpposite(), 3).relative(front.getClockWise()), -32002);
         zombie.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.Items.IRON_HELMET.getDefaultInstance());
         guest.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.Items.IRON_PICKAXE.getDefaultInstance());
     }
@@ -197,6 +197,7 @@ final class CinemaProbe {
         var anchor = new net.minecraft.core.BlockPos(12, 24, -6);
         var center = Vec3.atCenterOf(anchor);
         try {
+            AtlasProbe.assets(game);
             var path = net.kyaulabs.relics.client.MemoryCameraPath.load(game, id);
             var east = new net.kyaulabs.relics.MemoryCue(id, anchor, net.minecraft.core.Direction.EAST, 0, 0, 60, true);
             var north = new net.kyaulabs.relics.MemoryCue(id, anchor, net.minecraft.core.Direction.NORTH, 0, 0, 100, true);

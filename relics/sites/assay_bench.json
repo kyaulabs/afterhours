@@ -1,0 +1,36 @@
+{
+  "title": "The assay bench",
+  "region": "upland",
+  "hint": "A white sample table stands between bins of pale and dark stone.",
+  "floor": "andesite",
+  "plan": ["GG.W.BB", "G.....B", "G1.2.3B", "__@..__", "__...__"],
+  "columns": {
+    "G": ["tuff"],
+    "B": ["cobbled_deepslate"],
+    "W": ["smooth_quartz_slab"]
+  },
+  "approach": [8, 4, 13],
+  "beats": [
+    {
+      "subject": "minecraft:raw_copper_block",
+      "motion": "lower",
+      "angle": "left",
+      "sound": "block.stone.place",
+      "line": "From the ridge it looked like plain stone. Break it open and there is green inside."
+    },
+    {
+      "subject": "techreborn:grinder",
+      "motion": "stand",
+      "angle": "close",
+      "sound": "block.grindstone.use",
+      "line": "The mill takes the sample down to dust. A little stays in the grooves."
+    },
+    {
+      "subject": "deepresonance:resonating_ore_stone",
+      "motion": "stand",
+      "angle": "right",
+      "sound": "block.amethyst_block.chime",
+      "line": "The next stone leaves a different sound in the mortar. Try that one again."
+    }
+  ]
+}

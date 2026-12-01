@@ -1,0 +1,36 @@
+{
+  "title": "The windrow press",
+  "region": "farmland",
+  "hint": "Two tall uprights carry a press beam beside a low loading ramp.",
+  "floor": "coarse_dirt",
+  "plan": ["_BTTTB_", "R.....R", "R1.2.3R", "..@....", "___..__"],
+  "columns": {
+    "B": ["stripped_dark_oak_log", "stripped_dark_oak_log", "stripped_dark_oak_log"],
+    "T": ["air", "air", "dark_oak_planks"],
+    "R": ["cobblestone_slab"]
+  },
+  "approach": [9, 4, 13],
+  "beats": [
+    {
+      "subject": "minecraft:dried_kelp_block",
+      "motion": "carry",
+      "angle": "wide",
+      "sound": "block.grass.step",
+      "line": "Yesterday it was hanging on a line. Today the kelp fits under the beam."
+    },
+    {
+      "subject": "energizedpower:metal_press",
+      "motion": "stand",
+      "angle": "right",
+      "sound": "block.piston.extend",
+      "line": "The smith pressed an iron plate for the broken hinge. The beam could swing again."
+    },
+    {
+      "subject": "minecraft:hay_block",
+      "motion": "lower",
+      "angle": "low",
+      "sound": "block.grass.place",
+      "line": "Every bale was just narrow enough for the gate. You can still measure it."
+    }
+  ]
+}

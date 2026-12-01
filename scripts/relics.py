@@ -4,6 +4,7 @@ from zipfile import ZipFile, ZipInfo
 
 from epoch_runtime import compile_runtime
 from ore_lift import ore_lift_template
+from echo_sites import compile_sites
 
 
 def build_relics(root):
@@ -16,6 +17,7 @@ def build_relics(root):
             data = path.read_bytes()
             entries[path.relative_to(resources).as_posix()] = data.replace(b"\r\n", b"\n") if path.suffix == ".json" else data
     entries["data/afterhours_relics/structure/ore_lift.nbt"] = ore_lift_template()
+    compile_sites(source, entries)
     result = io.BytesIO()
     with ZipFile(result, "w") as jar:
         for name, data in sorted(entries.items()):

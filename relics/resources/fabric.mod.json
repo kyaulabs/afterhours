@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "afterhours_relics",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Echoes",
-  "description": "Read the last working shift of an abandoned ore lift and carry its return circuit home.",
+  "description": "Find forgotten workshops, watch their last working moments through a witness lens, and keep a field collection of the marks they left.",
   "authors": [
     "KYAU Labs"
   ],

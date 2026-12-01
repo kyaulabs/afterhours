@@ -13,12 +13,12 @@ AfterHours is a Fabric modpack for Minecraft Java 26.3. Keep your wooden pick. Y
 
 The village grows alongside the workshop. Fit a Storage Drawers pantry, cut cabbage on a Farmer’s Delight board, and serve soup from a copper-lined pot. Once the switchboard is running, Copper Rails can carry a battery wagon to an outlying machine or bring copper back to an XNet-fed warehouse. The journal has optional quests for all three builds.
 
-**Echoes** is AfterHours’ first exploration mod. An abandoned ore lift can still send one load. Look through a witness lens from the unloading deck to see how the next load used to be called. Repair the return circuit, etch its sequence onto glass, and take the plate home to a machine of your own. The optional journal branch opens after the transposer.
+**Echoes** opens after the transposer. Take a witness lens to 25 forgotten places, from an onion kitchen to a switchback siding and a listening gallery. Crouch and use the lens for field notes and biome clues. At a ruin, hold right-click for three seconds to see what happened there. Take a paper rubbing for your wall, or repair the ore lift and bring its dispatch circuit home. Witness all 25 and a final bearing appears in your notes. [Echoes field guide](docs/epochs.md#finding-echoes)
 
 ## Play
 
 1. On the GitHub Releases page, open the AfterHours prerelease you want and download `AfterHours-<version>.mrpack` under **Assets**. The adjacent `.sha256` file contains its checksum. [AfterHours releases](https://github.com/kyaulabs/afterhours/releases)
-2. In Prism Launcher, choose **Add Instance → Import** and select the downloaded file. Prism asks whether you trust `mods/afterhours-epochs.jar`, the bundled quest journal. Development builds with Echoes also bundle `mods/afterhours-relics.jar`, which supplies the ore lift, lens, and plate. For a pack from the AfterHours repository, confirm the prompt to install its bundled mods.
+2. In Prism Launcher, choose **Add Instance → Import** and select the downloaded file. Prism asks whether you trust `mods/afterhours-epochs.jar`, the bundled quest journal. Development builds with Echoes also bundle `mods/afterhours-relics.jar`, which supplies the ruins, witness lens, and memories. For a pack from the AfterHours repository, confirm the prompt to install its bundled mods.
 3. Use **Launch** with Java 25 while online the first time. Prism needs to resolve Minecraft’s runtime libraries, including LWJGL. Starting a fresh import with **Launch Offline** can fail before the title screen.
 4. In the `0.2.0-alpha.2` development build, press **J** to open the epoch journal. Pick an age tab, then a quest icon to see its materials, prerequisite, and reward. For machine placement, choose **View in 3D** to rotate the build and step through its assembly. In any version, **Quick Actions → Epoch journal** or `/trigger ah_journal` opens the journal. Each player keeps their own progress.
 

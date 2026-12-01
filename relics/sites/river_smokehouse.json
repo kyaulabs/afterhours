@@ -1,0 +1,35 @@
+{
+  "title": "The river smokehouse",
+  "region": "wetland",
+  "hint": "A blackened flue rises above stepped brick drying shelves.",
+  "floor": "packed_mud",
+  "plan": ["__HHB__", "BBHB..B", "B1..2.B", "__@.3..", "__.BB__"],
+  "columns": {
+    "H": ["bricks", "black_terracotta", "black_terracotta", "black_terracotta"],
+    "B": ["mud_brick_slab"]
+  },
+  "approach": [10, 3, 11],
+  "beats": [
+    {
+      "subject": "minecraft:barrel",
+      "motion": "stand",
+      "angle": "left",
+      "sound": "block.barrel.open",
+      "line": "Cod from the open water. Salmon from upstream. The empty barrel is for tomorrow."
+    },
+    {
+      "subject": "farmersdelight:stove",
+      "motion": "stand",
+      "angle": "low",
+      "sound": "block.campfire.crackle",
+      "line": "Someone left one side of the stove cool enough to stand beside."
+    },
+    {
+      "subject": "minecraft:campfire",
+      "motion": "stand",
+      "angle": "wide",
+      "sound": "block.fire.ambient",
+      "line": "The smoke curls back toward the slip. The wind has turned again."
+    }
+  ]
+}
