@@ -57,7 +57,9 @@ record MemoryApproach(Vec3 eye, Vec3 group, MemoryCameraPath.Shot entry) {
             score += visible * 8 + (visible == 4 ? 65 : 0);
             // Project their centers onto the same plane, in blocks at the group's distance.
             var offset = chest.subtract(eye);
-            projections.add(offset.dot(side) * eye.distanceTo(group) / Math.max(.1, offset.dot(forward)));
+            double depth = offset.dot(forward);
+            if (depth > 5 && Math.abs(offset.dot(side)) < depth * .65) score += 100;
+            projections.add(offset.dot(side) * eye.distanceTo(group) / Math.max(.1, depth));
         }
         projections.sort(Double::compare);
         for (int i = 1; i < projections.size(); i++)

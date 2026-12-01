@@ -68,9 +68,11 @@ final class CinemaProbe {
             if (sessions == (CHECK_CANCEL ? 2 : 1)) {
                 int approach = LiftMemory.APPROACH_TICKS;
                 if (ticks == 15) {
-                    if (guest == null || !camera.isDetached() || firstEye.distanceToSqr(playerStart) < 25
+                    if (guest == null || !camera.isDetached() || camera.position().distanceToSqr(playerStart) < 25
                             || opacity(game.player, 0) != 1 || opacity(guest, 0) != 1)
-                        throw new IllegalStateException("Opening did not show the witnesses in a wide shot");
+                        throw new IllegalStateException("Opening distance=" + camera.position().distanceTo(playerStart)
+                                + ", detached=" + camera.isDetached() + ", wearer=" + opacity(game.player, 0)
+                                + ", guest=" + (guest == null ? "absent" : opacity(guest, 0)));
                     var eye = camera.position();
                     var group = game.player.getEyePosition().lerp(guest.getEyePosition(), .5);
                     var side = group.subtract(eye).cross(new Vec3(0, 1, 0)).normalize();
