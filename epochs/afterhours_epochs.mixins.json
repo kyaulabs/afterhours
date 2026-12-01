@@ -16,7 +16,10 @@
     "StonecutterMenuMixin",
     "XNetUpgradeMixin"
   ],
-  "client": ["BlueprintPartsMixin", "JournalDialogMixin"],
+  "client": [
+    "BlueprintPartsMixin", "JournalDialogMixin", "WorkshopArrivalMixin",
+    "WorkshopButtonMixin", "WorkshopMessageMixin", "WorkshopReloadMixin", "WorkshopTitleMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

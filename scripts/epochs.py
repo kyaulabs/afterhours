@@ -213,7 +213,13 @@ def compile_structures(source, chapters):
     if used != set(scenes) | {"reactor_shell", "reactor_room"}:
         raise ValueError("Journal structure links and blueprints disagree")
     plans = {}
-    language = {"key.afterhours_epochs.journal": "Open epoch journal"}
+    language = {
+        "key.afterhours_epochs.journal": "Open epoch journal",
+        "afterhours.menu.note.0": "Open the epoch journal with %s to see what your workshop can make next.",
+        "afterhours.menu.note.1": "Keep your worn pick. The next head fits the same handle.",
+        "afterhours.menu.note.2": "A sheet of paper will take a rubbing from a witness stone once you have seen its memory.",
+        "afterhours.menu.note.3": "A bowl in the cooking pot’s container slot catches the first serving.",
+    }
     for name, scene in scenes.items():
         plan_id = "afterhours_" + name
         key = "blueprint.alaindustrial." + plan_id
@@ -246,6 +252,15 @@ def build_epochs(source):
     chapters = json.loads((source / "chapters.json").read_text(encoding="utf-8"))
     entries = compile_journal(chapters, gates)
     entries.update(compile_structures(source, chapters))
+    for folder in ("workshop", "sprites/workshop"):
+        for asset in (source / "assets" / NS / "textures/gui" / folder).glob("*.png"):
+            name = asset.relative_to(source).as_posix()
+            entries[name] = asset.read_bytes()
+            if folder == "sprites/workshop":
+                scaling = {"type": "nine_slice", "width": 20, "height": 20, "border": 4}
+                entries[name + ".mcmeta"] = json.dumps({"gui": {"scaling": scaling}}).encode()
+            else:
+                entries[name + ".mcmeta"] = b'{"texture":{"blur":true,"clamp":true}}'
     for chapter in chapters:
         for variant in ("", "locked/"):
             name = f"assets/{NS}/textures/gui/sprites/chapters/{variant}{chapter['id']}.png"
