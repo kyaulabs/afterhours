@@ -257,7 +257,7 @@ def build_epochs(source):
             name = asset.relative_to(source).as_posix()
             entries[name] = asset.read_bytes()
             if folder == "sprites/workshop":
-                scaling = {"type": "nine_slice", "width": 20, "height": 20, "border": 4}
+                scaling = {"type": "nine_slice", "width": 20, "height": 20, "border": 1}
                 entries[name + ".mcmeta"] = json.dumps({"gui": {"scaling": scaling}}).encode()
             else:
                 entries[name + ".mcmeta"] = b'{"texture":{"blur":true,"clamp":true}}'

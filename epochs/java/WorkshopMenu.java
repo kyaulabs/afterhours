@@ -38,7 +38,7 @@ public final class WorkshopMenu {
 
     public static void wordmark(GuiGraphicsExtractor g, int center, int top, int width, int color) {
         g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, center - width / 2, top, 0, 0,
-                width, Math.round(width * 184 / 1000f), 1000, 184, 1000, 184, color);
+                width, Math.round(width * 238 / 1000f), 1000, 238, 1000, 238, color);
     }
 
     public static int menuCenter(int width) {

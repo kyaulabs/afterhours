@@ -54,7 +54,7 @@ abstract class WorkshopTitleMixin extends Screen {
             target = "Lnet/minecraft/client/gui/components/LogoRenderer;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IF)V"))
     private void afterhours$heading(LogoRenderer renderer, GuiGraphicsExtractor g, int w, float alpha) {
         int center = WorkshopMenu.menuCenter(w), baseline = height / 4 + 48;
-        WorkshopMenu.wordmark(g, center, baseline - 58, 216, ARGB.white(alpha));
+        WorkshopMenu.wordmark(g, center, baseline - 71, 216, ARGB.white(alpha));
         g.fill(center - 99, baseline - 9, center + 100, baseline - 8, ARGB.colorFromFloat(alpha * .6f, .8f, .62f, .34f));
     }
 

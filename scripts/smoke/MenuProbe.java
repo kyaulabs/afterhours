@@ -72,9 +72,15 @@ public final class MenuProbe implements ClientModInitializer {
             var names = controls.stream().map(w -> w.getMessage().getString()).toList();
             for (String expected : List.of("Mods", "Options", "Quit", "Multiplayer", "Accessibility", "Language"))
                 if (names.stream().noneMatch(s -> s.contains(expected))) throw new IllegalStateException("Missing " + expected + " in " + names);
-            capture(game, "title");
             var mods = controls.stream().filter(w -> w.getMessage().getString().contains("Mods")).findFirst().orElseThrow();
-            title.setFocused(mods);
+            if (ticks == 48) {
+                capture(game, "title");
+                title.setFocused(mods);
+                return;
+            }
+            if (ticks < 52) return;
+            if (!mods.isFocused()) throw new IllegalStateException("Mods button lost keyboard focus");
+            capture(game, "focus");
             if (!title.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, InputConstants.KEYCODE_RETURN, 0)))
                 throw new IllegalStateException("Enter did not open Mods");
             stage = 1;

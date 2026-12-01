@@ -32,10 +32,10 @@ abstract class WorkshopReloadMixin {
     private void afterhours$printer(GuiGraphicsExtractor g, RenderPipeline pipeline, Identifier logo, int x, int y,
             float u, float v, int w, int h, int sourceW, int sourceH, int textureW, int textureH, int tint) {
         int center = g.guiWidth() / 2, mid = g.guiHeight() / 2;
-        if (v == 0) WorkshopMenu.wordmark(g, center, mid - 29, Math.min(256, g.guiWidth() - 32), tint);
+        if (v == 0) WorkshopMenu.wordmark(g, center, mid - 40, Math.min(256, g.guiWidth() - 32), tint);
         // Mojang's logo arrives as two adjacent halves and has its own blend pipeline.
         int half = 30;
-        g.blit(pipeline, logo, v == 0 ? center - half : center, mid + 28, u, v,
+        g.blit(pipeline, logo, v == 0 ? center - half : center, mid + 32, u, v,
                 half, half / 2, sourceW, sourceH, textureW, textureH, tint);
     }
 
