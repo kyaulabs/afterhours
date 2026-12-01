@@ -193,7 +193,7 @@ def run(args, tmp):
                                                    "soup_stove", "power_siding", "goods_shed", "dispatch_bench")
                 for angle in ("", "-turned")]
     for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight", "echoes", "atomic-complete", *previews):
+                    "pantry", "village_kitchen", "freight", "echoes", "atomic-complete", "wood-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     shutil.copyfile(game / "screenshots/ore-lift.png", DIST / "ore-lift.png")

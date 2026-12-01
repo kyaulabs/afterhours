@@ -123,15 +123,17 @@ public final class EpochJournalScreen extends Screen {
             int variant = slot == length - 1 && slot > 0 ? 7 : Math.min(slot + 1, 6);
             var sprite = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_"
                     + (selectedTab ? "selected_" : "unselected_") + variant);
-            var icon = JournalBook.item(c.quests().getFirst().icon());
+            boolean locked = c.requires() != null && !completed.contains(c.requires());
+            var icon = Identifier.parse("afterhours_epochs:chapters/" + (locked ? "locked/" : "") + c.id());
             String label = c.title() + (c.track().equals("side") ? " (optional)" : "");
+            String progress = locked ? "Locked" : count(c) + "/" + c.quests().size();
             iconButton(rowLeft + slot * TAB_WIDTH, top - TAB_RISE, TAB_WIDTH, TAB_RISE,
-                    label, label + " · " + count(c) + "/" + c.quests().size(), () -> select(c, null),
+                    label, label + " · " + progress, () -> select(c, null),
                     (g, x, y) -> {
                         if (!selectedTab) g.enableScissor(x, y, x + TAB_WIDTH, top);
                         g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, TAB_WIDTH, 32);
                         if (!selectedTab) g.disableScissor();
-                        g.item(icon, x + 5, y + 9);
+                        g.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + 5, y + 9, 16, 16);
                     });
         }
         if (PAGED) {

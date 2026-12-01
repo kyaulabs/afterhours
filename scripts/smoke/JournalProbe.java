@@ -30,7 +30,7 @@ class JournalProbe {
     private JsonArray chapters;
     private int visited;
     private int lastTabX = -1;
-    private boolean closed, inspected, captured, reopened;
+    private boolean closed, inspected, captured, reopened, capturedFinalPage;
 
     boolean visit(Minecraft game) {
         var screen = game.gui.screen();
@@ -168,10 +168,16 @@ class JournalProbe {
             if (game.gui.screen() != null) throw new IllegalStateException("J did not close the journal");
             closed = true;
         } else if (reopened) {
-            String detail = screen.getNarrationMessage().getString();
-            if (!detail.contains("Atomic Age") || !detail.contains("Fit the reactor controls") || !detail.contains("Complete"))
-                throw new IllegalStateException("J did not return to the final age");
-            capture(game, "atomic-complete");
+            if (!capturedFinalPage) {
+                String detail = screen.getNarrationMessage().getString();
+                if (!detail.contains("Atomic Age") || !detail.contains("Fit the reactor controls") || !detail.contains("Complete"))
+                    throw new IllegalStateException("J did not return to the final age");
+                capture(game, "atomic-complete");
+                openChapter(screen, "Wood Age");
+                capturedFinalPage = true;
+                return false;
+            }
+            capture(game, "wood-complete");
             screen.onClose();
             return true;
         } else {

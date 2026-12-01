@@ -246,6 +246,10 @@ def build_epochs(source):
     chapters = json.loads((source / "chapters.json").read_text(encoding="utf-8"))
     entries = compile_journal(chapters, gates)
     entries.update(compile_structures(source, chapters))
+    for chapter in chapters:
+        for variant in ("", "locked/"):
+            name = f"assets/{NS}/textures/gui/sprites/chapters/{variant}{chapter['id']}.png"
+            entries[name] = (source / name).read_bytes()
     for name in ("fabric.mod.json", "afterhours_epochs.mixins.json", "gates.json"):
         entries[name] = (source / name).read_bytes().replace(b"\r\n", b"\n")
     entries.update(compile_runtime(source))
