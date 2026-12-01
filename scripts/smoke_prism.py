@@ -183,6 +183,14 @@ def run(args, tmp):
         raise ValueError(f"Shader fallback in {log}")
     if error := re.search(r"Mod \S+ provides a broken implementation of ModMenuApi", result):
         raise ValueError(f"{error.group()}. See {log}")
+    record = json.loads((game / "saves/AfterHoursQA/players/advancements/00000000-0000-4000-8000-000000000001.json").read_text())
+    with ZipFile(game / "mods/afterhours-relics.jar") as relics:
+        survey = json.loads(relics.read("echoes_field_notes.json"))
+    milestones = ["afterhours_relics:field_notes/" + site for site in survey]
+    milestones.extend(("afterhours_relics:complete_survey", "afterhours_relics:meridian",
+                       "afterhours_epochs:take_rubbing", "afterhours_epochs:last_leaf"))
+    if missing := [key for key in milestones if not record.get(key, {}).get("done")]:
+        raise ValueError(f"The saved player record is missing {missing}")
     rows = re.findall(r"AFTERHOURS_SAMPLE (clear|rain) (\d+) (\d+x\d+) (\d+) (\d+)", result)
     for weather in ("clear", "rain"):
         samples = [int(fps) for phase, fps, size, render, sim in rows

@@ -47,6 +47,7 @@ final class AtlasProbe {
     private long viewStart;
     private volatile boolean armed, playing;
     private volatile boolean finished;
+    private boolean bookChecked;
     private boolean replacingFolio;
     private static Identifier id(String key) { return Identifier.parse("afterhours_relics:" + key); }
 
@@ -226,7 +227,7 @@ final class AtlasProbe {
     }
 
     boolean checkBook(Minecraft game) {
-        if (!finished || !(game.gui.screen() instanceof BookViewScreen book)) return false;
+        if (!finished || bookChecked || !(game.gui.screen() instanceof BookViewScreen book)) return false;
         try {
             var field = BookViewScreen.class.getDeclaredField("bookAccess");
             field.setAccessible(true);
@@ -240,6 +241,7 @@ final class AtlasProbe {
                 throw new IllegalStateException("Cannot open the final bearing");
         } catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
         System.out.println("AFTERHOURS_ATLAS_OK " + (sites.size() + 1) + " memories; personal chest and field book verified");
+        bookChecked = true;
         return true;
     }
 }
