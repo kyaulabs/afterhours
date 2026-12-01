@@ -197,6 +197,7 @@ final class CinemaProbe {
         var anchor = new net.minecraft.core.BlockPos(12, 24, -6);
         var center = Vec3.atCenterOf(anchor);
         try {
+            AtlasProbe.assets(game);
             var path = net.kyaulabs.relics.client.MemoryCameraPath.load(game, id);
             var east = new net.kyaulabs.relics.MemoryCue(id, anchor, net.minecraft.core.Direction.EAST, 0, 0, 60, true);
             var north = new net.kyaulabs.relics.MemoryCue(id, anchor, net.minecraft.core.Direction.NORTH, 0, 0, 100, true);

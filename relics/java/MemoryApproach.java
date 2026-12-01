@@ -67,7 +67,7 @@ record MemoryApproach(Vec3 eye, Vec3 group, MemoryCameraPath.Shot entry) {
         return score;
     }
 
-    private static Vec3 visibleEye(Minecraft game, Vec3 subject, Vec3 wanted) {
+    static Vec3 visibleEye(Minecraft game, Vec3 subject, Vec3 wanted) {
         var hit = game.level.clip(new ClipContext(subject, wanted, ClipContext.Block.VISUAL,
                 ClipContext.Fluid.NONE, game.player));
         if (hit.getType() == HitResult.Type.MISS) return wanted;

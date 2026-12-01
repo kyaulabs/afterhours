@@ -1,0 +1,36 @@
+{
+  "title": "The charcoal clamp",
+  "region": "woodland",
+  "hint": "A low mound of earth has a brick vent at one end and an opening for a shovel.",
+  "floor": "podzol",
+  "plan": ["__HH___", "_MBBM__", "M1.2.3M", "M..@..M", "_MM.MM_"],
+  "columns": {
+    "H": ["bricks", "bricks", "bricks"],
+    "M": ["coarse_dirt"],
+    "B": ["coarse_dirt", "rooted_dirt"]
+  },
+  "approach": [-11, 3, 10],
+  "beats": [
+    {
+      "subject": "minecraft:oak_log",
+      "motion": "carry",
+      "angle": "left",
+      "sound": "block.wood.place",
+      "line": "They laid the oak end to end. The bark went in with it."
+    },
+    {
+      "subject": "minecraft:campfire",
+      "motion": "stand",
+      "angle": "low",
+      "sound": "block.campfire.crackle",
+      "line": "A little smoke under the earth. Too much, and a winter of fuel goes up the vent."
+    },
+    {
+      "subject": "techreborn:solid_fuel_generator",
+      "motion": "stand",
+      "angle": "right",
+      "sound": "block.furnace.fire_crackle",
+      "line": "Listen past the trees. The workshop has its first night of light."
+    }
+  ]
+}

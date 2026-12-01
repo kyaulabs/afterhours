@@ -11,6 +11,8 @@ public class WorldProbe implements ClientModInitializer {
     private boolean journalSeen;
     private boolean echoesStarted;
     private int liftViewSeconds;
+    private volatile AtlasProbe atlas;
+    private boolean atlasStarted;
     private final JournalProbe journal = new JournalProbe();
     private EpochProbe epochs;
     private int seconds;
@@ -19,10 +21,21 @@ public class WorldProbe implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CinemaProbe.register();
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(game -> {
+            if (atlas == null) return;
+            try {
+                atlas.client(game);
+                if (atlas.checkBook(game)) {
+                    System.out.println("AFTERHOURS_WORLD_OK");
+                    game.stop();
+                }
+            } catch (Throwable e) { e.printStackTrace(); game.stop(); }
+        });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (epochs == null) return;
             try {
                 epochs.echoes.tick();
+                if (atlas != null) atlas.tick();
             } catch (Throwable failure) {
                 failure.printStackTrace();
                 var game = Minecraft.getInstance();
@@ -45,6 +58,7 @@ public class WorldProbe implements ClientModInitializer {
     }
 
     private void checkWorld(Minecraft game) {
+        if (atlasStarted) return;
         if (!started && game.gui.screen() instanceof TitleScreen title) {
             started = true;
             game.createWorldOpenFlows().createFreshLevel("AfterHoursQA", MinecraftServer.DEMO_SETTINGS,
@@ -121,8 +135,13 @@ public class WorldProbe implements ClientModInitializer {
                 net.minecraft.client.Screenshot.grab(game.gameDirectory, "ore-lift.png", game.gameRenderer.mainRenderTarget(),
                         1, result -> System.out.println("Ore lift screenshot " + result.getString()));
             if (liftViewSeconds >= 5) {
-                System.out.println("AFTERHOURS_WORLD_OK");
-                game.stop();
+                atlasStarted = true;
+                if (game.gui.hud.isHidden()) game.gui.hud.toggle();
+                var server = game.getSingleplayerServer();
+                server.execute(() -> {
+                    try { atlas = new AtlasProbe(server.getPlayerList().getPlayers().getFirst()); }
+                    catch (Throwable failure) { failure.printStackTrace(); game.execute(game::stop); }
+                });
             }
         } else if (seconds == 160) {
             System.err.println("Workshop or journal did not finish before the smoke deadline");

@@ -15,6 +15,13 @@ public final class WitnessLens extends SpyglassItem {
 
     WitnessLens(Properties properties) { super(properties); }
 
+    @Override public net.minecraft.world.InteractionResult use(Level level, net.minecraft.world.entity.player.Player player,
+                                                               net.minecraft.world.InteractionHand hand) {
+        if (!player.isShiftKeyDown()) return super.use(level, player, hand);
+        if (player instanceof ServerPlayer owner) FieldNotes.open(owner);
+        return net.minecraft.world.InteractionResult.SUCCESS;
+    }
+
     @Override public void onUseTick(Level level, LivingEntity user, ItemStack stack, int remaining) {
         int ticks = getUseDuration(stack, user) - remaining + 1;
         if (!(level instanceof ServerLevel world) || !(user instanceof ServerPlayer viewer) || ticks > FOCUS_TICKS) return;
@@ -31,6 +38,11 @@ public final class WitnessLens extends SpyglassItem {
             }
         }
         if (ticks != FOCUS_TICKS) return;
+        if (!Echoes.qualified(viewer)) {
+            viewer.sendOverlayMessage(Component.translatable("echoes.lens_locked"));
+            return;
+        }
+        if (Meridian.focus(viewer, world)) return;
         if (viewer.pick(14, 1, false) instanceof BlockHitResult hit && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK)
             LiftMemory.look(viewer, world, hit.getBlockPos());
         else viewer.sendOverlayMessage(Component.translatable("echoes.silent"));

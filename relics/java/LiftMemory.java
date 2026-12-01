@@ -21,7 +21,7 @@ public final class LiftMemory {
         BlockPos nearest = null;
         double distance = Double.MAX_VALUE;
         for (var pos : BlockPos.betweenClosed(hit.offset(-6,-4,-6), hit.offset(6,4,6))) {
-            if (!level.hasChunkAt(pos) || !level.getBlockState(pos).is(Echoes.ARCHIVE)) continue;
+            if (!level.hasChunkAt(pos) || FieldNotes.site(level.getBlockState(pos)) == null) continue;
             double d = pos.distSqr(hit);
             if (d < distance) { nearest = pos.immutable(); distance = d; }
         }
@@ -30,9 +30,14 @@ public final class LiftMemory {
             return;
         }
         var state = level.getBlockState(nearest);
+        begin(player, level, nearest, FieldNotes.site(state), state.getValue(SequenceRelay.FACING));
+    }
+
+    static void begin(ServerPlayer player, ServerLevel level, BlockPos nearest, String site, net.minecraft.core.Direction front) {
         var previous = viewers.get(player.getUUID());
         if (previous != null && previous.level == level && previous.cue.origin().equals(nearest)) return;
-        var cue = MemoryCue.play(player, Echoes.id("ore_lift"), nearest, state.getValue(SequenceRelay.FACING), APPROACH_TICKS, STORY_TICKS);
+        int duration = FieldNotes.LIFT.equals(site) ? STORY_TICKS : Meridian.ID.equals(site) ? 420 : 360;
+        var cue = MemoryCue.play(player, Echoes.id(site), nearest, front, APPROACH_TICKS, duration);
         viewers.put(player.getUUID(), new Replay(level, cue, player.getUsedItemHand(), player.getInventory().getSelectedSlot()));
     }
 
@@ -46,21 +51,26 @@ public final class LiftMemory {
             var replay = entry.getValue();
             var player = server.getPlayerList().getPlayer(entry.getKey());
             var cue = replay.cue;
+            boolean legendary = Meridian.ID.equals(cue.memory().getPath());
             if (player == null) return true;
             if (player.level() != replay.level || !player.isAlive() || !player.getItemInHand(replay.hand).is(Echoes.LENS)
                     || player.getInventory().getSelectedSlot() != replay.slot
                     || player.distanceToSqr(Vec3.atCenterOf(cue.origin())) > 196
-                    || !replay.level.getBlockState(cue.origin()).is(Echoes.ARCHIVE)) {
+                    || !legendary && !cue.memory().getPath().equals(FieldNotes.site(replay.level.getBlockState(cue.origin())))) {
                 cue.stop(player);
                 return true;
             }
             int t = (int)(replay.level.getGameTime() - cue.started()) - cue.approachTicks();
             if (t >= cue.ticks()) {
                 cue.stop(player);
-                Echoes.WITNESSED.trigger(player, replay.level.getBlockState(cue.origin()));
+                if (legendary) Meridian.finish(player);
+                else FieldNotes.witnessed(player, cue.memory().getPath());
+                if (FieldNotes.LIFT.equals(cue.memory().getPath()))
+                    Echoes.WITNESSED.trigger(player, replay.level.getBlockState(cue.origin()));
                 return true;
             }
-            if (t >= RETURN_START && t % 4 == 0) frame(player, replay, t);
+            if (FieldNotes.LIFT.equals(cue.memory().getPath()) && t >= RETURN_START && t % 4 == 0)
+                frame(player, replay, t);
             return false;
         });
     }

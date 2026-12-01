@@ -1,0 +1,36 @@
+{
+  "title": "The weavers’ dyehouse",
+  "region": "dryland",
+  "hint": "Three bands of colored clay run down a long drying yard.",
+  "floor": "white_terracotta",
+  "plan": ["R..B..Y", "R..B..Y", ".1.2.3.", "R..@..Y", "R..B..Y"],
+  "columns": {
+    "R": ["red_terracotta"],
+    "B": ["blue_terracotta"],
+    "Y": ["yellow_terracotta"]
+  },
+  "approach": [7, 4, 14],
+  "beats": [
+    {
+      "subject": "minecraft:blue_wool",
+      "motion": "lower",
+      "angle": "high",
+      "sound": "block.wool.place",
+      "line": "Lapis left the wool blue and the dyer’s hands blue with it."
+    },
+    {
+      "subject": "minecraft:loom",
+      "motion": "stand",
+      "angle": "close",
+      "sound": "ui.loom.take_result",
+      "line": "Over one thread, under the next. The shuttle knows the way home."
+    },
+    {
+      "subject": "redcraft:blue_lamp",
+      "motion": "stand",
+      "angle": "low",
+      "sound": "block.lever.click",
+      "line": "After dark, a blue lamp over the gate told the carters which yard was hers."
+    }
+  ]
+}

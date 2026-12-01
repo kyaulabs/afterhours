@@ -1,0 +1,36 @@
+{
+  "title": "The honey house",
+  "region": "farmland",
+  "hint": "Follow the low rows of yellow clay to a hive stand under a timber trellis.",
+  "floor": "packed_mud",
+  "plan": ["_YYY___", "PK.P..P", "Y1.2..Y", "..@..3.", "_P....P"],
+  "columns": {
+    "Y": ["yellow_terracotta"],
+    "K": ["oak_log", "oak_slab"],
+    "P": ["oak_fence", "oak_fence", "oak_slab"]
+  },
+  "approach": [-10, 4, 12],
+  "beats": [
+    {
+      "subject": "minecraft:bee_nest",
+      "motion": "stand",
+      "angle": "left",
+      "sound": "block.beehive.work",
+      "line": "There used to be a hum in these rafters, even in the rain."
+    },
+    {
+      "subject": "alaindustrial:apiary_drone_station",
+      "motion": "stand",
+      "angle": "wide",
+      "sound": "block.wooden_button.click_on",
+      "line": "The keeper set the little station down where the bees could find it."
+    },
+    {
+      "subject": "minecraft:honey_block",
+      "motion": "lower",
+      "angle": "close",
+      "sound": "block.honey_block.place",
+      "line": "The last jar left a sticky square on the shelf. Your sleeve finds it."
+    }
+  ]
+}

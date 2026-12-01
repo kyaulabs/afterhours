@@ -31,16 +31,34 @@ The six optional workshops follow the ten main ages on the tab strip, in the ord
 | Charcoal burning | Stone furnace | Fire a batch of charcoal for the workshop. |
 | Village kitchen | Copper pick | Set a furnace into a brick stove. Fit a copper base to the iron cooking pot and place it on the lit stove. Cook a carrot, potato, beetroot, and cabbage leaf. Put a bowl in the container slot to serve the soup. |
 | Signal workshop | Transposer | Set the reward lamp beside a timer output. Aim at it and press **M**. The quest checks your subscribed Redstone Multimeter group for the lamp’s first power-on event. **Pause** freezes the timeline and **F7** opens the meter. |
-| Echoes | Transposer | Read an abandoned ore lift with a witness lens, restore its return circuit, and take the dispatch sequence home on a glass plate. |
+| Echoes | Transposer | Survey 25 ruins through a witness lens. Restore the ore lift to bring its dispatch circuit home. |
 | Freight yard | XNet switchboard | Use a Blue Craft timer and Energized Power plates to signal a copper rail crossing. Send out a battery wagon, then unload a chest minecart through a hopper and route its copper into the warehouse. |
 
-Look for a roofed timber lift house in newly generated plains, meadows, forests, or taiga. In an existing world, travel beyond the terrain you have already explored. With commands enabled, `/locate structure afterhours_relics:ore_lift` finds a nearby site.
+## Finding Echoes
+
+Crouch and use your witness lens to open its field notes. Choose a landscape in the field index for biome names and landmarks. Look in newly generated Overworld chunks. An old world can gain these sites when you travel past explored terrain.
+
+At a ruin, look at the stone with the square mark on top and hold right-click for three seconds. Watch through the last caption to enter the memory in your notes. Use a sheet of paper on the stone afterward for an illustrated rubbing with the site coordinates. It fits in an item frame. You can take another for a friend. The ore lift uses its dispatch box for both the lens and the rubbing.
+
+| Landscape | Landmarks to look for |
+| --- | --- |
+| Fields and farms | The onion kitchen, seed exchange, honey house, windrow press |
+| Woodlands | The charcoal clamp, sorting loft, tappers’ walk, relay clearing |
+| Waterways | The tide gauge, ferry slip, reed paper mill, eel smokehouse |
+| High ground | The switchback, assay bench, listening gallery, sun table |
+| Dry country | The potters’ court, oil seep, freight scale, weavers’ dyehouse |
+| Snow country | The ice cellar, snow signal, spring washhouse, night observatory |
+| Ore lift | A spruce headframe above an unloading deck in plains, meadows, forests or taiga |
+
+After you witness all 25 different memories, open the field index again. It now gives you a personal Overworld survey point. Only your completed survey reveals the gold sparks there. Aim at them with your lens. Finishing this last memory earns the **Keeper’s Folio**, which opens your own 27-slot Ender Chest wherever you carry it. To replace a lost folio, revisit the survey point with a blank glass plate and watch again.
+
+With commands enabled, `/locate structure #afterhours_relics:witness_sites` finds a regular ruin. Use `/locate structure afterhours_relics:ore_lift` for the workshop quest.
 
 Aim the witness lens into the lift and hold right-click for three seconds. Watch for gold sparks just outside either side of the copper rim. When the camera draws back, you can release the button. The six-second opening shows who is at the lift, then moves toward the controls. Players and mobs fade from view as the ghost operator takes their place. The next sixteen seconds follow the iron to the landing and the spark back to the dispatch box. Watch where it stops. Press Escape or switch items to leave early. In multiplayer, each person starts the memory with their own lens.
 
 The old dispatch box starts and stops with an empty hand. The dropper lifts raw iron, the hoppers feed the barrel, and the comparator reads each arrival. Trace the last spark to find the broken return. You can rearrange the unloading deck or run a fresh wire. The box looks for ore leaving the sender, ore arriving on the raised deck, and a fresh pulse at its rear contact. If the box is waiting on an old load, stop it and start a fresh one. Refill the dropper with raw iron if needed. Touch a blank plate to the box after a successful cycle.
 
-At home, touch the output face of an ordinary copper bulb with the etched plate. The opposite face receives acknowledgments. Start the bound relay empty-handed to send one short pulse. It waits for the return input to rise and fall before sending the next one. Stop it empty-handed when the shift is over. The same plate can bind another bulb. The last Echoes quest includes a rotatable 3D bench you can build to try it.
+At home, touch the output face of an ordinary copper bulb with the etched plate. The opposite face receives acknowledgments. Start the bound relay empty-handed to send one short pulse. It waits for the return input to rise and fall before sending the next one. Stop it empty-handed when the shift is over. The same plate can bind another bulb. The **Put the plate to work** quest includes a rotatable 3D bench you can build to try it.
 
 Basic copper track opens with the stone furnace. For the power siding, face the charger and uncharger up, lay track across both, and feed energy into the charger. Stop the wagon over each machine. Use the basic uncharger with an empty main hand while it still holds some of the delivery. The goods shed uses a separate chest minecart. Set the powered XNet controller’s item channel to extract from the receiving chest and insert into the drawer controller. Use the drawer controller with an empty main hand once its connected drawers hold eight copper ingots. Both freight layouts and the kitchen have rotatable, step-by-step 3D guides in the journal.
 

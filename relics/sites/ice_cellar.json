@@ -1,0 +1,35 @@
+{
+  "title": "The ice cellar",
+  "region": "snowfield",
+  "hint": "Two banks of packed snow enclose the stone sill of a cold room.",
+  "floor": "stone_bricks",
+  "plan": ["_SSWSS_", "SS...SS", "S1.2.3S", "..@....", "_SS.SS_"],
+  "columns": {
+    "S": ["snow_block", "snow_block"],
+    "W": ["cracked_stone_bricks", "stone_bricks", "stone_brick_slab"]
+  },
+  "approach": [-8, 4, 13],
+  "beats": [
+    {
+      "subject": "minecraft:ice",
+      "motion": "slide",
+      "angle": "low",
+      "sound": "block.glass.place",
+      "line": "They cut the first clear ice before anyone had walked across it."
+    },
+    {
+      "subject": "farmersdelight:cabbage_crate",
+      "motion": "lower",
+      "angle": "right",
+      "sound": "block.wood.place",
+      "line": "A crate of cabbages goes behind the ice. One green leaf catches in the door."
+    },
+    {
+      "subject": "minecraft:white_wool",
+      "motion": "lower",
+      "angle": "high",
+      "sound": "block.wool.place",
+      "line": "Wool across the crack. Inside, the winter will last until the potatoes flower."
+    }
+  ]
+}

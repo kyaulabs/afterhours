@@ -18,20 +18,30 @@ public final class MemoryCameraPath {
     private final List<Key> keys;
     final Vec3 wideOffset;
     private final List<Caption> captions;
+    record Apparition(double at, String subject, Vec3 start, Vec3 end, float scale, float yaw, Identifier sound) {}
+    private final List<Apparition> subjects;
 
-    private MemoryCameraPath(List<Key> keys, Vec3 wideOffset, List<Caption> captions) {
+    private MemoryCameraPath(List<Key> keys, Vec3 wideOffset, List<Caption> captions, List<Apparition> subjects) {
         this.keys = List.copyOf(keys);
         this.wideOffset = wideOffset;
         this.captions = List.copyOf(captions);
+        this.subjects = List.copyOf(subjects);
     }
 
     public static MemoryCameraPath load(Minecraft game, Identifier id) throws IOException {
         var path = Identifier.fromNamespaceAndPath(id.getNamespace(), "memories/" + id.getPath() + ".json");
         var keys = new ArrayList<Key>();
         var captions = new ArrayList<Caption>();
+        var subjects = new ArrayList<Apparition>();
         Vec3 wide = null;
         try (var reader = game.getResourceManager().getResourceOrThrow(path).openAsReader()) {
             var data = JsonParser.parseReader(reader).getAsJsonObject();
+            if (data.has("subjects")) for (var entry : data.getAsJsonArray("subjects")) {
+                var s = entry.getAsJsonObject();
+                subjects.add(new Apparition(s.get("at").getAsDouble(), s.get("subject").getAsString(),
+                        vector(s.get("from")), vector(s.get("to")), s.get("scale").getAsFloat(), s.get("yaw").getAsFloat(),
+                        Identifier.parse(s.get("sound").getAsString())));
+            }
             if (data.has("wideOffset")) wide = vector(data.get("wideOffset"));
             if (data.has("captions")) for (var entry : data.getAsJsonArray("captions")) {
                 var c = entry.getAsJsonObject();
@@ -56,7 +66,17 @@ public final class MemoryCameraPath {
         }
         if (keys.size() < 2 || keys.getFirst().at() != 0 || keys.getLast().at() != 1)
             throw new IllegalArgumentException("Camera track must cover the full memory: " + id);
-        return new MemoryCameraPath(keys, wide, captions);
+        return new MemoryCameraPath(keys, wide, captions, subjects);
+    }
+
+    Apparition subject(double fraction) {
+        for (var subject : subjects.reversed()) if (fraction >= subject.at()) return subject;
+        return null;
+    }
+
+    double subjectEnd(Apparition subject) {
+        int next = subjects.indexOf(subject) + 1;
+        return next == subjects.size() ? 1 : subjects.get(next).at();
     }
 
     String caption(double fraction) {

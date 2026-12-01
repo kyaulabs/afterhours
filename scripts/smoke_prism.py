@@ -165,7 +165,7 @@ def run(args, tmp):
     try:
         with run_log.open("wb") as output:
             subprocess.run([jdk / "javaw.exe", "@launch.args"], cwd=game, stdout=output,
-                           stderr=subprocess.STDOUT, timeout=420, check=True)
+                           stderr=subprocess.STDOUT, timeout=1500, check=True)
         result = run_log.read_text(encoding="utf-8", errors="replace")
     finally:
         run_log.replace(log)
@@ -174,7 +174,7 @@ def run(args, tmp):
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
-                   "AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK",
+                   "AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK",
                    "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
@@ -198,6 +198,10 @@ def run(args, tmp):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     shutil.copyfile(game / "screenshots/ore-lift.png", DIST / "ore-lift.png")
+    gallery = DIST / "echo-atlas"
+    gallery.mkdir(exist_ok=True)
+    for shot in (game / "screenshots").glob("atlas-*.png"):
+        shutil.copyfile(shot, gallery / shot.name)
     for scene in ("lens", "approach", "fade", "transition", "worker", "cargo", "return"):
         name = f"memory-{scene}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)

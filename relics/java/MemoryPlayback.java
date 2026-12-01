@@ -24,7 +24,20 @@ public final class MemoryPlayback implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(MemoryCue.TYPE, (cue, context) -> receive(context.client(), cue));
-        ClientTickEvents.END_CLIENT_TICK.register(game -> active(game));
+        ClientPlayNetworking.registerGlobalReceiver(net.kyaulabs.relics.FieldNotes.Pages.TYPE,
+                (pages, context) -> FieldBook.open(context.client(), pages));
+        ClientTickEvents.END_CLIENT_TICK.register(game -> {
+            var session = active(game);
+            if (session == null || session.time(0) < 0) return;
+            var subject = session.path.subject(session.time(0) / session.cue.ticks());
+            if (subject != null && subject != lastSound) {
+                lastSound = subject;
+                var pos = session.cue.world(subject.start());
+                var sound = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(subject.sound());
+                if (sound != null) session.level.playLocalSound(pos.x, pos.y, pos.z, sound,
+                        net.minecraft.sounds.SoundSource.BLOCKS, .65f, 1, false);
+            }
+        });
         LevelRenderEvents.COLLECT_SUBMITS.register(LiftApparitions::render);
     }
 
@@ -35,6 +48,7 @@ public final class MemoryPlayback implements ClientModInitializer {
             return;
         }
         current = null;
+        lastSound = null;
         if (game.level == null || game.player == null) return;
         try {
             var path = MemoryCameraPath.load(game, cue.memory());
@@ -58,6 +72,7 @@ public final class MemoryPlayback implements ClientModInitializer {
     }
 
     public static boolean isPlaying() { return active(Minecraft.getInstance()) != null; }
+    private static MemoryCameraPath.Apparition lastSound;
 
     public static void dismiss() {
         if (current == null) return;
@@ -71,7 +86,9 @@ public final class MemoryPlayback implements ClientModInitializer {
         if (session == null) return null;
         if (session.time(partial) < 0 && session.approach != null)
             return session.approach.sample(Minecraft.getInstance(), session.elapsed(partial) / session.cue.approachTicks());
-        return session.path.sample(session.cue, session.time(partial));
+        var frame = session.path.sample(session.cue, session.time(partial));
+        if (net.kyaulabs.relics.FieldNotes.LIFT.equals(session.cue.memory().getPath())) return frame;
+        return new MemoryCameraPath.Shot(MemoryApproach.visibleEye(Minecraft.getInstance(), frame.target(), frame.eye()), frame.target());
     }
 
     public static float opacity(EntityRenderState entity) {

@@ -1,0 +1,36 @@
+{
+  "title": "The sorting loft",
+  "region": "woodland",
+  "hint": "Birch posts hold up a fragment of loft floor over three empty bins.",
+  "floor": "birch_planks",
+  "plan": ["PTTTP__", "P.B.B.P", "B1.2.3B", "..@....", "___PP__"],
+  "columns": {
+    "P": ["stripped_birch_log", "stripped_birch_log", "birch_planks"],
+    "T": ["air", "air", "birch_planks"],
+    "B": ["birch_slab"]
+  },
+  "approach": [8, 5, 12],
+  "beats": [
+    {
+      "subject": "minecraft:pumpkin",
+      "motion": "slide",
+      "angle": "low",
+      "sound": "block.wood.hit",
+      "line": "A pumpkin rolled off the wagon and went straight through the loft hatch."
+    },
+    {
+      "subject": "redcraft:sorting_machine",
+      "motion": "stand",
+      "angle": "left",
+      "sound": "block.dispenser.dispense",
+      "line": "Someone had the good sense to give pumpkins their own way down."
+    },
+    {
+      "subject": "storagedrawers:birch_full_drawers_2",
+      "motion": "stand",
+      "angle": "right",
+      "sound": "block.wooden_trapdoor.close",
+      "line": "Open the bottom drawer. There is room for one more."
+    }
+  ]
+}

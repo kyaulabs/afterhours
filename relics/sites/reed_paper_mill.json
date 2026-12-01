@@ -1,0 +1,36 @@
+{
+  "title": "The reed paper mill",
+  "region": "wetland",
+  "hint": "A drying rack and a stone vat stand together on a mud-brick yard.",
+  "floor": "mud_bricks",
+  "plan": ["RQQR__V", "R....VV", ".1.2.3V", "..@....", "_RR____"],
+  "columns": {
+    "R": ["mangrove_fence", "mangrove_fence", "mangrove_slab"],
+    "Q": ["air", "air", "mangrove_slab"],
+    "V": ["mud_brick_wall"]
+  },
+  "approach": [-9, 4, 13],
+  "beats": [
+    {
+      "subject": "minecraft:sugar_cane",
+      "motion": "carry",
+      "angle": "wide",
+      "sound": "block.grass.break",
+      "line": "Three reeds high along the bank. Leave the bottom ones for next time."
+    },
+    {
+      "subject": "energizedpower:crusher",
+      "motion": "stand",
+      "angle": "right",
+      "sound": "block.grindstone.use",
+      "line": "The crusher next door rattles the drying rack. Fine stone dust gets on everything."
+    },
+    {
+      "subject": "minecraft:white_carpet",
+      "motion": "lower",
+      "angle": "high",
+      "sound": "block.wool.place",
+      "line": "One thin sheet on the rack. Perhaps this is the page in your hand."
+    }
+  ]
+}

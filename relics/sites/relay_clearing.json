@@ -1,0 +1,36 @@
+{
+  "title": "The relay clearing",
+  "region": "woodland",
+  "hint": "Three cobblestone feet surround the stump of a wooden radio mast.",
+  "floor": "mossy_cobblestone",
+  "plan": ["___M___", "__FMF__", "_B...B_", "..1.2..", "_.@..3_", "___B___"],
+  "columns": {
+    "M": ["stripped_spruce_log", "spruce_fence", "spruce_fence", "spruce_fence"],
+    "F": ["spruce_fence"],
+    "B": ["cobblestone_wall"]
+  },
+  "approach": [10, 5, 14],
+  "beats": [
+    {
+      "subject": "xnet:antenna_dish",
+      "motion": "stand",
+      "angle": "low",
+      "sound": "block.metal.place",
+      "line": "They aimed the dish through the one gap between the spruces."
+    },
+    {
+      "subject": "redcraft:green_lamp",
+      "motion": "stand",
+      "angle": "close",
+      "sound": "block.stone_button.click_on",
+      "line": "One green light. Across the woods someone has heard the call."
+    },
+    {
+      "subject": "villager",
+      "motion": "walk",
+      "angle": "right",
+      "sound": "block.grass.step",
+      "line": "The runner took off his boots and sat down. His message was already there."
+    }
+  ]
+}

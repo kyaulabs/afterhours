@@ -988,7 +988,7 @@
         "id": "witness_lens",
         "title": "Grind the witness lens",
         "story": "There is a thumbprint on the far side of the glass.",
-        "description": "Fit a spyglass with brass, tinted glass and amethyst. Take it to an old timber ore lift in the plains, meadows, forests or taiga.",
+        "description": "Fit a spyglass with brass, tinted glass and amethyst. Crouch and use the lens to open your field notes. For the dispatch plate, start at the timber ore lift.",
         "icon": "afterhours_relics:witness_lens",
         "goal": {
           "craft": "afterhours_relics:witness_lens"
@@ -1057,6 +1057,26 @@
           "experience": 15
         },
         "structure": "dispatch_bench"
+      },
+      {
+        "id": "take_rubbing",
+        "title": "Take an impression",
+        "story": "The paper catches on a nick in the stone.",
+        "description": "Finish a memory, then use paper on its witness stone or on the ore lift’s dispatch box. Hang the rubbing in an item frame.",
+        "icon": "afterhours_relics:site_rubbing",
+        "goal": {"obtain": "afterhours_relics:site_rubbing"},
+        "materials": {"minecraft:paper": 1, "afterhours_relics:witness_lens": 1},
+        "reward": {"item": "minecraft:item_frame", "count": 2}
+      },
+      {
+        "id": "last_leaf",
+        "title": "Read the last leaf",
+        "story": "Two pencil lines cross on the back page.",
+        "description": "Witness all 25 sites. Follow the new bearing in your field notes, watch what the lens reveals, and open the keeper’s gift.",
+        "icon": "minecraft:compass",
+        "goal": {"opened_folio": "minecraft:ender_chest"},
+        "materials": {"afterhours_relics:witness_lens": 1},
+        "reward": {"item": "minecraft:glow_item_frame", "count": 4}
       }
     ]
   }

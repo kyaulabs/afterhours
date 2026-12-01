@@ -1,0 +1,35 @@
+{
+  "title": "The snow signal",
+  "region": "snowfield",
+  "hint": "A tall black-and-white post stands between two low lamp sockets.",
+  "floor": "stone",
+  "plan": ["__LPL__", "__L.L__", ".1..2..", "..@..3.", "__...__"],
+  "columns": {
+    "P": ["black_terracotta", "white_terracotta", "black_terracotta", "white_terracotta"],
+    "L": ["polished_andesite_slab"]
+  },
+  "approach": [11, 4, 10],
+  "beats": [
+    {
+      "subject": "redcraft:red_lamp",
+      "motion": "stand",
+      "angle": "low",
+      "sound": "block.lever.click",
+      "line": "When the path filled with snow, the first light meant stay where you are."
+    },
+    {
+      "subject": "minecraft:repeater",
+      "motion": "stand",
+      "angle": "high",
+      "sound": "block.stone_button.click_on",
+      "line": "Count the ticks between the lights. The keeper did it with a finger on the bench."
+    },
+    {
+      "subject": "redcraft:green_lamp",
+      "motion": "stand",
+      "angle": "right",
+      "sound": "block.wooden_button.click_off",
+      "line": "Then green. Somewhere past the drift a gate had opened."
+    }
+  ]
+}

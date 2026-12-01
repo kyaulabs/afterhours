@@ -1,0 +1,34 @@
+{
+  "title": "The ferry slip",
+  "region": "wetland",
+  "hint": "Two fingers of planking reach out from a gravel apron.",
+  "floor": "spruce_planks",
+  "plan": ["P..__..P", "P..__..P", "P1.2..3P", "..@.....", "__....__"],
+  "columns": {
+    "P": ["stripped_spruce_log", "spruce_fence"]
+  },
+  "approach": [8, 3, 12],
+  "beats": [
+    {
+      "subject": "minecraft:barrel",
+      "motion": "slide",
+      "angle": "low",
+      "sound": "block.barrel.close",
+      "line": "The ferryman rolled the barrels. Carry one and you miss the tide."
+    },
+    {
+      "subject": "copperrails:oxidized_copper_rail",
+      "motion": "stand",
+      "angle": "high",
+      "sound": "block.metal.step",
+      "line": "The rails went green where the river came over the boards."
+    },
+    {
+      "subject": "minecraft:dried_kelp_block",
+      "motion": "carry",
+      "angle": "right",
+      "sound": "entity.boat.paddle_water",
+      "line": "The boat draws another finger of water. Push off now."
+    }
+  ]
+}

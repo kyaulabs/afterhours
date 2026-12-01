@@ -39,7 +39,7 @@ def evidence(goal):
         return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": value}]}}
     if kind in ("meter_powered", "inspect_workshop"):
         return {"trigger": f"{NS}:{kind}", "conditions": {"blocks": value}}
-    if kind in ("witnessed", "bound"):
+    if kind in ("witnessed", "bound", "opened_folio"):
         return {"trigger": f"afterhours_relics:{kind}", "conditions": {"blocks": value}}
     if kind not in ("craft", "craft_any"):
         raise ValueError(f"Unknown goal: {kind}")

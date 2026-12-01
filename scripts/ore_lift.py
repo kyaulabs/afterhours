@@ -100,7 +100,11 @@ def ore_lift_template():
     put(2, 2, 5, "redstone_wire", east="side", north="side")
     put(2, 1, 3, "redstone_wire", south="side", east="side")
     # (2,1,4) is the missing return contact, one step below the comparator run.
-    tag = {"DataVersion":5023, "size":[9,6,8], "palette":palette,
+    return encode_template([9, 6, 8], palette, layout)
+
+
+def encode_template(size, palette, layout):
+    tag = {"DataVersion":5023, "size":size, "palette":palette,
            "blocks":list(layout.values()), "entities":[]}
     _, data = _nbt(tag)
     buffer = io.BytesIO()

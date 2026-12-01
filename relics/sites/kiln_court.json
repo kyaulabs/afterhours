@@ -1,0 +1,36 @@
+{
+  "title": "The potters’ court",
+  "region": "dryland",
+  "hint": "The two mouths of a terracotta kiln open onto a red-tiled court.",
+  "floor": "terracotta",
+  "plan": ["HHB.BHH", "H.....H", ".1.2.3.", "P..@..P", "_....._"],
+  "columns": {
+    "H": ["bricks", "terracotta", "terracotta"],
+    "B": ["bricks", "bricks"],
+    "P": ["flower_pot"]
+  },
+  "approach": [-10, 3, 12],
+  "beats": [
+    {
+      "subject": "minecraft:clay",
+      "motion": "press",
+      "angle": "low",
+      "sound": "block.mud.place",
+      "line": "There is a thumbprint in the wet clay. The potter left it there."
+    },
+    {
+      "subject": "redcraft:alloy_furnace",
+      "motion": "stand",
+      "angle": "left",
+      "sound": "block.furnace.fire_crackle",
+      "line": "Beyond the pots, a second fire. This one was for making brass."
+    },
+    {
+      "subject": "minecraft:flower_pot",
+      "motion": "stand",
+      "angle": "close",
+      "sound": "block.decorated_pot.place",
+      "line": "Turn the pot and the sun catches a small hollow just below the lip."
+    }
+  ]
+}
