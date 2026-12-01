@@ -44,7 +44,7 @@ At a ruin, look at the stone with the square mark on top and hold right-click fo
 | --- | --- |
 | Fields and farms | The onion kitchen, seed exchange, honey house, windrow press |
 | Woodlands | The charcoal clamp, sorting loft, tappers’ walk, relay clearing |
-| Waterways | The tide gauge, ferry slip, reed paper mill, eel smokehouse |
+| Waterways | The tide gauge, ferry slip, reed paper mill, river smokehouse |
 | High ground | The switchback, assay bench, listening gallery, sun table |
 | Dry country | The potters’ court, oil seep, freight scale, weavers’ dyehouse |
 | Snow country | The ice cellar, snow signal, spring washhouse, night observatory |
