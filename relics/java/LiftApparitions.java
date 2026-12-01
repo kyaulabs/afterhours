@@ -24,36 +24,35 @@ final class LiftApparitions {
         if (session == null || !LIFT.equals(session.cue().memory())) return;
         float partial = context.levelState().worldPartialTicks;
         float tick = (float)session.time(partial);
-        if (tick >= 48) return;
+        var camera = context.levelState().cameraRenderState.pos;
         var pose = context.poseStack();
+        float walk = Math.min(tick, 24);
+        var feet = session.cue().world(new Vec3(-.95 + walk * .025, -.50, .95));
+        var models = game.getEntityModels();
+        if (baked != models) {
+            worker = new VillagerModel(models.bakeLayer(ModelLayers.VILLAGER));
+            baked = models;
+        }
+        var state = new VillagerRenderState();
+        state.walkAnimationPos = walk * .30f;
+        state.walkAnimationSpeed = .42f * Math.clamp((24 - tick) / 4, 0, 1);
         pose.pushPose();
-        try {
-            var camera = context.levelState().cameraRenderState.pos;
-            if (tick < 24) {
-                var feet = session.cue().world(new Vec3(.60 - tick * .035, -.50, 1.15));
-                pose.translate(feet.subtract(camera));
-                pose.rotateDegrees(Axis.YP, 110 - session.cue().front().toYRot());
-                pose.scale(-.94f, -.94f, .94f);
-                pose.translate(0, -1.501, 0);
-                var models = game.getEntityModels();
-                if (baked != models) {
-                    worker = new VillagerModel(models.bakeLayer(ModelLayers.VILLAGER));
-                    baked = models;
-                }
-                var state = new VillagerRenderState();
-                state.walkAnimationPos = tick * .30f;
-                state.walkAnimationSpeed = .42f;
-                MemoryGhosts.model(context, worker, state, VILLAGER);
-            } else {
-                double u = (tick - 24) / 24.0;
-                var ore = session.cue().world(new Vec3(1 + Math.max(0, u * 2 - 1) * 2,
-                        .63 + Math.min(1, u * 2) * 1.14, 0));
-                pose.translate(ore.subtract(camera));
-                pose.scale(.52f, .52f, .52f);
-                pose.translate(-.5, -.5, -.5);
-                MemoryGhosts.block(context, Blocks.RAW_IRON_BLOCK.defaultBlockState());
-            }
-        } finally {
+        pose.translate(feet.subtract(camera));
+        pose.rotateDegrees(Axis.YP, 165 - session.cue().front().toYRot());
+        pose.scale(-.94f, -.94f, .94f);
+        pose.translate(0, -1.501, 0);
+        MemoryGhosts.model(context, worker, state, VILLAGER);
+        pose.popPose();
+
+        if (tick >= 24 && tick < 48) {
+            double u = (tick - 24) / 24.0;
+            var ore = session.cue().world(new Vec3(1 + Math.max(0, u * 2 - 1) * 2,
+                    .63 + Math.min(1, u * 2) * 1.14, 0));
+            pose.pushPose();
+            pose.translate(ore.subtract(camera));
+            pose.scale(.52f, .52f, .52f);
+            pose.translate(-.5, -.5, -.5);
+            MemoryGhosts.block(context, Blocks.RAW_IRON_BLOCK.defaultBlockState());
             pose.popPose();
         }
     }

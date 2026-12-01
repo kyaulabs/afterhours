@@ -54,7 +54,7 @@ final class EchoProbe {
         use(relay, Echoes.BLANK.getDefaultInstance());
         if (!player.getMainHandItem().is(Echoes.BLANK)) throw new IllegalStateException("Unrepaired plate accepted");
         operate(relay);
-        elapsed = -100; // Let the newly located site stream in before putting it on camera.
+        elapsed = CinemaProbe.CHECK_CANCEL ? -100 : -50; // Let the site stream in before putting it on camera.
     }
 
     private BlockPos findDispatchBox() {
@@ -79,16 +79,16 @@ final class EchoProbe {
     void tick() {
         if (relay == null || finished) return;
         elapsed++;
-        if (elapsed == -52 || elapsed == 0) {
+        if ((CinemaProbe.CHECK_CANCEL && elapsed == -52) || elapsed == 0) {
             player.setItemInHand(InteractionHand.MAIN_HAND, Echoes.LENS.getDefaultInstance());
             player.inventoryMenu.broadcastChanges();
             use(relay.above().relative(front), player.getMainHandItem());
         }
-        if (elapsed == -34) {
+        if (CinemaProbe.CHECK_CANCEL && elapsed == -34) {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.inventoryMenu.broadcastChanges();
         }
-        if (elapsed == -20) workshop.expect("read_hoist", false);
+        if (CinemaProbe.CHECK_CANCEL && elapsed == -20) workshop.expect("read_hoist", false);
         if (elapsed==90) {
             workshop.expect("read_hoist", true);
             if (stock(relay.relative(front,3).above(),Items.RAW_IRON)!=1 || level.getBlockState(relay).getValue(SequenceRelay.PROVEN))

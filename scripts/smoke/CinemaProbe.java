@@ -7,6 +7,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Observe actual client camera frames, including lens cancellation and recovery. */
 final class CinemaProbe {
+    // Pass --jvm-arg=-Dafterhours.qa.cancelMemory=true when testing interruption separately.
+    static final boolean CHECK_CANCEL = Boolean.getBoolean("afterhours.qa.cancelMemory");
     private int sessions, ticks, settle;
     private boolean playing, finished, checkedTrack;
     private Vec3 playerStart, firstEye;
@@ -40,7 +42,7 @@ final class CinemaProbe {
             if (ticks > 6 && (game.getCameraEntity() != game.player || game.options.getCameraType() != perspective
                     || game.player.position().distanceToSqr(playerStart) > .1))
                 throw new IllegalStateException("Cinematic changed the player or their perspective");
-            if (sessions == 2) {
+            if (sessions == (CHECK_CANCEL ? 2 : 1)) {
                 if (ticks == 13) capture(game, "worker");
                 if (ticks == 40) {
                     if (firstEye.distanceToSqr(camera.position()) < .20) throw new IllegalStateException("Camera failed to travel");
@@ -54,8 +56,8 @@ final class CinemaProbe {
                 throw new IllegalStateException("Cinematic did not restore the player's view");
             if (perspective.isFirstPerson() && camera.position().distanceToSqr(game.player.getEyePosition()) > .15)
                 throw new IllegalStateException("First-person camera did not return to the player");
-            if (sessions == 1 && ticks >= 35) throw new IllegalStateException("Putting the lens away failed to cancel the memory");
-            if (sessions == 2) {
+            if (CHECK_CANCEL && sessions == 1 && ticks >= 35) throw new IllegalStateException("Putting the lens away failed to cancel the memory");
+            if (sessions == (CHECK_CANCEL ? 2 : 1)) {
                 if (ticks < 66) throw new IllegalStateException("Memory ended before the return shot");
                 System.out.println("AFTERHOURS_CINEMA_OK");
                 finished = true;
