@@ -43,7 +43,7 @@ public final class MenuProbe implements ClientModInitializer {
             return;
         }
         if (game.gui.screen() instanceof LevelLoadingScreen && ++arrivalFrames == 4) capture(game, "terrain");
-        if (stage == 4 && game.level != null && game.player != null && game.gui.screen() == null && ++ticks > 24) {
+        if (stage == 3 && game.level != null && game.player != null && game.gui.screen() == null && ++ticks > 24) {
             var files = game.gameDirectory.toPath().resolve("screenshots");
             if (!Files.isRegularFile(files.resolve("menu-terrain.png"))) throw new IllegalStateException("Missing terrain capture");
             System.out.println("AFTERHOURS_MENU_OK");
@@ -80,7 +80,7 @@ public final class MenuProbe implements ClientModInitializer {
             stage = 1;
         } else if (stage == 2) {
             if (!sawOverlay) throw new IllegalStateException("Resource reload never rendered");
-            stage = 4;
+            stage = 3;
             ticks = 0;
             game.createWorldOpenFlows().createFreshLevel("AfterHoursQA", MinecraftServer.DEMO_SETTINGS,
                     WorldOptions.DEMO_OPTIONS, WorldPresets::createNormalWorldDimensions, title);

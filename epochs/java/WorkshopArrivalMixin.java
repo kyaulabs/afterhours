@@ -6,11 +6,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.progress.ChunkLoadStatusView;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelLoadingScreen.class)
@@ -26,6 +29,22 @@ abstract class WorkshopArrivalMixin extends Screen {
             WorkshopMenu.loadingBackdrop(g);
             ci.cancel();
         }
+    }
+
+    @ModifyArg(method = "drawProgressBar", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"), index = 4)
+    private int afterhours$gaugeColor(int color) {
+        return color == 0xff000000 ? 0xff42535c : 0xfff6b44c;
+    }
+
+    @Redirect(method = "extractRenderState", at = @At(value = "INVOKE", target =
+            "Lnet/minecraft/client/gui/screens/LevelLoadingScreen;extractChunksForRendering(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIIILnet/minecraft/server/level/progress/ChunkLoadStatusView;)V"))
+    private void afterhours$surveyFrame(GuiGraphicsExtractor g, int x, int y, int size, int gap, ChunkLoadStatusView chunks) {
+        int span = (chunks.radius() * 2 + 1) * (size + gap) - gap;
+        int left = x - span / 2, top = y - span / 2;
+        g.fill(left - 2, top - 2, left + span + 2, top + span + 2, 0xffae8b56);
+        g.fill(left - 1, top - 1, left + span + 1, top + span + 1, 0xff18242a);
+        LevelLoadingScreen.extractChunksForRendering(g, x, y, size, gap, chunks);
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
