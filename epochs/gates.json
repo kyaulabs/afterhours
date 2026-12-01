@@ -5,7 +5,9 @@
     "minecraft:stone_axe",
     "minecraft:stone_hoe",
     "minecraft:stone_sword",
-    "minecraft:stone_spear"
+    "minecraft:stone_spear",
+    "farmersdelight:flint_knife",
+    "farmersdelight:cutting_board"
   ],
   "stone_pick": [
     "minecraft:furnace"
@@ -20,7 +22,9 @@
     "minecraft:copper_helmet",
     "minecraft:copper_chestplate",
     "minecraft:copper_leggings",
-    "minecraft:copper_boots"
+    "minecraft:copper_boots",
+    "copperrails:*",
+    "storagedrawers:copper_storage_upgrade"
   ],
   "copper_pick": [
     "minecraft:iron_pickaxe",
@@ -32,7 +36,12 @@
     "minecraft:iron_helmet",
     "minecraft:iron_chestplate",
     "minecraft:iron_leggings",
-    "minecraft:iron_boots"
+    "minecraft:iron_boots",
+    "farmersdelight:iron_knife",
+    "farmersdelight:skillet",
+    "farmersdelight:cooking_pot",
+    "farmersdelight:stove",
+    "storagedrawers:iron_storage_upgrade"
   ],
   "iron_pick": [
     "minecraft:golden_pickaxe",
@@ -75,7 +84,11 @@
     "minecraft:netherite_helmet",
     "minecraft:netherite_chestplate",
     "minecraft:netherite_leggings",
-    "minecraft:netherite_boots"
+    "minecraft:netherite_boots",
+    "farmersdelight:golden_knife",
+    "farmersdelight:diamond_knife",
+    "farmersdelight:netherite_knife",
+    "storagedrawers:gold_storage_upgrade"
   ],
   "iron_furnace": [
     "techreborn:solid_fuel_generator"
@@ -113,7 +126,13 @@
   ],
   "pressed_gear": [
     "redcraft:alloy_furnace",
-    "redcraft:tin_ingot"
+    "redcraft:tin_ingot",
+    "storagedrawers:hopper_upgrade",
+    "storagedrawers:obsidian_storage_upgrade",
+    "storagedrawers:redstone_upgrade",
+    "storagedrawers:min_redstone_upgrade",
+    "storagedrawers:max_redstone_upgrade",
+    "storagedrawers:fill_level_upgrade"
   ],
   "alloy_kiln": [
     "redcraft:brass_ingot"
@@ -145,7 +164,26 @@
     "rftoolsbase:smartwrench",
     "redcraft:sorting_machine",
     "redcraft:regulator",
-    "redcraft:retriever"
+    "redcraft:retriever",
+    "copperrails:rail_crossing",
+    "storagedrawers:controller",
+    "storagedrawers:controller_io",
+    "storagedrawers:framed_controller",
+    "storagedrawers:framed_controller_io",
+    "storagedrawers:diamond_storage_upgrade",
+    "storagedrawers:balance_fill_upgrade",
+    "storagedrawers:magnet_upgrade",
+    "storagedrawers:compacting_drawers_2",
+    "storagedrawers:compacting_drawers_3",
+    "storagedrawers:compacting_half_drawers_2",
+    "storagedrawers:compacting_half_drawers_3",
+    "storagedrawers:framed_compacting_drawers_2",
+    "storagedrawers:framed_compacting_drawers_3",
+    "storagedrawers:framed_compacting_half_drawers_2",
+    "storagedrawers:framed_compacting_half_drawers_3",
+    "energizedpower:minecart_charger",
+    "energizedpower:minecart_uncharger",
+    "energizedpower:battery_box_minecart"
   ],
   "buffer_tank": [
     "deepresonance:resonating_plate",
@@ -162,7 +200,13 @@
     "redcraft:blulectric_alloy_furnace",
     "redcraft:blulectric_furnace",
     "techreborn:industrial_grinder",
-    "techreborn:industrial_electrolyzer"
+    "techreborn:industrial_electrolyzer",
+    "storagedrawers:emerald_storage_upgrade",
+    "storagedrawers:magnet_upgrade_2",
+    "storagedrawers:void_upgrade",
+    "energizedpower:advanced_minecart_charger",
+    "energizedpower:advanced_minecart_uncharger",
+    "energizedpower:advanced_battery_box_minecart"
   ],
   "crystal_grower": [
     "deepresonance:resonating_crystal_generated"
@@ -196,7 +240,12 @@
     "alaindustrial:*",
     "redcraft:sortron",
     "techreborn:industrial_solar_panel",
-    "energizedpower:solar_panel_5"
+    "energizedpower:solar_panel_5",
+    "storagedrawers:netherite_storage_upgrade",
+    "storagedrawers:magnet_upgrade_3",
+    "energizedpower:elite_minecart_charger",
+    "energizedpower:elite_minecart_uncharger",
+    "energizedpower:elite_battery_box_minecart"
   ],
   "plant_router": [
     "xnet:connector_routing",
@@ -239,6 +288,11 @@
     "techreborn:quantum_boots",
     "techreborn:quantum_leggings",
     "techreborn:quantum_chestplate",
-    "techreborn:quantum_helmet"
+    "techreborn:quantum_helmet",
+    "storagedrawers:remote_upgrade",
+    "storagedrawers:remote_upgrade_bound",
+    "storagedrawers:remote_group_upgrade",
+    "storagedrawers:remote_group_upgrade_bound",
+    "storagedrawers:conversion_upgrade"
   ]
 }

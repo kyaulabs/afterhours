@@ -228,5 +228,90 @@
         ]
       }
     ]
+  },
+  "soup_stove": {
+    "title": "The village soup stove",
+    "steps": [
+      {
+        "title": "Light the hearth",
+        "text": "Keep the top of the lit stove clear for the pot.",
+        "place": [
+          {"at": [0, 0, 0], "block": "farmersdelight:stove", "state": {"lit": "true"}}
+        ]
+      },
+      {
+        "title": "Set the pot over the heat",
+        "text": "Fill the pot with vegetables. Put a bowl in its container slot to serve.",
+        "place": [
+          {"at": [0, 1, 0], "block": "farmersdelight:cooking_pot"}
+        ]
+      }
+    ]
+  },
+  "power_siding": {
+    "title": "The power siding",
+    "steps": [
+      {
+        "title": "Face the two stops",
+        "text": "Face the charger and uncharger upward. Supply power to the charger and draw power from the uncharger.",
+        "place": [
+          {"at": [0, 0, 0], "block": "energizedpower:minecart_charger", "state": {"facing": "up"}},
+          {"at": [4, 0, 0], "block": "energizedpower:minecart_uncharger", "state": {"facing": "up"}},
+          {"at": [1, 0, 0], "block": "minecraft:redstone_block"},
+          {"at": [2, 0, 0], "block": "minecraft:stone"},
+          {"at": [3, 0, 0], "block": "minecraft:redstone_block"}
+        ]
+      },
+      {
+        "title": "Lay the through line",
+        "text": "Lay ordinary rail over each machine. Place copper rails on the redstone blocks for traction. Leave the middle open for the crossing.",
+        "place": [
+          {"at": [0, 1, 0], "block": "minecraft:rail", "state": {"shape": "east_west"}},
+          {"at": [1, 1, 0], "block": "copperrails:copper_rail", "state": {"shape": "east_west", "powered": "true"}},
+          {"at": [3, 1, 0], "block": "copperrails:copper_rail", "state": {"shape": "east_west", "powered": "true"}},
+          {"at": [4, 1, 0], "block": "minecraft:rail", "state": {"shape": "east_west"}}
+        ]
+      },
+      {
+        "title": "Set the crossing",
+        "text": "Set the crossing east-west for this run. Power its support from the side to switch routes. Stop the battery wagon on each machine to transfer its charge.",
+        "place": [
+          {"at": [2, 1, 0], "block": "copperrails:rail_crossing", "state": {"shape": "east_west"}}
+        ]
+      }
+    ]
+  },
+  "goods_shed": {
+    "title": "The goods shed",
+    "steps": [
+      {
+        "title": "Unload the return cart",
+        "text": "Run rail across a hopper feeding down into the receiving chest. Stop a chest minecart over it.",
+        "place": [
+          {"at": [0, 0, 0], "block": "minecraft:chest"},
+          {"at": [0, 1, 0], "block": "minecraft:hopper", "state": {"facing": "down"}},
+          {"at": [0, 2, 0], "block": "minecraft:rail", "state": {"shape": "east_west"}}
+        ]
+      },
+      {
+        "title": "Set the store wall",
+        "text": "Set a full drawer against the drawer controller. Keep its face clear to read the goods.",
+        "place": [
+          {"at": [4, 0, 0], "block": "storagedrawers:controller"},
+          {"at": [5, 0, 0], "block": "storagedrawers:oak_full_drawers_1"}
+        ]
+      },
+      {
+        "title": "Wire the transfer",
+        "text": "Connect both endpoints and the XNet controller to the same color of cable. Power XNet. Set an item channel to extract from the chest and insert into the drawer controller.",
+        "place": [
+          {"at": [1, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [2, 0, 0], "item": "xnet:netcable_blue"},
+          {"at": [3, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [2, 0, 1], "item": "xnet:connector_blue"},
+          {"at": [2, 0, 2], "block": "xnet:controller"}
+        ]
+      }
+    ]
   }
 }

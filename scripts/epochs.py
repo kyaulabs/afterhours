@@ -37,8 +37,8 @@ def evidence(goal):
         raise ValueError(f"Invalid quest goal: {goal}")
     if kind == "obtain":
         return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": value}]}}
-    if kind == "meter_powered":
-        return {"trigger": f"{NS}:meter_powered", "conditions": {"blocks": value}}
+    if kind in ("meter_powered", "inspect_workshop"):
+        return {"trigger": f"{NS}:{kind}", "conditions": {"blocks": value}}
     if kind not in ("craft", "craft_any"):
         raise ValueError(f"Unknown goal: {kind}")
     return {"trigger": "minecraft:recipe_crafted", "conditions": {"recipes": value}}

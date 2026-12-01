@@ -26,6 +26,7 @@ import redstone.multimeter.interfaces.mixin.IServerLevel;
 class EpochProbe {
     private final MinecraftServer server;
     private final ServerPlayer player;
+    final VillageProbe village;
     private BlockPos grinderPos;
     private Slot pressOutput;
     private BlockPos kilnPos;
@@ -44,6 +45,7 @@ class EpochProbe {
     EpochProbe(MinecraftServer server) {
         this.server = server;
         this.player = server.getPlayerList().getPlayers().getFirst();
+        this.village = new VillageProbe(server.overworld(), player, this);
     }
 
     private boolean done(String quest) {
@@ -82,6 +84,7 @@ class EpochProbe {
         String plank = "oak_planks", cobble = "cobblestone", iron = "iron_ingot", copper = "copper_ingot";
         String battery = tr + "red_cell_battery", frame = tr + "basic_machine_frame";
         expect("journal", true);
+        village.checkEarlyGates();
         try (var gates = getClass().getResourceAsStream("/gates.json");
              var reader = new java.io.InputStreamReader(gates, java.nio.charset.StandardCharsets.UTF_8)) {
             for (var group : com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().entrySet()) {
@@ -124,6 +127,7 @@ class EpochProbe {
         grid(recipes + "iron_furnace_from_iron_ingot", 2, "blast_furnace",copper);
         if (owned("redstone") != 2 || player.totalExperience != beforeFurnace + 5)
             throw new IllegalStateException("Wrong or repeated mixed furnace reward");
+        village.cook(player.blockPosition().atY(server.overworld().getMaxY() - 20));
         grid(recipes + "solid_fuel_generator_from_basic_machine_frame_and_furnace_and_red_cell_battery", 3,
              battery, frame, tr+"iron_furnace");
         grid(recipes + "grinder_from_basic_machine_frame_and_cobblestone_and_electronic_circuit_and_flint", 3,

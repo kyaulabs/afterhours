@@ -126,6 +126,21 @@
       "fileSize": 1002033
     },
     {
+      "path": "mods/copperrails-1.1.1+mc26.3.jar",
+      "hashes": {
+        "sha512": "60df2f4b53cd2b7c83f2645a2c4ae8618c841bfba2183f1d76cd7acd3f67ffac91d43ebaf75ea4c3d9c39664e6db82d4cefa37b7b32b6bc78b849691c76fd0d2",
+        "sha1": "174de1450f935987e5da0f870f09e58938a94a6f"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/vdIUVEqI/versions/Iqw2Cugq/copperrails-1.1.1%2Bmc26.3.jar"
+      ],
+      "fileSize": 150373
+    },
+    {
       "path": "mods/CreativeCore_FABRIC_v2.14.25_mc26.3.jar",
       "hashes": {
         "sha1": "4d28a1ccab6a6d6709472ee3fb23c6e06f291830",
@@ -244,6 +259,21 @@
         "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar"
       ],
       "fileSize": 1849354
+    },
+    {
+      "path": "mods/FarmersDelight-26.3-3.6.30+refabricated.jar",
+      "hashes": {
+        "sha1": "691967a54ec63e012c7447ff3960eb595ca31d13",
+        "sha512": "099f724599022ac9232f265d62907fdde6ad48a73b246d45930d938a7f850be6a8b520244ffa218a59fdef96b0170fc0c04f00ff91f108b5a02bbc4cb2a013bc"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/7vxePowz/versions/dRScyUeE/FarmersDelight-26.3-3.6.30%2Brefabricated.jar"
+      ],
+      "fileSize": 3482244
     },
     {
       "path": "mods/firstperson-fabric-2.7.3-mc26.3.jar",
@@ -559,6 +589,21 @@
         "https://cdn.modrinth.com/data/AANobbMI/versions/bAZQdGpg/sodium-fabric-0.9.2%2Bmc26.3.jar"
       ],
       "fileSize": 1908068
+    },
+    {
+      "path": "mods/StorageDrawers-fabric-26.3.0.1.jar",
+      "hashes": {
+        "sha512": "fc2e3ac08da8d9c82857d633be9d44688a77b5dfe31b7c3e7f448fbeb82dbb60ad651911bbaebbb042f9306872f11bac3f62c4116f103a39ee9ce6f816512d5a",
+        "sha1": "a90d324a8031fc9e8a966bcc7aa9931e0f0cb26f"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/guitPqEi/versions/wE2d96Vp/StorageDrawers-fabric-26.3.0.1.jar"
+      ],
+      "fileSize": 1224098
     },
     {
       "path": "mods/TechReborn-6.2.2.jar",

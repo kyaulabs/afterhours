@@ -20,7 +20,10 @@ class JournalProbe {
             {"Age of Automation", "Buffer a fluid line", "switchboard"},
             {"Age of Automation", "Build an ore smelter", "smelter"},
             {"Industrial Age", "Raise a distillation column", "column"},
-            {"Atomic Age", "Fit the reactor controls", "reactor_room"}
+            {"Atomic Age", "Fit the reactor controls", "reactor_room"},
+            {"Village kitchen (optional)", "Serve the noon pot", "soup_stove"},
+            {"Freight yard (optional)", "Sign for a live delivery", "power_siding"},
+            {"Freight yard (optional)", "Count the copper home", "goods_shed"}
     };
     private int structure, angle;
     private JsonArray chapters;
@@ -70,7 +73,8 @@ class JournalProbe {
         if (screen == null || !screen.getTitle().getString().equals("Epoch journal")) return false;
         if (!closed && visited > 0 && structure == 0) {
             String prior = chapters.get(visited - 1).getAsJsonObject().get("id").getAsString();
-            if (java.util.Set.of("wood", "iron", "charcoal", "signal_work", "automation", "industry", "atomic").contains(prior))
+            if (java.util.Set.of("wood", "iron", "charcoal", "signal_work", "automation", "industry", "atomic",
+                    "pantry", "village_kitchen", "freight").contains(prior))
                 capture(game, prior);
         }
         if (visited < chapters.size()) {

@@ -21,7 +21,17 @@ Press **J** again or **Esc** to close. To change the shortcut, find **Open epoch
 | Industrial | Grow a crystal from molten ore. Assemble its generator, raise an Ala distillation column, then draw a bucket of heavy fuel oil. A cave crystal cannot earn the growing milestone. |
 | Atomic | Link the plant's networks with an XNet router. Press shielding plates for the containment wall, then fit the reactor controls. The Ala guide book covers constructing and operating the reactor room. |
 
-The charcoal workshop opens after the stone furnace. The signal workshop opens after the transposer. Build a timer with your circuit and gear, set the reward lamp beside one of its outputs, then aim at the lamp and press **M**. The quest pays out when your subscribed Redstone Multimeter group logs the lamp receiving power. **Pause** freezes the timeline and **F7** opens the multimeter. Meter teleportation is disabled. Both workshops are optional.
+Five optional branches follow the main workshop through the ages.
+
+| Branch | Opens after | What to build |
+| --- | --- | --- |
+| Village pantry | Wooden pick | Make a single full-depth drawer from any stock wood. Use the reward sticks for a cutting board. Slice the cabbage with a flint knife and save the leaves and bowls for lunch. |
+| Charcoal burning | Stone furnace | Fire a batch of charcoal for the workshop. |
+| Village kitchen | Copper pick | Set a furnace into a brick stove. Fit a copper base to the iron cooking pot and place it on the lit stove. Cook a carrot, potato, beetroot, and cabbage leaf. Put a bowl in the container slot to serve the soup. |
+| Signal workshop | Transposer | Set the reward lamp beside a timer output. Aim at it and press **M**. The quest checks your subscribed Redstone Multimeter group for the lamp’s first power-on event. **Pause** freezes the timeline and **F7** opens the meter. |
+| Freight yard | XNet switchboard | Use a Blue Craft timer and Energized Power plates to signal a copper rail crossing. Send out a battery wagon, then unload a chest minecart through a hopper and route its copper into the warehouse. |
+
+Basic copper track opens with the stone furnace. For the power siding, face the charger and uncharger up, lay track across both, and feed energy into the charger. Stop the wagon over each machine. Use the basic uncharger with an empty main hand while it still holds some of the delivery. The goods shed uses a separate chest minecart. Set the powered XNet controller’s item channel to extract from the receiving chest and insert into the drawer controller. Use the drawer controller with an empty main hand once its connected drawers hold eight copper ingots. Both freight layouts and the kitchen have rotatable, step-by-step 3D guides in the journal.
 
 A powered ore smelter draws lava from the tank below and sends resonating liquid to the tank above. Keep the lava tank at least one-quarter full. A crystallizer above six buckets of liquid grows one crystal in a minute at full power. The pack caps a perfect crystal at 256 energy per tick and the generator output at 512. Stack the three sections from one column recipe and power the base. Five buckets of crude oil give one bucket of heavy fuel oil alongside the diesel.
 
@@ -62,10 +72,14 @@ Write `story` like an item tooltip. A maker's mark, a villager's habit, or a mis
 
 Use `meter_powered` for a block whose power-on event a subscribed group must record, `craft` for a recipe ID, `craft_any` for a list of equivalent recipe IDs, and `obtain` for an item ID. For a machine output, write the objective to match what can be measured. The first grinder quest checks that the player crafted the machine. The coal-dust quest checks that they obtained its product.
 
+Use `inspect_workshop` for an empty-hand inspection backed by a server-side check. The freight receipts read the uncharger’s stored energy and the controller’s connected drawers. They record what arrived. The route a player takes to deliver it is their choice.
+
 Put recipe replacements in `pack/overrides/datapacks/afterhours_workshop/data/<upstream namespace>/recipe/` under the original recipe path. Check bulk and alternate recipes for the same output. The iron furnace has two upstream crafting recipes, so AfterHours replaces both. The generator then consumes that furnace, keeping the earlier workshop useful.
 
 List unlocked outputs in `epochs/gates.json` under the main quest that earns them. An exact output overrides its mod's default checkpoint. The transposer opens local network construction. Drawing fuel oil opens advanced connectors, and fitting reactor controls opens wireless routing, fusion and matter fabrication. Keep the recipe for the next milestone reachable with the current equipment. Check material tags and in-world upgrades as well as the crafting grid.
 
 Check how each new machine selects a recipe. Blue Craft 3’s alloy furnace uses Minecraft’s recipe manager. Tech Reborn’s grinder checks its output slots through Reborn Core. The Energized Power mold maker accepts a recipe ID from its menu. Test each route with the ingredients loaded before and after its milestone.
+
+Storage Drawers can also discover compacting and unpacking conversions from its own tier registry. Both directions check the world’s workshop milestone before exposing the output. The Copper Rails powered-rail recipe is disabled so the vanilla recipe keeps its original yield.
 
 Run `python scripts/build.py --verify-downloads`. The build compiles the journal and advancements into a first-party Fabric mod. Global Packs loads the shared workshop datapack above the original machine recipes in each world. To exercise the pack in a disposable Prism world, run `python scripts/smoke_prism.py "<Prism instances>/26.3" --download-missing --size 3440x1440`. Missing published files are hash-checked and cached under `dist/`.
