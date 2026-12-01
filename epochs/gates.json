@@ -144,6 +144,7 @@
     "redcraft:transposer"
   ],
   "transposer": [
+    "afterhours_relics:*",
     "energizedpower:*",
     "redcraft:*",
     "techreborn:*",

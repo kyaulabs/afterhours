@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:tinted_glass",
+    "energizedpower:iron_plate",
+    "minecraft:redstone"
+  ],
+  "result": {
+    "id": "afterhours_relics:blank_plate"
+  }
+}

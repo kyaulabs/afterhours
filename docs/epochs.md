@@ -1,6 +1,8 @@
 # AfterHours epochs
 
-Press **J** in a world to open the journal at your first unfinished main age. Main ages run across the top and down the right edge. Optional workshops sit below the window. A bell marks the start of a new main age, and its first task appears under the age name. Select a quest icon to read a line from the workshop and see what the quest uses. Hover over the node for instructions or an item for its name and quantity. Select the icon under **After** to jump to the prerequisite, even in another age.
+Press **J** in a world to open the journal at your first unfinished main age. The tabs across the top list the main ages in order, followed by optional workshops. Use the arrows at either end to see more chapters, then select a tab to open it. A bell marks the start of a new main age, and its first task appears under the age name. Select a quest icon to read a line from the workshop and see what the quest uses. Hover over the node for instructions or an item for its name and quantity. Select the icon under **After** to jump to the prerequisite, even on another page of tabs.
+
+A gray tab marks a locked chapter. You can open it to see what lies ahead. Its icon gains color when you earn the prerequisite.
 
 For machine placement, choose **View in 3D** on the quest. Drag with the left mouse button to turn the build, scroll to zoom and use the step controls to see where each block goes. Escape returns to the same quest.
 
@@ -21,7 +23,7 @@ Press **J** again or **Esc** to close. To change the shortcut, find **Open epoch
 | Industrial | Grow a crystal from molten ore. Assemble its generator, raise an Ala distillation column, then draw a bucket of heavy fuel oil. A cave crystal cannot earn the growing milestone. |
 | Atomic | Link the plant's networks with an XNet router. Press shielding plates for the containment wall, then fit the reactor controls. The Ala guide book covers constructing and operating the reactor room. |
 
-Five optional branches follow the main workshop through the ages.
+The six optional workshops follow the ten main ages on the tab strip, in the order their prerequisites open.
 
 | Branch | Opens after | What to build |
 | --- | --- | --- |
@@ -29,7 +31,16 @@ Five optional branches follow the main workshop through the ages.
 | Charcoal burning | Stone furnace | Fire a batch of charcoal for the workshop. |
 | Village kitchen | Copper pick | Set a furnace into a brick stove. Fit a copper base to the iron cooking pot and place it on the lit stove. Cook a carrot, potato, beetroot, and cabbage leaf. Put a bowl in the container slot to serve the soup. |
 | Signal workshop | Transposer | Set the reward lamp beside a timer output. Aim at it and press **M**. The quest checks your subscribed Redstone Multimeter group for the lamp’s first power-on event. **Pause** freezes the timeline and **F7** opens the meter. |
+| Echoes | Transposer | Read an abandoned ore lift with a witness lens, restore its return circuit, and take the dispatch sequence home on a glass plate. |
 | Freight yard | XNet switchboard | Use a Blue Craft timer and Energized Power plates to signal a copper rail crossing. Send out a battery wagon, then unload a chest minecart through a hopper and route its copper into the warehouse. |
+
+Look for a roofed timber lift house in newly generated plains, meadows, forests, or taiga. In an existing world, travel beyond the terrain you have already explored. With commands enabled, `/locate structure afterhours_relics:ore_lift` finds a nearby site.
+
+Use the lens on a block inside and keep it in hand. For the first six seconds the camera shows you and anyone nearby, then moves toward the controls. As the living players fade, a ghostly worker starts a shift. The next sixteen seconds follow the iron to the landing and the spark back to the dispatch box. Watch where it stops. Put the lens away to return to your own view early. In multiplayer, each person starts the memory with their own lens.
+
+The old dispatch box starts and stops with an empty hand. The dropper lifts raw iron, the hoppers feed the barrel, and the comparator reads each arrival. Trace the last spark to find the broken return. You can rearrange the unloading deck or run a fresh wire. The box looks for ore leaving the sender, ore arriving on the raised deck, and a fresh pulse at its rear contact. If the box is waiting on an old load, stop it and start a fresh one. Refill the dropper with raw iron if needed. Touch a blank plate to the box after a successful cycle.
+
+At home, touch the output face of an ordinary copper bulb with the etched plate. The opposite face receives acknowledgments. Start the bound relay empty-handed to send one short pulse. It waits for the return input to rise and fall before sending the next one. Stop it empty-handed when the shift is over. The same plate can bind another bulb. The last Echoes quest includes a rotatable 3D bench you can build to try it.
 
 Basic copper track opens with the stone furnace. For the power siding, face the charger and uncharger up, lay track across both, and feed energy into the charger. Stop the wagon over each machine. Use the basic uncharger with an empty main hand while it still holds some of the delivery. The goods shed uses a separate chest minecart. Set the powered XNet controller’s item channel to extract from the receiving chest and insert into the drawer controller. Use the drawer controller with an empty main hand once its connected drawers hold eight copper ingots. Both freight layouts and the kitchen have rotatable, step-by-step 3D guides in the journal.
 
@@ -67,6 +78,10 @@ For example, a later pack version could open an Aerospace Age after the reactor 
 ```
 
 For magic or another optional pursuit, set `track` to `side` and choose the workshop milestone that opens it. The build rejects any main epoch that depends on a side quest.
+
+Each Echoes memory has its own camera track. For `afterhours_relics:ore_lift`, the client reads `assets/afterhours_relics/memories/ore_lift.json`. Set `at` from 0 at the opening to 1 at the end. Give each keyframe an `eye` and a `target`, measured in blocks forward, up and right from the center of the anchor block. The track turns with the structure. The camera eases between keyframes. Set `"cut": true` to hold the preceding shot until that keyframe.
+
+Start the track for one viewer with `MemoryCue.play(viewer, memoryId, anchor, facing, approachTicks, ticks)`. The approach frames the people on site before the first story keyframe. Set `wideOffset` in the same local coordinates to choose its preferred angle, or pass zero approach ticks to open on the first keyframe. Each entry in `captions` pairs a story fraction `at` with a translation key `text`. It stays on screen until the next caption or the end. Keep the returned cue to stop playback early. Draw remembered people with `MemoryGhosts.model` and blocks with `MemoryGhosts.block` for the same half-opacity treatment.
 
 Write `story` like an item tooltip. A maker's mark, a villager's habit, or a mishap with a familiar block can give an item a past in a line or two. Let a detail turn up again in a later age. Put crafting instructions in the objective and item counts in `materials`. Show one working route when equivalent materials exist and explain alternatives in the objective. Set `reward` to an `item` and `count`, an `experience` amount, or both. The build checks item rewards against the same tier gates as recipes.
 

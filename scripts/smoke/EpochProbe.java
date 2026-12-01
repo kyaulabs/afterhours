@@ -27,6 +27,7 @@ class EpochProbe {
     private final MinecraftServer server;
     private final ServerPlayer player;
     final VillageProbe village;
+    final EchoProbe echoes;
     private BlockPos grinderPos;
     private Slot pressOutput;
     private BlockPos kilnPos;
@@ -46,6 +47,7 @@ class EpochProbe {
         this.server = server;
         this.player = server.getPlayerList().getPlayers().getFirst();
         this.village = new VillageProbe(server.overworld(), player, this);
+        this.echoes = new EchoProbe(this, server.overworld(), player);
     }
 
     private boolean done(String quest) {
@@ -85,6 +87,7 @@ class EpochProbe {
         String battery = tr + "red_cell_battery", frame = tr + "basic_machine_frame";
         expect("journal", true);
         village.checkEarlyGates();
+        echoes.locked();
         try (var gates = getClass().getResourceAsStream("/gates.json");
              var reader = new java.io.InputStreamReader(gates, java.nio.charset.StandardCharsets.UTF_8)) {
             for (var group : com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().entrySet()) {

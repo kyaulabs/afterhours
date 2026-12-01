@@ -9,6 +9,8 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 public class WorldProbe implements ClientModInitializer {
     private boolean started;
     private boolean journalSeen;
+    private boolean echoesStarted;
+    private int liftViewSeconds;
     private final JournalProbe journal = new JournalProbe();
     private EpochProbe epochs;
     private int seconds;
@@ -16,6 +18,17 @@ public class WorldProbe implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        CinemaProbe.register();
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (epochs == null) return;
+            try {
+                epochs.echoes.tick();
+            } catch (Throwable failure) {
+                failure.printStackTrace();
+                var game = Minecraft.getInstance();
+                game.execute(game::stop);
+            }
+        });
         Thread.startVirtualThread(() -> {
             try {
                 while (true) {
@@ -59,6 +72,17 @@ public class WorldProbe implements ClientModInitializer {
         }
         nextSample = now + 800_000_000L;
         seconds++;
+        if (seconds >= 85 && journalSeen && !echoesStarted) {
+            echoesStarted = true;
+            game.getSingleplayerServer().execute(() -> {
+                try {
+                    epochs.echoes.start();
+                } catch (Throwable failure) {
+                    failure.printStackTrace();
+                    game.execute(game::stop);
+                }
+            });
+        }
         if (seconds == 8 || (seconds >= 42 && !journalSeen)) {
             boolean setup = seconds == 8;
             boolean collect = seconds == 42;
@@ -90,9 +114,16 @@ public class WorldProbe implements ClientModInitializer {
                 game.getWindow().getWidth(), game.getWindow().getHeight(),
                 game.options.renderDistance().get(), game.options.simulationDistance().get());
         }
-        if (seconds >= 84 && journalSeen) {
-            System.out.println("AFTERHOURS_WORLD_OK");
-            game.stop();
+        if (seconds >= 84 && journalSeen && epochs != null && epochs.echoes.finished) {
+            liftViewSeconds++;
+            if (!game.gui.hud.isHidden()) game.gui.hud.toggle();
+            if (liftViewSeconds == 3)
+                net.minecraft.client.Screenshot.grab(game.gameDirectory, "ore-lift.png", game.gameRenderer.mainRenderTarget(),
+                        1, result -> System.out.println("Ore lift screenshot " + result.getString()));
+            if (liftViewSeconds >= 5) {
+                System.out.println("AFTERHOURS_WORLD_OK");
+                game.stop();
+            }
         } else if (seconds == 160) {
             System.err.println("Workshop or journal did not finish before the smoke deadline");
             game.stop();

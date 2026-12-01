@@ -1,5 +1,30 @@
 [
   {
+    "file": "fabric-networking-api-v1-6.4.2+c58129785d.jar",
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-networking-api-v1/6.4.2+c58129785d/fabric-networking-api-v1-6.4.2+c58129785d.jar",
+    "sha256": "28186f76783c2c8a6bf6dbebf65c418ec0245852143716404c92434da0387711"
+  },
+  {
+    "file": "fabric-rendering-v1-27.3.2+28694c565d.jar",
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-rendering-v1/27.3.2+28694c565d/fabric-rendering-v1-27.3.2+28694c565d.jar",
+    "sha256": "c0b356fb60afecc7997d2a2da17022621c8f6c846923d835c8bdc795650feaa1"
+  },
+  {
+    "file": "netty-buffer-4.2.16.Final.jar",
+    "url": "https://libraries.minecraft.net/io/netty/netty-buffer/4.2.16.Final/netty-buffer-4.2.16.Final.jar",
+    "sha256": "cc36ae9fbd0b03fe755eb4eb4424ca53b59cfd297d7fd47d49e5b1059beded6c"
+  },
+  {
+    "file": "netty-common-4.2.16.Final.jar",
+    "url": "https://libraries.minecraft.net/io/netty/netty-common/4.2.16.Final/netty-common-4.2.16.Final.jar",
+    "sha256": "9825ee68a0dc4cd2b53e2f532502401b2211bad9b77e8b04882d9e64487283ff"
+  },
+  {
+    "file": "joml-1.10.9.jar",
+    "url": "https://libraries.minecraft.net/org/joml/joml/1.10.9/joml-1.10.9.jar",
+    "sha256": "feca4db853371704338621c120acc5cc32300d8af635fa42414b6213301e216b"
+  },
+  {
     "file": "minecraft-26.3-client.jar",
     "url": "https://piston-data.mojang.com/v1/objects/e877b6a07acd633fb3bb475002175cec036e7b87/client.jar",
     "sha256": "4508d006323f24fa02876310c192d739af56516eb259000ac50f0909a68c9a2d"

@@ -10,7 +10,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.advancements.AdvancementTabType;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidgetType;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -22,6 +21,12 @@ import net.minecraft.world.item.ItemStack;
 public final class EpochJournalScreen extends Screen {
     private static final JournalBook BOOK = JournalBook.BOOK;
     private static final int WIDTH = 252, HEIGHT = 140, GOLD = 0xffffd173, PAPER = 0xffeee5d2;
+    // The window texture's flat title strip spans rows 3 through 16.
+    private static final int HEADER_TOP = 3, HEADER_HEIGHT = 14, GUIDE_HEIGHT = 12;
+    private static final int TAB_WIDTH = 26, TAB_RISE = 28, ARROW_SIZE = 16;
+    private static final List<Chapter> TABS = BOOK.chapters();
+    private static final boolean PAGED = TABS.size() > WIDTH / TAB_WIDTH;
+    private static final int TABS_PER_PAGE = (PAGED ? WIDTH - 2 * (ARROW_SIZE + 4) : WIDTH) / TAB_WIDTH;
     private static final Identifier WINDOW = Identifier.withDefaultNamespace("textures/gui/advancements/window.png");
     private static final Identifier STONE = Identifier.withDefaultNamespace("textures/gui/advancements/backgrounds/stone.png");
     private static final Identifier CHECK = Identifier.withDefaultNamespace("icon/checkmark");
@@ -33,6 +38,7 @@ public final class EpochJournalScreen extends Screen {
     private Quest selected;
     private List<FormattedCharSequence> story;
     private int left, top;
+    private int tabPage = -1;
 
     public EpochJournalScreen(Screen parent, String requested) {
         super(Component.literal("Epoch journal"));
@@ -72,25 +78,10 @@ public final class EpochJournalScreen extends Screen {
         if (selected.structure() != null) {
             addRenderableWidget(Button.builder(Component.literal("View in 3D"), button ->
                     minecraft.gui.setScreen(JournalStructures.open(selected.structure(), this)))
-                    .bounds(left + 137, top + 1, 62, 15).build());
+                    .bounds(left + 137, headerY(GUIDE_HEIGHT), 62, GUIDE_HEIGHT).build());
         }
-        int main = 0, side = 0;
-        for (Chapter c : BOOK.chapters()) {
-            boolean optional = c.track().equals("side");
-            int ordinal = optional ? side++ : main++;
-            int topSlots = AdvancementTabType.ABOVE.getMax();
-            var edge = optional ? AdvancementTabType.BELOW
-                    : ordinal < topSlots ? AdvancementTabType.ABOVE : AdvancementTabType.RIGHT;
-            int index = !optional && ordinal >= topSlots ? ordinal - topSlots : ordinal;
-            var icon = JournalBook.item(c.quests().getFirst().icon());
-            String label = c.title() + (optional ? " (optional)" : "");
-            iconButton(left + edge.getX(index), top + edge.getY(index), edge.getWidth(), edge.getHeight(),
-                    label, label + " · " + count(c) + "/" + c.quests().size(), () -> select(c, null),
-                    (g, x, y) -> {
-                        edge.extractRenderState(g, x, y, c == chapter, index);
-                        edge.extractIcon(g, left, top, index, icon);
-                    });
-        }
+        if (tabPage < 0) tabPage = TABS.indexOf(chapter) / TABS_PER_PAGE;
+        addChapterTabs();
         for (int i = 0; i < chapter.quests().size(); i++) {
             Quest q = chapter.quests().get(i);
             var icon = JournalBook.item(q.icon());
@@ -121,10 +112,55 @@ public final class EpochJournalScreen extends Screen {
         return c.quests().stream().filter(q -> completed.contains(q.id())).count();
     }
 
+    private void addChapterTabs() {
+        int first = tabPage * TABS_PER_PAGE;
+        int length = Math.min(TABS_PER_PAGE, TABS.size() - first);
+        int rowLeft = left + (WIDTH - Math.min(TABS_PER_PAGE, TABS.size()) * TAB_WIDTH) / 2;
+        for (int slot = 0; slot < length; slot++) {
+            Chapter c = TABS.get(first + slot);
+            boolean selectedTab = c == chapter;
+            // Vanilla supplies seven tab textures, with distinct outside edges.
+            int variant = slot == length - 1 && slot > 0 ? 7 : Math.min(slot + 1, 6);
+            var sprite = Identifier.withDefaultNamespace("container/creative_inventory/tab_top_"
+                    + (selectedTab ? "selected_" : "unselected_") + variant);
+            boolean locked = c.requires() != null && !completed.contains(c.requires());
+            var icon = Identifier.parse("afterhours_epochs:chapters/" + (locked ? "locked/" : "") + c.id());
+            String label = c.title() + (c.track().equals("side") ? " (optional)" : "");
+            String progress = locked ? "Locked" : count(c) + "/" + c.quests().size();
+            iconButton(rowLeft + slot * TAB_WIDTH, top - TAB_RISE, TAB_WIDTH, TAB_RISE,
+                    label, label + " · " + progress, () -> select(c, null),
+                    (g, x, y) -> {
+                        if (!selectedTab) g.enableScissor(x, y, x + TAB_WIDTH, top);
+                        g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, TAB_WIDTH, 32);
+                        if (!selectedTab) g.disableScissor();
+                        g.blitSprite(RenderPipelines.GUI_TEXTURED, icon, x + 5, y + 9, 16, 16);
+                    });
+        }
+        if (PAGED) {
+            pageArrow(left + 2, -1, tabPage > 0);
+            pageArrow(left + WIDTH - 2 - ARROW_SIZE, 1, first + length < TABS.size());
+        }
+    }
+
+    private void pageArrow(int x, int direction, boolean enabled) {
+        var label = Component.literal(direction < 0 ? "Previous chapters" : "Next chapters");
+        var button = Button.builder(Component.literal(direction < 0 ? "<" : ">"), ignored -> {
+            tabPage += direction;
+            rebuildWidgets();
+        }).bounds(x, top - (TAB_RISE + ARROW_SIZE) / 2, ARROW_SIZE, ARROW_SIZE)
+                .tooltip(Tooltip.create(label)).createNarration(defaultText -> label.copy()).build();
+        button.active = enabled;
+        addRenderableWidget(button);
+    }
+
     private int nodeX(int index) {
         int n = chapter.quests().size();
         int spacing = Math.min(52, 224 / n);
         return left + (WIDTH - (n - 1) * spacing - 26) / 2 + index * spacing;
+    }
+
+    private int headerY(int elementHeight) {
+        return top + HEADER_TOP + (HEADER_HEIGHT - elementHeight) / 2;
     }
 
     private String prerequisite(Chapter c, Quest q) {
@@ -142,6 +178,7 @@ public final class EpochJournalScreen extends Screen {
 
     private void select(Chapter c, Quest q) {
         chapter = c;
+        tabPage = TABS.indexOf(c) / TABS_PER_PAGE;
         selected = q;
         rebuildWidgets();
     }
@@ -182,9 +219,10 @@ public final class EpochJournalScreen extends Screen {
         g.fill(left + 8, top + 61, left + 244, top + 133, 0xff22201d);
         g.fill(left + 8, top + 61, left + 244, top + 62, 0xff796c55);
         g.blit(RenderPipelines.GUI_TEXTURED, WINDOW, left, top, 0, 0, WIDTH, HEIGHT, 256, 256);
-        g.text(font, chapter.title(), left + 10, top + 5, 0xff37332d, false);
+        int titleY = headerY(font.lineHeight) + 1;
+        g.text(font, chapter.title(), left + 10, titleY, 0xff37332d, false);
         String progress = count(chapter) + " / " + chapter.quests().size();
-        g.text(font, progress, left + 241 - font.width(progress), top + 5, 0xff37332d, false);
+        g.text(font, progress, left + 241 - font.width(progress), titleY, 0xff37332d, false);
         g.text(font, selected.title(), left + 13, top + 67, GOLD);
         String state = state(selected);
         g.text(font, state, left + 239 - font.width(state), top + 67, 0xffc9c3b7);
