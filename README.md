@@ -1,4 +1,4 @@
-﻿<p><img src=".github/media/afterhours.png" width="96" align="middle" alt="AfterHours icon" /> <img src=".github/media/afterhours-wordmark.svg" width="248" align="middle" alt="AfterHours" /></p>
+﻿<p><img src="epochs/assets/afterhours_epochs/textures/gui/workshop/wordmark.png" width="322" alt="AfterHours" /></p>
 
 [https://kyaulabs.com/](https://kyaulabs.com/)
 
