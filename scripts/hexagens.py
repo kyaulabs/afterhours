@@ -43,6 +43,7 @@ def build_hexagens(root):
             resource("assets/hexagens/models/item/" + name, {"parent": "minecraft:item/generated",
                      "textures": {"layer0": layer}})
     names["item.hexagens.bedrock_borer"] = "Bedrock Borer"
+    names["subtitles.hexagens.bedrock_borer.motor"] = "Bedrock Borer rumbles"
     names["item.hexagens.infinity_shard"] = "Infinity Crystal"
     for name in INFINITY:
         names["item.hexagens."+name] = name.replace("_"," ").title()

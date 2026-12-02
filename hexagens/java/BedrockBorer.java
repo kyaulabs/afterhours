@@ -16,6 +16,8 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 public final class BedrockBorer extends Block {
+    private static final SoundEvent MOTOR = Registry.register(net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT,
+            Hexagens.id("block.bedrock_borer.motor"),SoundEvent.createVariableRangeEvent(Hexagens.id("block.bedrock_borer.motor")));
     // Eight positions per revolution at four ticks per position: 37.5 RPM.
     private static final int STEP_TICKS = 4;
     private static final int LAST_STEP = 159;
@@ -69,8 +71,10 @@ public final class BedrockBorer extends Block {
                 var chips = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BEDROCK.defaultBlockState());
                 level.sendParticles(chips, pos.getX()+.5, pos.getY()+.18, pos.getZ()+.5, 4, .22,.06,.22,.055);
             }
-            if (step % 8 == 0)
-                level.playSound(null,pos,SoundEvents.GRINDSTONE_USE,SoundSource.BLOCKS,.45f,.66f + .18f*step/LAST_STEP);
+            if (step % 8 == 0) {
+                level.playSound(null,pos,MOTOR,SoundSource.BLOCKS,.82f,1f);
+                level.playSound(null,pos,SoundEvents.GRINDSTONE_USE,SoundSource.BLOCKS,.23f,.54f + .05f*step/LAST_STEP);
+            }
             return;
         }
         if(level.getBlockState(bed).is(Blocks.BEDROCK) && BorePortal.pair(level,bed)) {

@@ -1,0 +1,179 @@
+package net.kyaulabs.hexagens;
+
+import java.lang.reflect.Field;
+import java.util.HashSet;
+import java.util.Set;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.kyaulabs.afterhours.client.EpochJournalScreen;
+import net.kyaulabs.relics.Echoes;
+import net.kyaulabs.relics.client.MemoryPlayback;
+import net.minecraft.client.*;
+import net.minecraft.client.gui.Hud;
+import net.minecraft.client.gui.screens.*;
+import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import static net.kyaulabs.hexagens.SessionProbe.*;
+
+public final class SessionClient implements ClientModInitializer {
+    private final Set<String> sent=new HashSet<>();
+    private int focused;
+    private boolean falling;
+    private boolean listening;
+    private int motorStrokes;
+    private boolean started, failed;
+    @Override public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(game->{
+            if(failed)return;
+            try { tick(game); } catch(Throwable e){failed=true;fail("client-"+game.getUser().getName(),e);}
+        });
+    }
+
+    private void tick(Minecraft game) throws ReflectiveOperationException {
+        if(has("passed")) {game.stop();return;}
+        if(!started && game.gui.screen() instanceof TitleScreen title){
+            started=true;
+            if(multiplayer){
+                String endpoint="127.0.0.1:"+System.getProperty("afterhours.qa.port");
+                ConnectScreen.startConnecting(title,game,ServerAddress.parseString(endpoint),
+                        new ServerData("AfterHours QA",endpoint,ServerData.Type.OTHER),false,null);
+            } else game.createWorldOpenFlows().createFreshLevel("AfterHoursQA",MinecraftServer.DEMO_SETTINGS,WorldOptions.DEMO_OPTIONS,
+                    WorldPresets::createNormalWorldDimensions,title);
+            return;
+        }
+        if(started && game.gui.screen() instanceof DisconnectedScreen disconnected)
+            throw new IllegalStateException("Minecraft disconnected: "+disconnected.getNarrationMessage().getString());
+        var p=game.player;
+        if(p==null || game.level==null || game.getConnection()==null)return;
+        String name=game.getUser().getName();
+        boolean owner=name.equals("HexTester");
+        if(game.gui.screen()==null)mark("joined-"+name);
+        if(!has("joined-"+name))return;
+        if(!listening){
+            listening=true;
+            game.getSoundManager().addListener((instance,event,distance)->{
+                if(has("drill") && instance.getIdentifier().equals(Hexagens.id("block.bedrock_borer.motor"))
+                        && instance.getSound().getLocation().equals(Hexagens.id("block/auger_motor")) && ++motorStrokes==2)
+                    mark("motor-"+name);
+            });
+        }
+        if(multiplayer)check(game.getSingleplayerServer()==null,"Connected to an integrated server");
+        if(reload){
+            if(!completed(game,"journal") || completed(game,"bench")!=owner)return;
+            if(owner && (!p.getMainHandItem().is(Hexagens.COUNTERWEIGHT) || Counterweight.mode(p.getMainHandItem())!=Counterweight.Mode.HOE))return;
+            mark("reloaded-"+name);return;
+        }
+        if(owner && has("fall-brake") && !has("fall-braked") && !p.onGround()
+                && p.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING))mark("fall-braked");
+        if(owner && has("fall-anchor") && !has("fall-anchored") && HexSuit.enabled(p,Hex.ANCHOR)){
+            game.options.keyShift.setDown(true);
+            double speed=p.getDeltaMovement().y;
+            if(speed<-.30)falling=true;
+            if(falling && !p.onGround() && speed>-.25 && HexSuit.charge(p)<5000){
+                game.options.keyShift.setDown(false);mark("fall-anchored");
+            }
+        }
+        if(has("journal") && !has("journal-"+name) && completed(game,"journal") && completed(game,"bench")==owner){
+            if(game.gui.screen()==null && sent.add("journal"))KeyMapping.click(InputConstants.getKey("key.keyboard.j"));
+            if(game.gui.screen() instanceof EpochJournalScreen journal){
+                journal.onClose();mark("journal-"+name);
+            }
+        }
+        for(var hex:Hex.values()){
+            if(!has("on-"+hex) || has("off-"+hex) && sent.contains("off-"+hex))continue;
+            if(owner){
+                if((HexSuit.get(HexSuit.piece(p,hex.slot),"installed")&hex.bit())==0)continue;
+                if(sent.add("on-"+hex))ClientPlayNetworking.send(new HexInput(hex.ordinal()));
+                if(has("effect-"+hex) && HexSuit.enabled(p,hex) && !has("saw-"+hex)){
+                    boolean saw=switch(hex){
+                        case ASSAY -> overlay(game).contains("Lapis Lazuli Block") || overlay(game).contains("Block of Lapis Lazuli");
+                        case SURVEYOR -> game.level.dimension().equals(Hexagens.VOID) && overlay(game).contains("Star fix");
+                        case THREAT -> targetGlow(game,true);
+                        case VECTOR -> p.getAbilities().mayfly;
+                        default -> true;
+                    };
+                    if(saw)mark("saw-"+hex);
+                }
+                if(has("off-"+hex) && sent.add("off-"+hex))ClientPlayNetworking.send(new HexInput(hex.ordinal()));
+            } else if(hex==Hex.THREAT && has("effect-"+hex) && targetGlow(game,false))mark("private-threat");
+        }
+        if(!owner && has("camera-HexTester") && !has("lens-b")){
+            check(!MemoryPlayback.isPlaying(),"A nearby lens pulled the spectator's camera");mark("private-camera");
+        }
+        String lensSignal=owner?"lens-a":"lens-b";
+        if(has(lensSignal) && !has("folio") && p.getMainHandItem().is(Echoes.LENS)){
+            if(!sent.contains("focus") && game.gui.screen()==null){
+                game.options.keyUse.setDown(true);
+                game.gameMode.useItem(p,InteractionHand.MAIN_HAND);
+                sent.add("focus");
+            }
+            if(sent.contains("focus") && !sent.contains("played")){
+                game.options.keyUse.setDown(true);
+                if(MemoryPlayback.isPlaying()){
+                    game.options.keyUse.setDown(false);
+                    mark("camera-"+name); sent.add("played");
+                }
+            }
+            if(!owner && sent.contains("played") && ++focused==15){
+                MemoryPlayback.dismiss();
+                check(!MemoryPlayback.isPlaying(),"Escape path did not release witness camera");mark("dismissed-"+name);
+            }
+        }
+        if(has("folio") && !has("folio-"+name)){
+            if(owner && game.gui.screen() instanceof BookViewScreen book){book.onClose();mark("folio-"+name);}
+            if(!owner){check(!(game.gui.screen() instanceof BookViewScreen),"Witness saw the owner's field notes");mark("private-folio");}
+        }
+        if(Boolean.getBoolean("afterhours.qa.atlas") && has("folio-HexTester") && !has("atlas-done")){
+            for(String site:atlasSites){
+                if(!has("site-"+site))continue;
+                if(owner && !has("watched-"+site) && p.getMainHandItem().is(Echoes.LENS)){
+                    if(MemoryPlayback.isPlaying() && MemoryPlayback.shot(0)!=null){
+                        game.options.keyUse.setDown(false);mark("watched-"+site);
+                    } else {
+                        game.options.keyUse.setDown(true);
+                        if(!p.isUsingItem())game.gameMode.useItem(p,InteractionHand.MAIN_HAND);
+                    }
+                } else if(!owner && has("watched-"+site) && !has("private-"+site)){
+                    check(!MemoryPlayback.isPlaying(),"Bystander camera changed at "+site);mark("private-"+site);
+                }
+            }
+        }
+        if(has("drill") && !has("drill-"+name)){
+            for(var at:BlockPos.betweenClosed(p.blockPosition().offset(-4,-2,-4),p.blockPosition().offset(4,2,4)))
+                if(game.level.getBlockState(at).is(Hexagens.DRILL)){mark("drill-"+name);break;}
+        }
+        if(has("drill") && owner && game.level.dimension().equals(Hexagens.VOID))mark("void-"+name);
+        if(owner && has("void-"+name) && game.level.dimension().equals(Level.OVERWORLD))mark("back-"+name);
+        if(owner && has("cutter") && p.getMainHandItem().is(Hexagens.COUNTERWEIGHT)){
+            if(sent.add("cutter"))ClientPlayNetworking.send(new CounterweightInput(p.getInventory().getSelectedSlot(),Counterweight.Mode.HOE.ordinal()));
+            if(Counterweight.mode(p.getMainHandItem())==Counterweight.Mode.HOE)mark("cutter-"+name);
+        }
+    }
+    private static boolean completed(Minecraft game,String quest){
+        return game.getConnection().getAdvancements().progress().entrySet().stream().anyMatch(e->
+                e.getKey().id().equals(Identifier.parse("afterhours_epochs:"+quest)) && e.getValue().isDone());
+    }
+    private static final java.util.List<String> atlasSites=java.util.stream.Stream.concat(
+            net.kyaulabs.relics.FieldNotes.SITES.keySet().stream().filter(s->!s.equals(net.kyaulabs.relics.FieldNotes.LIFT)),
+            java.util.stream.Stream.of(net.kyaulabs.relics.Meridian.ID)).toList();
+    private static String overlay(Minecraft game) throws ReflectiveOperationException {
+        Field field=Hud.class.getDeclaredField("overlayMessageString");field.setAccessible(true);
+        var text=(Component)field.get(game.gui.hud);return text==null?"":text.getString();
+    }
+    private static boolean targetGlow(Minecraft game,boolean expect){
+        for(var e:game.level.entitiesForRendering()) if(e.hasCustomName() && e.getCustomName().getString().equals("HexTestTarget"))
+            return game.shouldEntityAppearGlowing(e)==expect;
+        return false;
+    }
+}

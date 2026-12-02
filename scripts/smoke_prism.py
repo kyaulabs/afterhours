@@ -86,11 +86,13 @@ def write_args(path, args):
     path.write_text("\n".join('"' + str(arg) + '"' for arg in args), encoding="utf-8")
 
 
-def install_pack(archive_path, live, game, download_missing=False):
+def install_pack(archive_path, live, game, download_missing=False, side="client"):
     with ZipFile(archive_path) as archive:
         index = json.loads(archive.read("modrinth.index.json"))
         check_files(index, False)
         for entry in index["files"]:
+            if entry["env"][side] == "unsupported":
+                continue
             source = live / entry["path"]
             if not source.is_file() and download_missing:
                 source = cached_download(DIST / "smoke-cache" / entry["path"], entry["downloads"][0],
@@ -100,7 +102,7 @@ def install_pack(archive_path, live, game, download_missing=False):
             dest = game / entry["path"]
             dest.parent.mkdir(exist_ok=True, parents=True)
             shutil.copyfile(source, dest)
-        for prefix in ("overrides/", "client-overrides/"):
+        for prefix in ("overrides/", f"{side}-overrides/"):
             for name in archive.namelist():
                 if name.startswith(prefix) and not name.endswith("/"):
                     dest = (game / name.removeprefix(prefix)).resolve()

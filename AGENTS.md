@@ -106,6 +106,9 @@ Explicit user instructions for this task override the defaults below.
   Use a disposable single-player world, check the active renderer and settings, and
   let the test close its own client. Use the target display size for shader changes.
 - Verify the change and its impact. Complete required project checks.
+- Test changes to Epochs, Echoes and Hexagens in singleplayer and on a dedicated
+  server with two clients. Check what the owner and a bystander can see, earn
+  and control. For a Hex, exercise its ability and power draw in survival.
 - Reuse existing tests first. Add tests for real behavior and regression
   risks, not tests that mechanically repeat the implementation.
 - Temporary verification scripts need not become permanent test files.
