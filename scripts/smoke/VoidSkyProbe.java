@@ -10,6 +10,7 @@ public final class VoidSkyProbe {
             int samples = 0, black = 0, violet = 0, bright = 0;
             int[] row = new int[image.getWidth()];
             int[] verticalRun = new int[row.length], widestFace = new int[row.length];
+            int flank = Math.max(3, row.length / 260);
             for (int y = 0; y < image.getHeight() * 0.73; y += 3) {
                 image.getRGB(0, y, row.length, 1, row, 0, row.length);
                 int ribbonRun = 0;
@@ -31,7 +32,8 @@ public final class VoidSkyProbe {
                             belowHorizon |= y > image.getHeight() * 0.52;
                         }
                     } else ribbonRun = 0;
-                    if (Math.max(r, Math.max(g, b)) > 140) bright++;
+                    if (x >= flank && x + flank < row.length && Math.max(r, Math.max(g, b)) > 140
+                            && (row[x - flank] & 0xffffff) == 0 && (row[x + flank] & 0xffffff) == 0) bright++;
                 }
             }
             int broadColumns = 0;
