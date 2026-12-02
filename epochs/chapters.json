@@ -975,6 +975,21 @@
           "experience": 15
         },
         "structure": "goods_shed"
+      },
+      {
+        "id": "freight_overflow",
+        "title": "Fit the overflow outlet",
+        "story": "The foreman wrote KEEP on the copper drawer. Twice.",
+        "description": "Combine the three cans with a blue XNet connector. Filter the inlet. You can retrieve recent items from the outlet, but drained fluid and energy are gone.",
+        "icon": "trashcans:ultimate_trash_can",
+        "goal": {"craft": "trashcans:ultimate_trash_can"},
+        "materials": {
+          "trashcans:item_trash_can": 1,
+          "trashcans:energy_trash_can": 1,
+          "trashcans:liquid_trash_can": 1,
+          "xnet:connector_blue": 1
+        },
+        "reward": {"item": "minecraft:comparator", "count": 1}
       }
     ]
   },
@@ -1343,8 +1358,8 @@
       {
         "id": "counterweight",
         "title": "Assemble the Phase Cutter",
-        "story": "The latch clicks. A pick where the spade was.",
-        "description": "Fit the four finished harvesting tools to one frame. Hold the tool-wheel key and release over a head. Every head digs. Matching the block cuts six times faster for 24 E.",
+        "story": "The pick throws sparks. The spade stays cold.",
+        "description": "Fit the four finished harvesting tools to one shaft. Hold the tool-wheel key and release over a mode. The working edge lights up. Match it to the block to cut six times faster for 24 E.",
         "icon": "hexagens:counterweight",
         "goal": {
           "craft": "hexagens:counterweight"

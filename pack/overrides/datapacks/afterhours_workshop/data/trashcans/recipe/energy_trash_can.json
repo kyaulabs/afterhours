@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "trashcans:item_trash_can",
+    "techreborn:red_cell_battery",
+    "techreborn:electronic_circuit"
+  ],
+  "result": {
+    "id": "trashcans:energy_trash_can"
+  }
+}

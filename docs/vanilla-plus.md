@@ -24,6 +24,9 @@ The reference machine has a Ryzen 7 3700X, 64 GiB of RAM, and a GeForce RTX 5070
 | Unbound Third Person, Third Person Nametags | The Survival camera starts four blocks back, keeps the front view in the camera cycle, and leaves combat lock-on off. Nametags use the mod’s defaults. |
 | Jade | Show block and entity information at 85% scale. Hide duplicate mod-name lines in item tooltips. |
 | Just Enough Items, MezzConfig | Limit the ingredient list to six columns and automatically hide unnecessary navigation. MezzConfig uses its default client profile. |
+| Just Enough Resources | Open JEI to look up mob drops and chest loot. In singleplayer, its villager pages read the trade tables loaded by your world. Multiplayer trade listings depend on the registries supplied by the server. [Fabric build](https://modrinth.com/mod/just-enough-resources-jer/version/jzYv1Xr9) |
+| Immersive UI | Inventory items respond when you pick them up or move them between slots. Screen shake is off so the inventory stays still as you read. [Fabric build](https://modrinth.com/mod/immersive-ui/version/DSzQfCJh) |
+| Neruina | Neruina suspends ticking objects that throw errors and alerts operators. Automatic killing is off, so an operator can inspect the object before deciding how to recover it. [Fabric build](https://modrinth.com/mod/neruina/version/R4j8DpFN) |
 | Enchantment Descriptions, PrickleMC | Hold Shift to read descriptions. Prickle reads the supplied settings. |
 | Mod Menu | Exclude libraries and child modules from the displayed count and hide the update badge. |
 | Fabric API, Placeholder API | Use the versions pinned in the manifest. Their dependent mods supply the player-facing behavior. |

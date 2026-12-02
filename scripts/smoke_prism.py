@@ -233,7 +233,8 @@ def run(args, tmp):
         return
     world_markers = () if args.journal_only else ("AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain")
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
-                   "AFTERHOURS_JOURNAL_OK", *world_markers, "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
+                   "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_JER_TRADES_OK", "AFTERHOURS_OVERFLOW_OK",
+                   *world_markers, "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
             raise ValueError(f"Missing {marker!r} in {log}")

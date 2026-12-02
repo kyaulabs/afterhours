@@ -54,6 +54,10 @@ Each suit piece starts with an empty 8,000 E cell. The suit draws from all worn 
 
 Pack a crossing rig, survey sight and diamond pick for the first bore. Set the auger on bottom-layer bedrock in the middle of a flat 3×3 floor with two blocks of headroom. After 32 seconds, step inside the gold ring. From the Voidstone landing, use the sight to locate an island and fire the rig in midair to cross the gap. Infinity Ore runs through the islands. A diamond pick or better frees one blue-violet Infinity Crystal. Silk Touch lifts the ore block whole. The near-black host stone also takes a diamond pick. Smelt Voidstone into Refined Voidstone for obsidian-strength construction. Once Recall is fitted, bound and enabled, the wheel sets aside 600 E for the trip home. Click the reserve label to release that energy. The rack needs two clear blocks overhead for your return.
 
+## Workshop overflow
+
+After your first iron pick, fit a hopper into an iron grate to discard surplus items. The generator unlocks an energy sink that uses a Tech Reborn battery and circuit. At the switchboard, an Ala tank and two copper plates convert an item can into a fluid drain. Combine one of each can with a blue XNet connector for the freight yard’s universal outlet. Filter the inlet. Its screen can return recently discarded items. [Trash Cans](https://modrinth.com/mod/trash-cans/version/WMwupD6j)
+
 ## Infinitum forge
 
 One Infinity Crystal yields two Infinity Dust in a Tech Reborn grinder. An alloy smelter combines one dust with one tungstensteel ingot to cast one Infinitum Ingot. The journal opens this workshop after you harvest your first crystal.
@@ -68,7 +72,7 @@ Fit an Infinitum Ingot, two crystals and a Hex Cell to a netherite tool or sword
 | Infinity Hoe | Tills up to two more blocks ahead of you at 32 E each. |
 | Echoes of the Infinite | A full standing hit deals 40 damage. Tap **Y** to reach 60 for 4 E/t. The blade takes the larger bonus from a plunge or a head-on charge. Tap again or stow it to switch off. Right-click raises your shield. |
 | Arc of the Infinite | An electrified composite bow. At full draw and close range, an ordinary arrow hits for 36 damage before criticals. An 80 E charge doubles the hit and marks the target for ten seconds. Arrows lose speed over distance. |
-| Phase Cutter | Combine the four finished harvesting tools, two Infinitum Ingots and a High Output Regulator. Hold **Y**, point at a head and release. The grip stays put as the working head changes. All heads harvest at netherite speed. A charged, matching head cuts six times faster for 24 E. |
+| Phase Cutter | Combine the four finished harvesting tools, two Infinitum Ingots and a High Output Regulator. The pick and axe share one end. The other carries the spade and folds out into a hoe. Hold **Y** and release over a mode to light its edge. Every mode harvests at netherite speed. A charged, matching edge cuts six times faster for 24 E. |
 
 Use an Infinity Battery on a floor charging station to dock it. The station charges worn armor first, then sends any of its remaining 128 E/t to the battery. Take the battery back with an empty hand. At 256,000 E it becomes a reserve for worn Hexagens. Carry it in your inventory or offhand. The suit draws its own cells first, then uses the reserve until empty.
 

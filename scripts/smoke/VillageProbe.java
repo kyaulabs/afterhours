@@ -38,6 +38,11 @@ class VillageProbe {
     private final ServerLevel level;
     private final ServerPlayer player;
     private final EpochProbe workshop;
+    static final String CAN="trashcans:";
+    static final String[] ITEM_BIN={"iron_bars","","iron_bars","iron_ingot","hopper","iron_ingot","","iron_ingot",""};
+    static final String[] ENERGY_BIN={CAN+"item_trash_can","techreborn:red_cell_battery","techreborn:electronic_circuit"};
+    private static final String[] DRAIN={CAN+"item_trash_can","alaindustrial:fluid_tank",EP+"copper_plate",EP+"copper_plate"};
+    private static final String[] OUTLET={CAN+"item_trash_can",CAN+"liquid_trash_can",CAN+"energy_trash_can","xnet:connector_blue"};
 
     VillageProbe(ServerLevel level, ServerPlayer player, EpochProbe workshop) {
         this.level = level;
@@ -46,6 +51,10 @@ class VillageProbe {
     }
 
     void checkEarlyGates() {
+        workshop.grid(null,3,ITEM_BIN);
+        workshop.grid(null,3,ENERGY_BIN);
+        workshop.grid(null,2,DRAIN);
+        workshop.grid(null,2,OUTLET);
         if (level.getServer().getRecipeManager().getRecipes().stream().anyMatch(
                 r -> r.id().identifier().toString().equals("copperrails:powered_rail")))
             throw new IllegalStateException("Duplicate powered rail yield still registered");
@@ -219,6 +228,23 @@ class VillageProbe {
             workshop.expect("copper_receipt", load == 8);
             if (load == 7) receiving.setItem(0, last);
         }
+        workshop.grid(CAN+"liquid_trash_can",2,DRAIN);
+        workshop.expect("freight_overflow",false);
+        workshop.grid(CAN+"ultimate_trash_can",2,OUTLET);
+        workshop.expect("freight_overflow",true);
+        // The original four recipes must stay replaced even after every output unlocks.
+        for(String core : new String[]{"chest","bucket","redstone"})
+            workshop.grid(null,3,"stone","stone","stone","cobblestone",core,"cobblestone","cobblestone","cobblestone","cobblestone");
+        workshop.grid(null,3,CAN+"item_trash_can",CAN+"liquid_trash_can",CAN+"energy_trash_can");
+        var outlet=store.above(2);
+        workshop.placeItem(CAN+"ultimate_trash_can",outlet);
+        var sink=EnergyStorage.SIDED.find(level,outlet,net.minecraft.core.Direction.UP);
+        try(var tx=Transaction.openOuter()){
+            if(sink==null || sink.insert(137,tx)!=137 || sink.extract(1,tx)!=0)
+                throw new IllegalStateException("Universal outlet must accept Fabric E and supply none");
+            tx.commit();
+        }
+        System.out.println("AFTERHOURS_OVERFLOW_OK four recipe gates and universal energy sink");
     }
 
     private void programFreightChannel(TileEntityController xnet, BlockPos chest, BlockPos store) {

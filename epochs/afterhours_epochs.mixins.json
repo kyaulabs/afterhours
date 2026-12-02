@@ -17,7 +17,7 @@
     "XNetUpgradeMixin"
   ],
   "client": [
-    "BlueprintPartsMixin", "JournalDialogMixin", "WorkshopArrivalMixin",
+    "BlueprintPartsMixin", "JerTradesMixin", "JerTradeLootMixin", "JournalDialogMixin", "WorkshopArrivalMixin",
     "WorkshopButtonMixin", "WorkshopMessageMixin", "WorkshopReloadMixin", "WorkshopTitleMixin"
   ],
   "injectors": {

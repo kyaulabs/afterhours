@@ -51,7 +51,7 @@ final class MachinedModel {
                     var material = baker.materials().resolveSlot(slots,facet.material,name);
                     int light = switch (facet.material) {
                         case "borer_ice", "borer_glass", "pad_lamp", "cyan", "ore_cyan", "ore_ice" -> 15;
-                        case "ore_amethyst", "ore_azure" -> 13;
+                        case "ore_amethyst", "ore_azure", "phase_edge" -> 13;
                         case "pad_glass" -> 7;
                         case "violet" -> 8;
                         case "borer_crystal" -> 13;

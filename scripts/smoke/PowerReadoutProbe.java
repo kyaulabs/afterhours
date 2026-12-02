@@ -10,6 +10,8 @@ final class PowerReadoutProbe {
         String sheet=Component.translatable("blueprint.alaindustrial.ui.title_block").getString();
         if (!sheet.equals("ENGINEERING")) throw new IllegalStateException("Blueprint title block: "+sheet);
         var xnet=Component.translatable("message.xnet.connector.info").getString();
+        var outlet=Component.translatable("trashcans.gui.energy_trash_can.value").getString();
+        if (!outlet.equals("Max $number$ E/t")) throw new IllegalStateException("Trash Cans rate: "+outlet);
         var flow=Component.translatable("tooltip.alaindustrial.network_analyzer.flow",12,9).getString();
         if(!xnet.contains("Max E") || !flow.contains("12 E/t") || !flow.contains("9 E/t"))
             throw new IllegalStateException("Unconverted power readout: "+xnet+" / "+flow);
