@@ -118,7 +118,7 @@ public final class Hexagens implements ModInitializer {
                 if(player instanceof ServerPlayer p && level.mayInteract(p,hit.getBlockPos())) {
                     var held=p.getItemInHand(hand);
                     if (held.getItem() instanceof EnergyGear && !(held.getItem() instanceof HexArmor) && level.getBlockEntity(hit.getBlockPos()) instanceof HexCharger.Buffer buffer)
-                        buffer.chargeTool(p,held);
+                        buffer.chargeTool(held);
                     else HexSuit.service(p,hand,hit.getBlockPos());
                 }
                 return InteractionResult.SUCCESS;

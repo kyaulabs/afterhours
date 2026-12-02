@@ -62,9 +62,12 @@ def probe_jar(tmp, jdk, cp, game):
     return target
 
 
-def launch(stack, jdk, cwd, args, log):
+def launch(stack, jdk, cwd, args, log, *, client=False):
     write_args(cwd / "qa-launch.args", args)
     output = stack.enter_context(log.open("wb"))
+    if client:
+        from qa_desktop import isolated_client
+        return stack.enter_context(isolated_client([jdk / "javaw.exe", "@qa-launch.args"], cwd, output))
     proc = subprocess.Popen([jdk / "java.exe", "@qa-launch.args"], stdin=subprocess.PIPE,
                             cwd=cwd, stdout=output, stderr=subprocess.STDOUT)
     def close():
@@ -156,7 +159,7 @@ def run(instance, tmp, dedicated, atlas, modules_only):
                     "-cp", cp, "net.fabricmc.loader.impl.launch.knot.KnotClient", "--username", name,
                     "--uuid", f"0000000000004000800000000000000{i+1}", "--accessToken", "0", "--version", deps["minecraft"],
                     "--gameDir", game.as_posix(), "--assetsDir", (prism / "assets").as_posix(), "--assetIndex", assets,
-                    "--width", "960" if i == 0 else "720", "--height", "540" if i == 0 else "405"], log)
+                    "--width", "960" if i == 0 else "720", "--height", "540" if i == 0 else "405"], log, client=True)
             wait_for(lambda: (signals / "passed").is_file(), processes, 1500 if atlas else 510, signals)
             for name in players:
                 if processes[name].wait(40):
@@ -167,7 +170,8 @@ def run(instance, tmp, dedicated, atlas, modules_only):
                 if proc.wait(60):
                     raise RuntimeError("Dedicated server did not save and stop cleanly")
         if phase != "reload":
-            for view in ("inventory", "hotbar"):
+            previews = [kind + state for kind in ("", "armor-", "battery-") for state in ("empty", "half", "full")]
+            for view in ("inventory", "hotbar", *previews):
                 shutil.copyfile(games[players[0]] / "screenshots" / f"energy-bars-{view}.png",
                                 DIST / f"energy-bars-{mode}-{view}.png")
         print(f"Passed {mode} {phase}", flush=True)

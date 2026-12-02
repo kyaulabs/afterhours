@@ -25,6 +25,7 @@ final class EquipmentPowerTrial {
     static final List<EquipmentSlot> SLOTS=List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET);
     static final int[] HAND_CHARGE={64000,48000,32000,16000,1,0,63999};
     static final int[] ARMOR_CHARGE={0,2000,4000,8000};
+    static final int[] PREVIEW_SLOTS={18,27,21};
 
     private static ItemStack tool(String name){
         return BuiltInRegistries.ITEM.getOptional(Hexagens.id(name)).orElseThrow().getDefaultInstance();
@@ -135,6 +136,15 @@ final class EquipmentPowerTrial {
         for(int i=0;i<TOOLS.size();i++){
             var stack=tool(TOOLS.get(i));((EnergyGear)stack.getItem()).setStoredEnergy(stack,HAND_CHARGE[i]);
             p.getInventory().setItem(i,stack);p.getInventory().setItem(9+i,stack.copy());
+        }
+        var previews=List.of(pick,new ItemStack(Hexagens.SUIT.get(EquipmentSlot.CHEST)),new ItemStack(Hexagens.BATTERY));
+        for(int row=0;row<previews.size();row++){
+            for(int step=0;step<3;step++){
+                var sample=previews.get(row).copy();
+                var cell=(InfinityPower)sample.getItem();
+                cell.setStoredEnergy(sample,cell.getEnergyCapacity(sample)*step/2);
+                p.getInventory().setItem(PREVIEW_SLOTS[row]+step,sample);
+            }
         }
         for(int i=0;i<SLOTS.size();i++){
             var slot=SLOTS.get(i);var stack=new ItemStack(Hexagens.SUIT.get(slot));((HexArmor)stack.getItem()).setStoredEnergy(stack,ARMOR_CHARGE[i]);

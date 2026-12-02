@@ -138,6 +138,7 @@ public final class HexSuit {
                 }
             }
         }
-        Hexagens.say(p,received == 0 ? "Wear the suit and connect a powered output to the rack." : "Transferred " + received + " E. Suit charge " + charge(p) + " E.");
+        if (received == 0 && (room(p)>0 || Hexagens.SUIT.keySet().stream().allMatch(slot -> piece(p,slot).isEmpty())))
+            Hexagens.say(p,"Wear the suit and connect a powered output to the rack.");
     }
 }

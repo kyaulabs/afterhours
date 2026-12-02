@@ -14,6 +14,7 @@ import net.minecraft.client.*;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.screens.*;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.BlockPos;
@@ -92,16 +93,35 @@ public final class SessionClient implements ClientModInitializer {
             game.gui.toastManager().clear();
             game.gui.hud.clearTitles();
             game.gui.hud.getChat().clearMessages(false);
-            if(chargeViewTicks==1)game.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(p));
-            if(chargeViewTicks<=15 && game.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen screen){
-                var window=game.getWindow();
-                game.mouseHandler.onMove(window.handle(),(screen.width/2.0-52)*window.getScreenWidth()/screen.width,
-                        (screen.height/2.0-46)*window.getScreenHeight()/screen.height,0,0);
+            check(!overlay(game).endsWith(" E"),"Charging rack printed energy above the hotbar: "+overlay(game));
+            if(chargeViewTicks==1)game.gui.setScreen(new InventoryScreen(p));
+            if(game.gui.screen() instanceof InventoryScreen screen){
+                int left=(screen.width-176)/2, top=(screen.height-166)/2;
+                if(chargeViewTicks==2)point(game,screen,left+36,top+36);
+                if(chargeViewTicks>=16 && chargeViewTicks<=150){
+                    int sample=(chargeViewTicks-16)/15;
+                    int row=sample/3, step=sample%3;
+                    var slot=screen.getMenu().getSlot(EquipmentPowerTrial.PREVIEW_SLOTS[row]+step);
+                    if(chargeViewTicks%15==1)point(game,screen,left+slot.x+8,top+slot.y+8);
+                    if(chargeViewTicks%15==0){
+                        var stack=slot.getItem();
+                        int capacity=java.util.List.of(64000,8000,256000).get(row);
+                        String expected=String.format(java.util.Locale.ROOT,"%,d / %,d E  (%d%%)",capacity*step/2,capacity,step*50);
+                        var tooltip=stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(game.level),p,net.minecraft.world.item.TooltipFlag.NORMAL);
+                        check(tooltip.stream().anyMatch(line->line.getString().contains(expected)),"Unexpected charge tooltip: "+tooltip);
+                        check(stack.getBarWidth()==java.util.List.of(0,7,13).get(step),"Incorrect bar on "+stack);
+                        chargeShot(game,java.util.List.of("","armor-","battery-").get(row)+java.util.List.of("empty","half","full").get(step));
+                    }
+                }
             }
             if(chargeViewTicks==15)chargeShot(game,"inventory");
-            if(chargeViewTicks==21)game.gui.setScreen(null);
-            if(chargeViewTicks==35)chargeShot(game,"hotbar");
-            if(chargeViewTicks==45)mark("charge-bars-seen");
+            if(chargeViewTicks==151){game.gui.setScreen(null);p.getInventory().setSelectedSlot(1);}
+            if(chargeViewTicks==155)p.getInventory().setSelectedSlot(0);
+            if(chargeViewTicks==165){
+                check(highlightTime(game)>0 && p.getMainHandItem().getHoverName().getString().equals("Infinity Pickaxe"),"Missing native pickaxe name");
+                chargeShot(game,"hotbar");
+            }
+            if(chargeViewTicks>165 && highlightTime(game)==0)mark("charge-bars-seen");
             return;
         }
         if(owner && has("fall-brake") && !has("fall-braked") && !p.onGround()
@@ -196,6 +216,15 @@ public final class SessionClient implements ClientModInitializer {
     }
     private static void chargeShot(Minecraft game,String view){
         Screenshot.grab(game.gameDirectory,"energy-bars-"+view+".png",game.gameRenderer.mainRenderTarget(),1,c->{});
+    }
+    private static void point(Minecraft game,InventoryScreen screen,int x,int y){
+        var window=game.getWindow();
+        game.mouseHandler.onMove(window.handle(),x*window.getScreenWidth()/(double)screen.width,
+                y*window.getScreenHeight()/(double)screen.height,0,0);
+    }
+    private static int highlightTime(Minecraft game) throws ReflectiveOperationException {
+        var timer=Hud.class.getDeclaredField("toolHighlightTimer");timer.setAccessible(true);
+        return timer.getInt(game.gui.hud);
     }
     private static final java.util.List<String> atlasSites=java.util.stream.Stream.concat(
             net.kyaulabs.relics.FieldNotes.SITES.keySet().stream().filter(s->!s.equals(net.kyaulabs.relics.FieldNotes.LIFT)),

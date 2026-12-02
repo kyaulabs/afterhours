@@ -187,9 +187,11 @@ def run(args, tmp):
     log = DIST / ("hexagens-smoke.log" if args.hexagens_only else f"menu-{args.size}.log" if args.menu_only else "journal-smoke.log" if args.journal_only else "smoke.log")
     run_log = tmp / "smoke.log"
     try:
-        with run_log.open("wb") as output:
-            subprocess.run([jdk / "javaw.exe", "@launch.args"], cwd=game, stdout=output,
-                           stderr=subprocess.STDOUT, timeout=300 if args.menu_only else 1500, check=True)
+        from qa_desktop import isolated_client
+        with run_log.open("wb") as output, isolated_client([jdk / "javaw.exe", "@launch.args"], game, output) as client:
+            status = client.wait(300 if args.menu_only else 1500)
+            if status:
+                raise RuntimeError(f"Minecraft exited with {status}. See {log}")
         result = run_log.read_text(encoding="utf-8", errors="replace")
     finally:
         run_log.replace(log)

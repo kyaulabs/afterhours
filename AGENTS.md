@@ -102,6 +102,9 @@ Explicit user instructions for this task override the defaults below.
   Verify locked and unlocked outcomes in game before merging a progression change.
 
 - Automate Minecraft checks when mods, world generation, graphics or pack settings change.
+  Run automated clients on a private Windows desktop. Keep test hover events
+  inside Minecraft and use screenshots for review. Keep the user's desktop,
+  mouse position and keyboard focus under their control.
   Build the archive and run `scripts/smoke_prism.py` against a cached Prism instance.
   Use a disposable single-player world, check the active renderer and settings, and
   let the test close its own client. Use the target display size for shader changes.
