@@ -1342,8 +1342,8 @@
       },
       {
         "id": "counterweight",
-        "title": "Balance Counterweight",
-        "story": "Pick in one hand, spade in the other. One handle between them.",
+        "title": "Assemble the Phase Cutter",
+        "story": "The latch clicks. A pick where the spade was.",
         "description": "Fit the four finished harvesting tools to one frame. Hold the tool-wheel key and release over a head. Every head digs. Matching the block cuts six times faster for 24 E.",
         "icon": "hexagens:counterweight",
         "goal": {

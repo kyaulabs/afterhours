@@ -9,6 +9,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.*;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
@@ -37,7 +40,12 @@ public final class Counterweight extends Item implements InfinityPower {
         public Component label() { return Component.translatable("mode.hexagens."+key); }
     }
 
-    Counterweight(Properties properties) { super(properties.stacksTo(1)); }
+    Counterweight(Properties properties) {
+        super(properties.stacksTo(1).component(DataComponents.LORE,InfinityPower.lore("counterweight")).attributes(ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE,new AttributeModifier(BASE_ATTACK_DAMAGE_ID,35,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED,new AttributeModifier(BASE_ATTACK_SPEED_ID,-2.4,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
+                .build()));
+    }
 
     public static Mode mode(ItemStack stack) {
         var model=stack.get(DataComponents.ITEM_MODEL);

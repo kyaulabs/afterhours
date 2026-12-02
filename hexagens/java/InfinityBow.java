@@ -8,15 +8,23 @@ import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 final class InfinityBow extends BowItem implements InfinityPower {
-    InfinityBow(Properties p){super(p.durability(384).component(DataComponents.UNBREAKABLE,Unit.INSTANCE));}
+    InfinityBow(Properties p){super(p.durability(384).enchantable(1).component(DataComponents.UNBREAKABLE,Unit.INSTANCE)
+            .component(DataComponents.LORE,InfinityPower.lore("infinity_bow")));}
     @Override protected Projectile createProjectile(Level world,LivingEntity archer,ItemStack bow,ItemStack ammo,boolean critical) {
         var shot=super.createProjectile(world,archer,bow,ammo,critical);
-        if (shot instanceof Arrow arrow && tryUseEnergy(bow,80)) arrow.addEffect(new MobEffectInstance(MobEffects.GLOWING,200));
+        if (shot instanceof AbstractArrow arrow) {
+            boolean powered=tryUseEnergy(bow,80);
+            arrow.setBaseDamage(powered?24:12);
+            if (powered && world instanceof net.minecraft.server.level.ServerLevel server)
+                server.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,shot.getX(),shot.getY(),shot.getZ(),6,.13,.1,.13,.12);
+            if (powered && arrow instanceof Arrow tipped) tipped.addEffect(new MobEffectInstance(MobEffects.GLOWING,200));
+        }
         return shot;
     }
     @Override public boolean isBarVisible(ItemStack stack){return true;}

@@ -66,9 +66,9 @@ Fit an Infinitum Ingot, two crystals and a Hex Cell to a netherite tool or sword
 | Infinity Axe | Cuts up to eleven more connected logs of the same kind within reach at 32 E per log. |
 | Infinity Shovel | Widens a cut one block to either side at 32 E per extra block. |
 | Infinity Hoe | Tills up to two more blocks ahead of you at 32 E each. |
-| Infinity Sword | Tap **Y** to energize the blade. It deals 1.5× melee damage and draws 4 E/t while held. Tap again or stow it to switch off. Right-click still raises your shield. |
-| Infinity Bow | Spends 80 E to outline a target struck by an ordinary or tipped arrow for ten seconds. It uses arrows from your inventory. |
-| Counterweight | Combine the four finished harvesting tools, two Infinitum Ingots and a High Output Regulator. Hold **Y**, point at a head and release. All heads harvest at netherite speed. A charged, matching head cuts six times faster for 24 E. |
+| Echoes of the Infinite | A full standing hit deals 40 damage. Tap **Y** to reach 60 for 4 E/t. The blade takes the larger bonus from a plunge or a head-on charge. Tap again or stow it to switch off. Right-click raises your shield. |
+| Arc of the Infinite | An electrified composite bow. At full draw and close range, an ordinary arrow hits for 36 damage before criticals. An 80 E charge doubles the hit and marks the target for ten seconds. Arrows lose speed over distance. |
+| Phase Cutter | Combine the four finished harvesting tools, two Infinitum Ingots and a High Output Regulator. Hold **Y**, point at a head and release. The grip stays put as the working head changes. All heads harvest at netherite speed. A charged, matching head cuts six times faster for 24 E. |
 
 Use an Infinity Battery on a floor charging station to dock it. The station charges worn armor first, then sends any of its remaining 128 E/t to the battery. Take the battery back with an empty hand. At 256,000 E it becomes a reserve for worn Hexagens. Carry it in your inventory or offhand. The suit draws its own cells first, then uses the reserve until empty.
 

@@ -55,7 +55,13 @@ def build_hexagens(root):
              "scale":.05,"fallback":item_model("infinity_bow_pulling_0"),"entries":[{"threshold":t,"model":item_model("infinity_bow_pulling_"+str(i))}
              for i,t in enumerate((.65,.9),1)]}}})
     names.update({"mode.hexagens."+kind:kind.title() for kind in TOOLS})
-    names.update({"key.hexagens.counterweight":"Counterweight wheel / energize sword",
+    names.update({"item.hexagens.counterweight":"Phase Cutter",
+                  "item.hexagens.infinity_sword":"Echoes of the Infinite",
+                  "item.hexagens.infinity_bow":"Arc of the Infinite",
+                  "lore.hexagens.counterweight":"Even deepslate has a grain.",
+                  "lore.hexagens.infinity_sword":"Below the last layer, the strike rings out again.",
+                  "lore.hexagens.infinity_bow":"The arrow lands. A heartbeat later, thunder.",
+                  "key.hexagens.counterweight":"Phase Cutter wheel / energize sword",
                   "tooltip.hexagens.counterweight.mode":"%s head",
                   "tooltip.hexagens.infinity_pickaxe":"Follows a vein · %s per extra ore",
                   "tooltip.hexagens.infinity_axe":"Fells connected logs · %s per extra log",
@@ -126,6 +132,8 @@ def build_hexagens(root):
                  "ingredients":[{"ingredient":item} for item in ingredients],"outputs":[{"id":"hexagens:"+name,"count":count}],
                  "power":power,"time":time})
     resource("data/c/tags/block/ores",{"replace":False,"values":["hexagens:infinity_ore"]})
+    for tag,tool in [("swords","sword"),("enchantable/bow","bow"),("axes","axe"),("hoes","hoe"),("pickaxes","pickaxe"),("shovels","shovel")]:
+        resource("data/minecraft/tags/item/"+tag,{"replace":False,"values":["hexagens:infinity_"+tool]})
     reg = "hexagens:regulator"
     cell = "hexagens:hex_cell"
     recipes = {
