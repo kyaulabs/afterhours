@@ -13,7 +13,17 @@ public final class BorePortal extends Block {
     static BlockPos paired(ServerLevel surface,BlockPos bed){return new BlockPos(bed.getX(),96+bed.getY()-surface.getMinY(),bed.getZ());}
     static boolean canPair(ServerLevel surface,BlockPos bed){
         var v=surface.getServer().getLevel(Hexagens.VOID); if(v==null)return false;
-        var p=paired(surface,bed);return v.isEmptyBlock(p) && v.isEmptyBlock(p.above()) && v.isEmptyBlock(p.above(2));
+        var p=paired(surface,bed);
+        if(!v.isEmptyBlock(p) || !v.isEmptyBlock(p.above()) || !v.isEmptyBlock(p.above(2)))return false;
+        for(int x=-4;x<=4;x++)for(int z=-4;z<=4;z++){
+            int r=x*x+z*z;
+            if(r>17)continue;
+            for(int d=0;d<1+(17-r)/6;d++){
+                var state=v.getBlockState(p.offset(x,-d,z));
+                if(!state.isAir() && !state.is(Hexagens.VOIDSTONE))return false;
+            }
+        }
+        return true;
     }
     static boolean pair(ServerLevel surface,BlockPos bed) {
         if(!canPair(surface,bed))return false;

@@ -198,6 +198,10 @@ def run(args, tmp):
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
     if args.hexagens_only:
+        if "-Dafterhours.showHexes=true" in (args.jvm_arg or []):
+            shown=set(re.findall(r"AFTERHOURS_HEX_TOOLTIP (\w+)",result))
+            if len(shown)!=25 or any(not (game/"screenshots"/f"hexagen-tooltip-{item}.png").is_file() for item in shown):
+                raise ValueError(f"Incomplete Hex workbench gallery in {log}")
         if re.search(r"Failed to load palette image hexagens:|Missing texture(?:s| references)? in model hexagens:|Unable to load model[^\n]*hexagens:", result, re.I):
             raise ValueError(f"Missing Hexagens block textures in {log}")
         for marker in ["AFTERHOURS_HEXAGENS_OK", "AFTERHOURS_BORER_OPEN elapsed_ticks=640",

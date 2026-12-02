@@ -138,6 +138,7 @@ public final class HexagenProbe implements ClientModInitializer {
             var p=server.getPlayerList().getPlayers().getFirst();
             try {
                 if(stage==0 && ++ticks==50) {
+                    check(p.isAlive() && !p.isInWall(),"Unsafe natural Overworld spawn at "+p.position());
                     check(server.getLevel(Hexagens.VOID)!=null,"Void missing");
                     p.setGameMode(GameType.SURVIVAL);
                     var w=server.overworld(); bench=p.blockPosition().above(9);
@@ -163,13 +164,20 @@ public final class HexagenProbe implements ClientModInitializer {
                     } else stage=35;
                 } else if(stage==35){
                     var w=p.level();
-                    bed=new BlockPos(bench.getX(),w.getMinY()+2,bench.getZ());
+                    // Regression site from the survival camera's first suffocation report.
+                    bed=new BlockPos(-38,w.getMinY()+2,57);
                     bore=new BoreProbe(p,bed);
                     p.setItemInHand(HAND,stack("hexagens:bedrock_borer"));
                     check(!use(p,bed).consumesAction(),"Early Borer accepted");
                     grant(server,p,"afterhours_epochs:reactor_controls");
+                    var far=server.getLevel(Hexagens.VOID);
+                    var rim=new BlockPos(bed.getX()+2,96+bed.getY()-w.getMinY(),bed.getZ());
+                    far.setBlockAndUpdate(rim,Hexagens.ORE.defaultBlockState());
+                    check(!use(p,bed).consumesAction() && !p.getMainHandItem().isEmpty(),"Borer accepted an occupied landing");
+                    far.removeBlock(rim,false);
                     clientTicks=0;stage=15;
                 } else if(stage==16) {
+                    bore.clearCamera(p);
                     check(p.gameMode.useItemOn(p,p.level(),p.getMainHandItem(),HAND,hit(bed)).consumesAction()
                             && p.getMainHandItem().isEmpty(),"Borer placement or consumption");
                     bore.placed(p);

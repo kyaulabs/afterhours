@@ -28,10 +28,16 @@ final class BoreProbe {
     BoreProbe(ServerPlayer p, BlockPos bed) {
         this.bed = bed;
         var level = p.level();
-        for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) {
+        // Seal the room before excavation so loose gravel or a neighboring aquifer
+        // cannot refill the camera position as the natural chunks start ticking.
+        for (int x=-6;x<=6;x++) for (int z=-6;z<=6;z++) {
             level.setBlockAndUpdate(bed.offset(x,0,z), Blocks.DEEPSLATE.defaultBlockState());
-            for (int y=1; y<=5; y++) level.removeBlock(bed.offset(x,y,z), false);
+            level.setBlockAndUpdate(bed.offset(x,6,z), Blocks.DEEPSLATE.defaultBlockState());
+            if(Math.abs(x)==6 || Math.abs(z)==6)
+                for(int y=1;y<=5;y++) level.setBlockAndUpdate(bed.offset(x,y,z),Blocks.DEEPSLATE.defaultBlockState());
         }
+        for(int y=5;y>=1;y--) for(int x=-5;x<=5;x++) for(int z=-5;z<=5;z++)
+            level.setBlockAndUpdate(bed.offset(x,y,z),Blocks.AIR.defaultBlockState());
         level.setBlockAndUpdate(bed, Blocks.BEDROCK.defaultBlockState());
         for (int x : new int[]{-3,3}) for (int z : new int[]{-2,2})
             level.setBlockAndUpdate(bed.offset(x,0,z), Blocks.OCHRE_FROGLIGHT.defaultBlockState());
@@ -41,6 +47,7 @@ final class BoreProbe {
         cook.setItem(0, new ItemStack(Hexagens.VOIDSTONE));
         cook.setItem(1, new ItemStack(Items.COAL));
         frame(p, bed.getX()+1.49, bed.getY()+1, bed.getZ()-2.65, Vec3.atCenterOf(bed.above()).add(0,.27,0));
+        clearCamera(p);
     }
 
     void placed(ServerPlayer p) {
@@ -49,6 +56,7 @@ final class BoreProbe {
     }
 
     boolean open(ServerPlayer p) {
+        clearCamera(p);
         var w=p.level();
         long age=w.getGameTime()-placedAt;
         if(age==180)
@@ -64,6 +72,13 @@ final class BoreProbe {
         check(w.getBlockState(bed).is(Hexagens.PORTAL) && w.isEmptyBlock(bed.above()),"Bore failed to break through at tick "+age);
         System.out.println("AFTERHOURS_BORER_OPEN elapsed_ticks="+age);
         return true;
+    }
+
+    void clearCamera(ServerPlayer p) {
+        var w=p.level();
+        BlockPos eye=BlockPos.containing(p.getEyePosition());
+        check(p.isAlive() && !p.isInWall() && w.getBlockState(eye).isAir() && w.noCollision(p,p.getBoundingBox()),
+                "Unsafe bore camera "+p.position()+" feet="+w.getBlockState(p.blockPosition())+" head="+w.getBlockState(eye));
     }
 
     void checkLanding(ServerPlayer p) {

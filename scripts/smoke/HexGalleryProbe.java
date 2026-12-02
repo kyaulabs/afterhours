@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 /** Hover the real, server-populated workbench slots, using only the QA game's input handler. */
 final class HexGalleryProbe {
     static final boolean ENABLED = Boolean.getBoolean("afterhours.showHexes");
+    private static final int HOLD_TICKS=Math.max(30,Integer.getInteger("afterhours.galleryTicks",110));
     private static final List<EquipmentSlot> ARMOR = List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET);
     private final List<Integer> slots = new ArrayList<>();
     private int ticks;
@@ -31,7 +32,7 @@ final class HexGalleryProbe {
     boolean tick(Minecraft game) {
         if (!(game.gui.screen() instanceof AbstractContainerScreen<?> screen)
                 || !(screen.getMenu() instanceof ChestMenu bench)) return false;
-        int slotId=slots.get(ticks/110);
+        int slotId=slots.get(ticks/HOLD_TICKS);
         var slot=bench.getSlot(slotId);
         var stack=slot.getItem();
         if (stack.isEmpty()) {
@@ -44,11 +45,11 @@ final class HexGalleryProbe {
         int x=(screen.width-176)/2+slot.x+8, y=(screen.height-(114+3*18))/2+slot.y+8;
         game.mouseHandler.onMove(window.handle(),x*window.getScreenWidth()/(double)screen.width,
                 y*window.getScreenHeight()/(double)screen.height,0,0);
-        if (ticks%110==35) {
+        if (ticks%HOLD_TICKS==Math.min(35,HOLD_TICKS/2)) {
             String key=BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
             Screenshot.grab(game.gameDirectory,"hexagen-tooltip-"+key+".png",game.gameRenderer.mainRenderTarget(),1,c->{});
             System.out.println("AFTERHOURS_HEX_TOOLTIP "+key);
         }
-        return ++ticks==slots.size()*110;
+        return ++ticks==slots.size()*HOLD_TICKS;
     }
 }
