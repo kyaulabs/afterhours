@@ -21,6 +21,7 @@ public final class HexClient implements ClientModInitializer {
     }
     @Override public void onInitializeClient() {
         MachinedModel.register();
+        HexBenchPanel.register();
         wheel=binding("wheel",InputConstants.KEY_V);
         var burst=binding("burst",InputConstants.KEY_B);
         var recall=binding("recall",InputConstants.UNKNOWN.getValue());
@@ -90,7 +91,7 @@ public final class HexClient implements ClientModInitializer {
             int bottom=cy+radius+18, charge=HexSuit.charge(p);
             g.fill(cx-50,bottom,cx+50,bottom+3,0xff44505b);
             g.fill(cx-50,bottom,cx-50+100*charge/Math.max(1,cap),bottom+3,0xff57c7c6);
-            g.centeredText(font,charge+" / "+cap+" E",cx,bottom+6,0xffdddddd);
+            g.centeredText(font,charge+" / "+cap+" E",cx,bottom+6,0xff000000 | Hex.ENERGY_COLOR);
             if(HexSuit.enabled(p,Hex.RECALL)){
                 g.centeredText(font,HexSuit.reserve(p)>0?"Recall reserve held":"Recall reserve released",cx,bottom+17,0xffffcc78);
                 if(Math.abs(mx-cx)<65 && my>=bottom+16 && my<=bottom+28)hover=9;

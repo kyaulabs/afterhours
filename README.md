@@ -17,7 +17,7 @@ The village grows alongside the workshop. Fit a Storage Drawers pantry, cut cabb
 
 ## Play
 
-**Hexagens** opens a suit workshop after the switchboard. Place one Hex Workbench kit with a clear space to your right. Turn before placing to orient it north, east, south, or west. Either end lets you make a Hex, fit it to equipped armor, or take it back out. All four armor pieces and starter Hexes use Overworld materials. Hold **V** to toggle installed Hexes and charge your suit at a rack next to a powered output.
+**Hexagens** opens a suit workshop after the switchboard. Place one Hex Workbench kit with a clear space to your right. Turn before placing to orient it north, east, south, or west. Either end lets you make a Hex, fit it to equipped armor, or take it back out. All four armor pieces and starter Hexes use Overworld materials. Hold **V** to toggle installed Hexes. Use a powered rack or stand on a charging station to recharge the armor you’re wearing.
 
 After fitting the reactor controls, take a Bedrock Borer, survey sight, crossing rig and diamond pick to the bottom of the Overworld. Each Borer opens one permanent passage. Beyond it, Infinity Ore unlocks advanced Hexes, including flight for the Arc Mantle.
 

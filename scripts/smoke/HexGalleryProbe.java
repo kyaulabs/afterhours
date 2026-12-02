@@ -20,7 +20,7 @@ final class HexGalleryProbe {
     private int ticks;
     HexGalleryProbe() {
         for (var piece:ARMOR) {
-            slots.add(27+ARMOR.indexOf(piece));
+            slots.add(54+ARMOR.indexOf(piece));
             for (var hex:Hex.values()) if (hex.slot==piece) slots.add(hex.ordinal());
         }
         for (int i=0;i<HexSuit.upgrades.size();i++) slots.add(18+i);
@@ -32,6 +32,16 @@ final class HexGalleryProbe {
     boolean tick(Minecraft game) {
         if (!(game.gui.screen() instanceof AbstractContainerScreen<?> screen)
                 || !(screen.getMenu() instanceof ChestMenu bench)) return false;
+        int left=(screen.width-176)/2, top=(screen.height-(114+bench.getRowCount()*18))/2;
+        int preview=ticks-slots.size()*HOLD_TICKS;
+        if (preview>=0) {
+            var tether=bench.getSlot(Hex.TETHER.ordinal());
+            // Hover the lead after its design. Both the item name and shortage must be readable.
+            point(game,screen,preview<12 ? left+tether.x+8 : left+92,preview<12 ? top+tether.y+8 : top+91);
+            if (preview==25) Screenshot.grab(game.gameDirectory,"hexagen-bench-ingredients.png",game.gameRenderer.mainRenderTarget(),1,c->{});
+            ticks++;
+            return preview>=30;
+        }
         int slotId=slots.get(ticks/HOLD_TICKS);
         var slot=bench.getSlot(slotId);
         var stack=slot.getItem();
@@ -39,17 +49,32 @@ final class HexGalleryProbe {
             if (ticks>0) throw new IllegalStateException("Missing gallery stack "+slotId);
             return false;
         }
-        if (slotId<17 && stack.get(DataComponents.LORE)==null) throw new IllegalStateException("Missing Hex description");
-        var window=game.getWindow();
-        // Vanilla 9 by 3 chest dimensions, including the player's inventory.
-        int x=(screen.width-176)/2+slot.x+8, y=(screen.height-(114+3*18))/2+slot.y+8;
-        game.mouseHandler.onMove(window.handle(),x*window.getScreenWidth()/(double)screen.width,
-                y*window.getScreenHeight()/(double)screen.height,0,0);
+        if (slotId<Hex.values().length || slotId>=18 && slotId<22) {
+            var lore=stack.get(DataComponents.LORE);
+            var loose=stack.getItem().getDefaultInstance().get(DataComponents.LORE);
+            int lines=slotId<Hex.values().length?2:1;
+            if (lore==null || !lore.equals(loose) || lore.lines().size()!=lines
+                    || lore.styledLines().stream().anyMatch(l -> l.getStyle().isItalic() || l.getStyle().getColor()==null
+                    || l.getStyle().getColor().getValue()!=0xc0c0c0)
+                    || lines==2 && !lore.lines().get(1).getString().contains(" E"))
+                throw new IllegalStateException("Unreadable or inconsistent tooltip on "+stack);
+            if (lines==2 && lore.lines().get(1).getSiblings().stream().noneMatch(l ->
+                    l.getString().contains(" E") && l.getStyle().getColor()!=null && l.getStyle().getColor().getValue()==0x64e6e0))
+                throw new IllegalStateException("Missing highlighted energy price on "+stack);
+        }
+        point(game,screen,left+slot.x+8,top+slot.y+8);
         if (ticks%HOLD_TICKS==Math.min(35,HOLD_TICKS/2)) {
             String key=BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
             Screenshot.grab(game.gameDirectory,"hexagen-tooltip-"+key+".png",game.gameRenderer.mainRenderTarget(),1,c->{});
             System.out.println("AFTERHOURS_HEX_TOOLTIP "+key);
         }
-        return ++ticks==slots.size()*HOLD_TICKS;
+        ticks++;
+        return false;
+    }
+
+    private static void point(Minecraft game, AbstractContainerScreen<?> screen, int x, int y) {
+        var window=game.getWindow();
+        game.mouseHandler.onMove(window.handle(),x*window.getScreenWidth()/(double)screen.width,
+                y*window.getScreenHeight()/(double)screen.height,0,0);
     }
 }

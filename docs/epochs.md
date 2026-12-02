@@ -37,7 +37,7 @@ The six optional workshops follow the ten main ages on the tab strip, in the ord
 
 The optional **Suit workshop** opens at the XNet switchboard. A Hex Workbench kit unfolds sideways into the space on your right. Turn a quarter turn before placing to change its facing. Both ends work. Mining either end returns the kit. Open its journal node for a rotatable placement guide.
 
-At the bench, hover over a design to see its parts and their counts in your inventory. Left-click to make a Hex. Wear the matching armor and right-click the design to fit or remove it. Hold **V** for the Hex Wheel, click a socket to toggle it, then release **V**. Each piece has two utility sockets. Vector has its own socket at the center of the wheel. Amber means a circuit needs more power or output. You can rebind the wheel, burst and recall under Controls.
+Point at a Hex to read its effect and power draw. Cyan numbers show E per use or E/t while active. The bench shows the recipe below the designs. Hover over any ingredient icon to see its name and how many more you need. Left-click to make a Hex. Wear the matching armor and right-click the design to fit or remove it. Hold **V** for the Hex Wheel, click a socket to toggle it, then release **V**. Each piece has two utility sockets. Vector has its own socket at the center of the wheel. Amber means a circuit needs more power or output. You can rebind the wheel, burst and recall under Controls.
 
 | Piece | Starter Hexes | Infinity Hexes |
 | --- | --- | --- |
