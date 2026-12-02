@@ -32,6 +32,8 @@ final class HexGalleryProbe {
     boolean tick(Minecraft game) {
         if (!(game.gui.screen() instanceof AbstractContainerScreen<?> screen)
                 || !(screen.getMenu() instanceof ChestMenu bench)) return false;
+        // Progress granted by the fixture would cover the first visor tooltips.
+        game.gui.toastManager().clear();
         int left=(screen.width-176)/2, top=(screen.height-(114+bench.getRowCount()*18))/2;
         int preview=ticks-slots.size()*HOLD_TICKS;
         if (preview>=0) {
