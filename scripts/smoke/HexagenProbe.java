@@ -31,6 +31,7 @@ public final class HexagenProbe implements ClientModInitializer {
     private BlockPos bench, bed;
     private BoreProbe bore;
     private ChargeProbe charging;
+    private InfinityProbe infinity;
     private final HexGalleryProbe gallery=new HexGalleryProbe();
     private int previousFov;
     private boolean firedWheel;
@@ -46,6 +47,7 @@ public final class HexagenProbe implements ClientModInitializer {
             try {
                 if(stage==28 && gallery.tick(game)) { game.player.closeContainer();stage=35; }
                 if(stage==36){PowerReadoutProbe.read(game);stage=29;}
+                if(stage==43) infinity.client(game);
                 if(stage==26){
                     game.options.setCameraType(CameraType.FIRST_PERSON);
                     game.options.fov().set(38);
@@ -77,7 +79,12 @@ public final class HexagenProbe implements ClientModInitializer {
                 } else if(stage==22 && ++clientTicks==80) {
                     capture(game,"infinity-seam");clientTicks=0;stage=23;
                 } else if(stage==24 && ++clientTicks==70) {
-                    capture(game,"voidstone-samples");clientTicks=0;stage=40;
+                    capture(game,"voidstone-samples");clientTicks=0;stage=44;
+                } else if(stage==45 && ++clientTicks==1) {
+                    game.options.fov().set(36);
+                } else if(stage==45 && clientTicks==40) {
+                    BoreProbe.checkOreMesh(game);
+                    capture(game,"infinity-ore-profile");clientTicks=0;stage=40;
                 } else if(stage==41 && ++clientTicks==1) {
                     game.options.fov().set(26);
                 } else if(stage==41 && clientTicks==48) {
@@ -235,6 +242,8 @@ public final class HexagenProbe implements ClientModInitializer {
                         return;
                     }
                     bore.showSamples(p);clientTicks=0;stage=24;
+                } else if(stage==44) {
+                    bore.showOreProfile(p);clientTicks=0;stage=45;
                 } else if(stage==40) {
                     bore.showCrystal(p);clientTicks=0;stage=41;
                 } else if(stage==25) {
@@ -287,6 +296,8 @@ public final class HexagenProbe implements ClientModInitializer {
                 } else if(stage==26 && charging.tick(p)){
                     stage=36;
                 } else if(stage==29){
+                    infinity=new InfinityProbe(p,bench.east(12));stage=43;
+                } else if(stage==43 && infinity.tick(p)){
                     System.out.println("AFTERHOURS_HEXAGENS_OK");stage=-1;var game=Minecraft.getInstance();game.execute(game::stop);
                 }
             } catch(Throwable error){error.printStackTrace();stage=-1;var game=Minecraft.getInstance();game.execute(game::stop);}

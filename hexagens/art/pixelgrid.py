@@ -1,24 +1,23 @@
-"""Bake a set of closed Blender solids to a half-model-pixel grid (32 samples per block)."""
+"""Bake a set of closed Blender solids to a configurable grid (32 samples per block by default)."""
 import math
 from collections import defaultdict
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-STEP = .5
 AXES = ((1,2),(2,0),(0,1))
 
 
-def cells(lo,hi):
+def cells(lo,hi,step):
     """Keep narrow fittings visible as a single cell; larger walls snap to the nearest seam."""
-    a=math.floor(lo/STEP+.5)
-    b=math.floor(hi/STEP+.5)
+    a=math.floor(lo/step+.5)
+    b=math.floor(hi/step+.5)
     if b<=a:
-        a=math.floor((lo+hi)/(2*STEP))
+        a=math.floor((lo+hi)/(2*step))
         b=a+1
     return range(a,b)
 
 
-def bake(solids):
+def bake(solids, step=.5):
     volume={}
     finishes=[]
     for verts,faces in solids:
@@ -32,11 +31,11 @@ def bake(solids):
         axis=min(range(3),key=lambda i:high[i]-low[i])
         a,b=AXES[axis]
         direction=Vector((0,0,0));direction[axis]=1
-        for i in cells(low[a],high[a]):
-            for j in cells(low[b],high[b]):
+        for i in cells(low[a],high[a],step):
+            for j in cells(low[b],high[b],step):
                 ray=Vector((0,0,0))
-                ray[a]=max(low[a]+.0002,min(high[a]-.0002,(i+.50013)*STEP))
-                ray[b]=max(low[b]+.0002,min(high[b]-.0002,(j+.50021)*STEP))
+                ray[a]=max(low[a]+.0002,min(high[a]-.0002,(i+.50013)*step))
+                ray[b]=max(low[b]+.0002,min(high[b]-.0002,(j+.50021)*step))
                 ray[axis]=low[axis]-.02
                 near=None
                 while ray[axis]<=high[axis]+.001:
@@ -46,7 +45,7 @@ def bake(solids):
                     if near is None:
                         near=value
                     elif value-near>.0001:
-                        for k in cells(near,value):
+                        for k in cells(near,value,step):
                             pos=[0,0,0];pos[a]=i;pos[b]=j;pos[axis]=k
                             volume[tuple(pos)]=source
                         near=None
@@ -61,8 +60,8 @@ def bake(solids):
                 if tuple(neighbor) in volume:continue
                 color=solid_color
                 if color is None:
-                    sample=[(q+.5)*STEP for q in pos]
-                    sample[axis]+=sign*STEP/2
+                    sample=[(q+.5)*step for q in pos]
+                    sample[axis]+=sign*step/2
                     _,_,index,_=tree.find_nearest(sample)
                     color=palette[index]
                 plane=pos[axis]+(sign>0)
@@ -79,7 +78,7 @@ def bake(solids):
                 for j in range(h):pixels.remove((x+i,z+j))
             face=[]
             for u,v in ((x,z),(x+w,z),(x+w,z+h),(x,z+h)):
-                p=[0,0,0];p[axis]=plane*STEP;p[a]=u*STEP;p[b]=v*STEP
+                p=[0,0,0];p[axis]=plane*step;p[a]=u*step;p[b]=v*step
                 face.append(p)
             faces.append([color,face if sign>0 else face[::-1]])
     return faces

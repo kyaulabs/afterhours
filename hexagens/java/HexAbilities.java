@@ -24,7 +24,9 @@ final class HexAbilities {
     static void register() {
         PlayerBlockBreakEvents.AFTER.register((world, player, origin, state, entity) -> {
             if (!(player instanceof ServerPlayer p) || p.isCreative() || entity != null || p.isShiftKeyDown()
-                    || !state.is(BlockTags.MINEABLE_WITH_PICKAXE) || !HexSuit.powered(p,Hex.BORE) || !mining.add(p.getUUID())) return;
+                    || !state.is(BlockTags.MINEABLE_WITH_PICKAXE) || !HexSuit.powered(p,Hex.BORE)
+                    || (p.getMainHandItem().getItem() instanceof InfinityTool tool && tool.expands(state))
+                    || !mining.add(p.getUUID())) return;
             try {
                 var chest = HexSuit.piece(p,Hex.BORE.slot);
                 boolean vein = HexSuit.get(chest,"vein_follower") != 0;

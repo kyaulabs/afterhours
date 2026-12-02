@@ -194,6 +194,40 @@ final class BoreProbe {
     void showCrystal(ServerPlayer p) {
         frame(p,bed.getX()+2,bed.getY()+1,bed.getZ()+4.15,new Vec3(bed.getX()+1.5,bed.getY()+2.26,bed.getZ()+2.5));
     }
+    void showOreProfile(ServerPlayer p) {
+        var ore=bed.offset(1,1,2);
+        check(p.level().getBlockState(ore).is(Hexagens.ORE),"Ore profile sample missing");
+        frame(p,ore.getX()+2.15,ore.getY()+.08,ore.getZ()+2.05,Vec3.atCenterOf(ore).add(.16,.08,.16));
+    }
+    static void checkOreMesh(Minecraft game) {
+        var model=game.getModelManager().getBlockStateModelSet().get(Hexagens.ORE.defaultBlockState());
+        var parts=new java.util.ArrayList<net.minecraft.client.renderer.block.dispatch.BlockStateModelPart>();
+        model.collectParts(net.minecraft.util.RandomSource.create(1),parts);
+        for (var side:net.minecraft.core.Direction.values()) {
+            int glass=0,stone=0;
+            float deepest=0;
+            for (var part:parts) for (var quad:part.getQuads(side)) {
+                var material=quad.materialInfo();
+                var sprite=material.sprite().contents();
+                check(sprite.width()==32 && sprite.height()==32,"Ore material did not bake at 32×32");
+                if (material.lightEmission()>0) {
+                    check(material.layer()==net.minecraft.client.renderer.chunk.ChunkSectionLayer.TRANSLUCENT,"Opaque crystal seam");
+                    glass++;
+                } else {
+                    check(material.layer()==net.minecraft.client.renderer.chunk.ChunkSectionLayer.SOLID,"Translucent host rock");
+                    stone++;
+                }
+                for(int i=0;i<4;i++){
+                    var v=quad.position(i);
+                    float depth=switch(side){case WEST->v.x();case EAST->1-v.x();case DOWN->v.y();
+                        case UP->1-v.y();case NORTH->v.z();case SOUTH->1-v.z();};
+                    deepest=Math.max(depth,deepest);
+                }
+            }
+            check(glass>0 && stone>0 && deepest>=3f/32,"Flat or incomplete ore face "+side);
+        }
+        System.out.println("AFTERHOURS_ORE_MESH_OK six 32x32 faces, opaque host, emissive translucent facets and 3-texel recesses");
+    }
 
     static void frame(ServerPlayer p,double x,double y,double z,Vec3 target) {
         double dx=target.x-x, dz=target.z-z;

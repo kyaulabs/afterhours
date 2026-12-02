@@ -9,6 +9,9 @@ from epoch_runtime import compile_runtime
 HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector".split()
 ARMOR = "parallax_visor arc_mantle fulcrum_greaves lodestone_treads".split()
 PARTS = "infinity_shard hex_cell regulator high_capacity_cell high_output_regulator silk_lining vein_follower bore_collar survey_sight crossing_rig".split()
+PARTS += ["infinity_dust", "infinitum_ingot"]
+TOOLS = ["pickaxe", "axe", "shovel", "hoe"]
+INFINITY = ["infinity_" + kind for kind in [*TOOLS, "sword", "bow", "battery"]] + ["counterweight"]
 BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal"]
 
 
@@ -41,9 +44,34 @@ def build_hexagens(root):
                      "textures": {"layer0": layer}})
     names["item.hexagens.bedrock_borer"] = "Bedrock Borer"
     names["item.hexagens.infinity_shard"] = "Infinity Crystal"
+    for name in INFINITY:
+        names["item.hexagens."+name] = name.replace("_"," ").title()
+    def item_model(name):
+        return {"type":"minecraft:model","model":"hexagens:item/"+name}
+    for name in [*INFINITY, "infinity_sword_lit", *("counterweight_"+kind for kind in TOOLS[1:])]:
+        resource("assets/hexagens/items/"+name, {"model":item_model(name)})
+    resource("assets/hexagens/items/infinity_bow", {"model":{"type":"minecraft:condition","property":"minecraft:using_item",
+             "on_false":item_model("infinity_bow"),"on_true":{"type":"minecraft:range_dispatch","property":"minecraft:use_duration",
+             "scale":.05,"fallback":item_model("infinity_bow_pulling_0"),"entries":[{"threshold":t,"model":item_model("infinity_bow_pulling_"+str(i))}
+             for i,t in enumerate((.65,.9),1)]}}})
+    names.update({"mode.hexagens."+kind:kind.title() for kind in TOOLS})
+    names.update({"key.hexagens.counterweight":"Counterweight wheel / energize sword",
+                  "tooltip.hexagens.counterweight.mode":"%s head",
+                  "tooltip.hexagens.infinity_pickaxe":"Follows a vein · %s per extra ore",
+                  "tooltip.hexagens.infinity_axe":"Fells connected logs · %s per extra log",
+                  "tooltip.hexagens.infinity_shovel":"Cuts three across · %s per extra block",
+                  "tooltip.hexagens.infinity_hoe":"Tills three in a row · %s per extra block",
+                  "tooltip.hexagens.infinity_sword":"%s · Energize for 1.5× damage · %s",
+                  "tooltip.hexagens.infinity_bow":"Marks targets for 10s · %s per arrow",
+                  "tooltip.hexagens.reserve_ready":"Ready to power worn Hexagens",
+                  "tooltip.hexagens.reserve_fill":"Fill at a charging station to arm the reserve"})
     names.update({"key.hexagens.wheel": "Hold Hex Wheel", "key.hexagens.burst": "Fire active Hexes", "key.hexagens.recall": "Recall to bound rack"})
     resource("assets/hexagens/lang/en_us", names)
     for block in BLOCKS:
+        if block == "hex_charging_station":
+            resource("assets/hexagens/blockstates/"+block, {"multipart":[{"apply":{"model":"hexagens:block/"+block}},
+                     {"when":{"docked":"true"},"apply":{"model":"hexagens:block/docked_battery"}}]})
+            continue
         if block == "bedrock_borer":
             parts = [{"apply": {"model": "hexagens:block/borer_frame"}}]
             for turn in range(8):
@@ -89,6 +117,15 @@ def build_hexagens(root):
     copper = "energizedpower:copper_plate"
     brass = "redcraft:brass_ingot"
     shard = "hexagens:infinity_shard"
+    dust = "hexagens:infinity_dust"
+    alloy = "hexagens:infinitum_ingot"
+    for name,process,ingredients,count,power,time in [
+            ("infinity_dust","grinder",[shard],2,16,160),
+            ("infinitum_ingot","alloy_smelter",[dust,"techreborn:tungstensteel_ingot"],1,64,240)]:
+        resource("data/hexagens/recipe/"+name,{"type":"techreborn:"+process,
+                 "ingredients":[{"ingredient":item} for item in ingredients],"outputs":[{"id":"hexagens:"+name,"count":count}],
+                 "power":power,"time":time})
+    resource("data/c/tags/block/ores",{"replace":False,"values":["hexagens:infinity_ore"]})
     reg = "hexagens:regulator"
     cell = "hexagens:hex_cell"
     recipes = {
@@ -109,6 +146,12 @@ def build_hexagens(root):
     }
     for name, vanilla in zip(ARMOR, ("helmet","chestplate","leggings","boots")):
         recipes[name] = (["PCP","IAI"," R "],dict(P=iron,C=cell,I=brass,A="minecraft:diamond_"+vanilla,R=reg))
+    for tool in [*TOOLS, "sword","bow"]:
+        base="minecraft:"+("bow" if tool=="bow" else "netherite_"+tool)
+        recipes["infinity_"+tool]=([" I ","SBS"," C "],dict(I=alloy,S=shard,B=base,C=cell))
+    recipes["infinity_battery"]=(["IPI","CSC","IPI"],dict(I=alloy,P=copper,C="hexagens:high_capacity_cell",S=shard))
+    recipes["counterweight"]=(["PA ","ICI"," SH"],dict(P="hexagens:infinity_pickaxe",A="hexagens:infinity_axe",
+                             I=alloy,C="hexagens:high_output_regulator",S="hexagens:infinity_shovel",H="hexagens:infinity_hoe"))
     for name,(pattern,key) in recipes.items():
         resource("data/hexagens/recipe/"+name,{"type":"minecraft:crafting_shaped","category":"equipment","pattern":pattern,
                  "key":key,"result":{"id":"hexagens:"+name}})

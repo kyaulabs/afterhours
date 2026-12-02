@@ -54,6 +54,24 @@ Each suit piece starts with an empty 8,000 E cell. The suit draws from all worn 
 
 Pack a crossing rig, survey sight and diamond pick for the first bore. Set the auger on bottom-layer bedrock in the middle of a flat 3×3 floor with two blocks of headroom. After 32 seconds, step inside the gold ring. From the Voidstone landing, use the sight to locate an island and fire the rig in midair to cross the gap. Infinity Ore runs through the islands. A diamond pick or better frees one blue-violet Infinity Crystal. Silk Touch lifts the ore block whole. The near-black host stone also takes a diamond pick. Smelt Voidstone into Refined Voidstone for obsidian-strength construction. Once Recall is fitted, bound and enabled, the wheel sets aside 600 E for the trip home. Click the reserve label to release that energy. The rack needs two clear blocks overhead for your return.
 
+## Infinitum forge
+
+One Infinity Crystal yields two Infinity Dust in a Tech Reborn grinder. An alloy smelter combines one dust with one tungstensteel ingot to cast one Infinitum Ingot. The journal opens this workshop after you harvest your first crystal.
+
+Fit an Infinitum Ingot, two crystals and a Hex Cell to a netherite tool or sword, or to an ordinary bow. Use the tool on a powered charging rack to fill its 64,000 E cell. Hold crouch when you need a single precise cut.
+
+| Equipment | Powered effect |
+| --- | --- |
+| Infinity Pickaxe | Follows up to seven more blocks of the same ore vein within reach. Each extra block costs 32 E. |
+| Infinity Axe | Cuts up to eleven more connected logs of the same kind within reach at 32 E per log. |
+| Infinity Shovel | Widens a cut one block to either side at 32 E per extra block. |
+| Infinity Hoe | Tills up to two more blocks ahead of you at 32 E each. |
+| Infinity Sword | Tap **Y** to energize the blade. It deals 1.5× melee damage and draws 4 E/t while held. Tap again or stow it to switch off. Right-click still raises your shield. |
+| Infinity Bow | Spends 80 E to outline a target struck by an ordinary or tipped arrow for ten seconds. It uses arrows from your inventory. |
+| Counterweight | Combine the four finished harvesting tools, two Infinitum Ingots and a High Output Regulator. Hold **Y**, point at a head and release. All heads harvest at netherite speed. A charged, matching head cuts six times faster for 24 E. |
+
+Use an Infinity Battery on a floor charging station to dock it. The station charges worn armor first, then sends any of its remaining 128 E/t to the battery. Take the battery back with an empty hand. At 256,000 E it becomes a reserve for worn Hexagens. Carry it in your inventory or offhand. The suit draws its own cells first, then uses the reserve until empty.
+
 ## Finding Echoes
 
 Crouch and use your witness lens to open its field notes. Choose a landscape in the field index for biome names and landmarks. Look in newly generated Overworld chunks. An old world can gain these sites when you travel past explored terrain.

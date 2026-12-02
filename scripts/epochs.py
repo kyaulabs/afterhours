@@ -64,6 +64,7 @@ def compile_journal(chapters, gates):
                                "scoreboard objectives add ah_stage dummy",
                                f"schedule function {NS}:poll 1t replace"])
     emit("function", "poll", [f"execute as @a unless score @s ah_stage matches 0.. run function {NS}:check",
+                              f"execute as @a[advancements={{{NS}:{next(reversed(gates))}=true}}] unless score @s ah_stage matches {len(gates)}.. run function {NS}:check",
                               f"execute as @a[scores={{ah_journal=1..}}] run function {NS}:open",
                               "scoreboard players enable @a ah_journal", f"schedule function {NS}:poll 5t replace"])
     emit("function", "welcome", [

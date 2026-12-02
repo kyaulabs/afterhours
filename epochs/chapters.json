@@ -1251,5 +1251,116 @@
         }
       }
     ]
+  },
+  {
+    "id": "infinitum",
+    "title": "Infinitum forge",
+    "track": "side",
+    "requires": "infinity_seam",
+    "quests": [
+      {
+        "id": "star_dust",
+        "title": "Grind the crystal",
+        "story": "The mortar shines long after the dust is gone.",
+        "description": "Feed one Infinity Crystal through a Tech Reborn grinder. Each crystal yields two pinches of Infinity Dust.",
+        "icon": "hexagens:infinity_dust",
+        "goal": {
+          "obtain": "hexagens:infinity_dust"
+        },
+        "materials": {
+          "hexagens:infinity_shard": 1
+        },
+        "reward": {
+          "item": "techreborn:tungstensteel_ingot",
+          "count": 1
+        }
+      },
+      {
+        "id": "infinitum",
+        "title": "Pour Infinitum",
+        "story": "The ingot rings twice on the anvil.",
+        "description": "Alloy one measure of Infinity Dust with a tungstensteel ingot in a Tech Reborn alloy smelter.",
+        "icon": "hexagens:infinitum_ingot",
+        "goal": {
+          "obtain": "hexagens:infinitum_ingot"
+        },
+        "materials": {
+          "hexagens:infinity_dust": 1,
+          "techreborn:tungstensteel_ingot": 1
+        },
+        "reward": {
+          "item": "energizedpower:copper_plate",
+          "count": 2
+        }
+      },
+      {
+        "id": "spare_charge",
+        "title": "Pack a reserve",
+        "story": "Deep underground, the last light is the one you packed.",
+        "description": "Insert the battery into a powered floor station. Take it out with an empty hand. A full battery in your inventory powers worn Hexagens after their cells run dry.",
+        "icon": "hexagens:infinity_battery",
+        "goal": {
+          "craft": "hexagens:infinity_battery"
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 4,
+          "energizedpower:copper_plate": 2,
+          "hexagens:high_capacity_cell": 2,
+          "hexagens:infinity_shard": 1
+        },
+        "reward": {
+          "item": "hexagens:hex_cell",
+          "count": 1
+        }
+      },
+      {
+        "id": "first_infinity_tool",
+        "title": "Temper a working edge",
+        "story": "Under the grindstone, a line of stars.",
+        "description": "Fit any one of the six Infinity tools or weapons. Charge it at a powered rack. The sword draws 4 E/t while energized. The bow marks its targets.",
+        "icon": "hexagens:infinity_pickaxe",
+        "goal": {
+          "craft_any": [
+            "hexagens:infinity_pickaxe",
+            "hexagens:infinity_axe",
+            "hexagens:infinity_shovel",
+            "hexagens:infinity_hoe",
+            "hexagens:infinity_sword",
+            "hexagens:infinity_bow"
+          ]
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 1,
+          "hexagens:infinity_shard": 2,
+          "hexagens:hex_cell": 1,
+          "minecraft:netherite_pickaxe": 1
+        },
+        "reward": {
+          "item": "hexagens:infinity_dust",
+          "count": 2
+        }
+      },
+      {
+        "id": "counterweight",
+        "title": "Balance Counterweight",
+        "story": "Pick in one hand, spade in the other. One handle between them.",
+        "description": "Fit the four finished harvesting tools to one frame. Hold the tool-wheel key and release over a head. Every head digs. Matching the block cuts six times faster for 24 E.",
+        "icon": "hexagens:counterweight",
+        "goal": {
+          "craft": "hexagens:counterweight"
+        },
+        "materials": {
+          "hexagens:infinity_pickaxe": 1,
+          "hexagens:infinity_axe": 1,
+          "hexagens:infinity_shovel": 1,
+          "hexagens:infinity_hoe": 1,
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:high_output_regulator": 1
+        },
+        "reward": {
+          "experience": 100
+        }
+      }
+    ]
   }
 ]
