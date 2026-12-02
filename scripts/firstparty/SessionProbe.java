@@ -118,6 +118,7 @@ public final class SessionProbe implements ModInitializer {
             case 1 -> {
                 if(!has("journal-HexTester") || b!=null && !has("journal-HexWitness"))return;
                 System.out.println("AFTERHOURS_SESSION_EPOCHS_OK");
+                CalibrationTrial.run(a,bench);
                 next(2);
             }
             case 2 -> {
@@ -247,7 +248,7 @@ public final class SessionProbe implements ModInitializer {
                 check(HexSuit.charge(a)<5000,"Anchor never drew power during the fall");
                 a.getAbilities().invulnerable=false;
                 System.out.println("AFTERHOURS_CLIENT_FALL_OK");
-                next(6);
+                if(System.getProperty("afterhours.qa.phase").equals("modules"))mark("passed");else next(6);
             }
             case 19 -> {
                 site=sites.get(siteIndex);

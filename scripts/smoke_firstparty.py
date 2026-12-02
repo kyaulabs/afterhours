@@ -93,7 +93,7 @@ def wait_for(test, processes, timeout, signals):
         time.sleep(.5)
 
 
-def run(instance, tmp, dedicated, atlas):
+def run(instance, tmp, dedicated, atlas, modules_only):
     prism = instance.parent.parent
     cp, assets, jdk = classpath(prism, instance, True)
     index = json.loads((PACK / "modrinth.index.json").read_text())
@@ -135,7 +135,8 @@ def run(instance, tmp, dedicated, atlas):
             "white-list=true\nenforce-whitelist=true\n"
             "spawn-protection=0\nview-distance=5\nsimulation-distance=5\nlevel-seed=8723101\n"
             "enable-rcon=false\nenable-query=false\nmanagement-server-enabled=false\n")
-    for phase in (["play", "reload"] if dedicated else ["play"]):
+    phases = ["modules"] if modules_only else ["play", "reload"] if dedicated else ["play"]
+    for phase in phases:
         signals = tmp / phase
         signals.mkdir()
         with ExitStack() as stack:
@@ -171,7 +172,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("instance", type=Path)
     parser.add_argument("--dedicated", action="store_true")
-    parser.add_argument("--atlas", action="store_true", help="Also complete every Echo and the Meridian reward with a second player present")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--atlas", action="store_true", help="Also complete every Echo and the Meridian reward with a second player present")
+    scope.add_argument("--modules-only", action="store_true", help="Stop after exercising the 17 Hexes, four upgrades and fall controls")
     parser.add_argument("--accept-eula", action="store_true", help="Confirm acceptance of the Minecraft dedicated-server EULA for this temporary server")
     args = parser.parse_args()
     if args.dedicated and not args.accept_eula:
@@ -180,4 +183,4 @@ if __name__ == "__main__":
         parser.error("Use --dedicated with --atlas, or smoke_prism.py for the singleplayer discovery atlas")
     DIST.mkdir(exist_ok=True)
     with single_client(), tempfile.TemporaryDirectory(dir=DIST, prefix="firstparty-") as tmp:
-        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas)
+        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas, args.modules_only)
