@@ -42,11 +42,13 @@ public final class HexagenProbe implements ClientModInitializer {
             try {
                 if(stage==2 && game.level!=null && game.level.dimension().equals(Hexagens.VOID)) {
                     if(!game.gui.hud.isHidden())game.gui.hud.toggle();
-                    if(++clientTicks==140) {
+                    if(++clientTicks==90) {
+                        game.player.setYRot(152);
+                        game.player.setXRot(0);
+                    } else if(clientTicks==140) {
                         check(game.gameRenderer.getAppliedPostEffects().contains(Hexagens.id("void_night")), "Void night pass missing");
                         capture(game,"void");
-                        game.player.setYRot(game.player.getYRot()+112);
-                        game.player.setXRot(-12);
+                        game.player.setYRot(32);
                     } else if(clientTicks==170) {
                         capture(game,"void-turned");stage=3;
                     }

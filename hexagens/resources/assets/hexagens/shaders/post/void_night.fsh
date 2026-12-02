@@ -56,7 +56,7 @@ float skyline(float turn, float knots, float seed) {
 }
 
 vec3 aurora(vec3 ray) {
-    if (ray.y < -0.20 || ray.y > 0.46) return vec3(0.0);
+    if (ray.y < -0.32 || ray.y > 0.36) return vec3(0.0);
     float turn = atan(ray.z, ray.x) / 6.2831853;
     float t = Phase.x;
     float drift = 0.008 * sin(t);
@@ -64,8 +64,9 @@ vec3 aurora(vec3 ray) {
     float bank = skyline(turn + drift, 9.0, 21.3);
     float bend = turn + 0.075 * (sweep - 0.5) + 0.044 * (bank - 0.5);
     float fold = skyline(bend - drift, 19.0, 41.7);
-    float rim = 0.10 + (0.055 + 0.083 * sweep) * sin(12.566371 * bend + 0.5)
-              + 0.14 * (sweep - 0.5) + 0.084 * (bank - 0.5) + 0.064 * (fold - 0.5);
+    // ray.y == 0 is the world horizon; the same fold travels through it in both directions.
+    float rim = (0.115 + 0.060 * sweep) * sin(12.566371 * bend + 0.5)
+              + 0.12 * (sweep - 0.5) + 0.084 * (bank - 0.5) + 0.064 * (fold - 0.5);
     float height = ray.y - rim;
     if (height < -0.030 || height > 0.12) return vec3(0.0);
 
@@ -79,13 +80,10 @@ vec3 aurora(vec3 ray) {
     // Narrow filaments lean with the folds and gather in irregular groups.
     float swept = bend + height * (bank - 0.45) * 0.16 + 0.002 * sin(t);
     float filament = skyline(swept, 157.0, 12.4) * skyline(swept, 63.0, 38.1);
-    float reach = 0.030 + 0.052 * bunch + 0.028 * fold;
+    float reach = width * (1.55 + 1.05 * bunch) + 0.008 * fold;
     float curtain = smoothstep(-0.002, 0.010, height) * (1.0 - smoothstep(0.012, reach, height));
-    float spill = 1.0 - smoothstep(0.0, 0.011, abs(height - (width + 0.017 * fold)));
-    float split = smoothstep(0.45, 0.85, bunch) * smoothstep(0.3, 0.8, bank);
     return veil * (ribbon * mix(vec3(0.18, 0.060, 0.29), vec3(0.34, 0.16, 0.47), bunch)
-                 + curtain * (0.16 + 1.12 * filament) * vec3(0.26, 0.10, 0.43)
-                 + spill * split * vec3(0.13, 0.054, 0.23));
+                 + curtain * (0.16 + 1.12 * filament) * vec3(0.26, 0.10, 0.43));
 }
 
 void main() {
