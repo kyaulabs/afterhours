@@ -215,7 +215,7 @@ def run(args, tmp):
             raise ValueError(f"Missing Hexagens block textures in {log}")
         for marker in ["AFTERHOURS_HEXAGENS_OK", "AFTERHOURS_BORER_OPEN elapsed_ticks=640", "AFTERHOURS_PORTAL_EDGE_OK",
                        "AFTERHOURS_VOID_ROCKS_OK", "AFTERHOURS_REFINED_VOIDSTONE_OK", "AFTERHOURS_INFINITY_CRYSTAL_OK", "AFTERHOURS_CHARGING_STATION_OK",
-                       "AFTERHOURS_POWER_UNITS_OK", "AFTERHOURS_INFINITY_OK", "AFTERHOURS_ORE_MESH_OK",
+                       "AFTERHOURS_POWER_UNITS_OK", "AFTERHOURS_INFINITY_OK", "AFTERHOURS_ORE_MESH_OK", "AFTERHOURS_OMEGA_OK",
                        "Profile: HIGH", "Using shaderpack: " + selected,
                        *("AFTERHOURS_HEX_BENCH_OK " + face for face in ("north", "east", "south", "west"))]:
             if marker not in result:
@@ -233,7 +233,8 @@ def run(args, tmp):
         return
     world_markers = () if args.journal_only else ("AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain")
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
-                   "AFTERHOURS_JOURNAL_OK", *world_markers, "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
+                   "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_JER_TRADES_OK", "AFTERHOURS_OVERFLOW_OK",
+                   *world_markers, "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
             raise ValueError(f"Missing {marker!r} in {log}")
@@ -245,7 +246,8 @@ def run(args, tmp):
                                                    "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench")
                 for angle in ("", "-turned")]
     for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
+                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum",
+                    "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     if args.journal_only:

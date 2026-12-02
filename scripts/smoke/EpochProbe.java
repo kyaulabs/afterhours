@@ -123,6 +123,8 @@ class EpochProbe {
         collect(copper);
         grid("minecraft:copper_pickaxe", 3, copper,copper,copper, "", "stone_pickaxe","");
         grid("minecraft:iron_pickaxe", 3, iron,iron,iron, "", "copper_pickaxe","");
+        grid(VillageProbe.CAN+"item_trash_can",3,VillageProbe.ITEM_BIN);
+        grid(null,3,VillageProbe.ENERGY_BIN);
         if (owned("copper_helmet") != 1 || owned("iron_sword") != 1)
             throw new IllegalStateException("Missing equipment rewards");
         int beforeFurnace = player.totalExperience;
@@ -133,6 +135,7 @@ class EpochProbe {
         village.cook(player.blockPosition().atY(server.overworld().getMaxY() - 20));
         grid(recipes + "solid_fuel_generator_from_basic_machine_frame_and_furnace_and_red_cell_battery", 3,
              battery, frame, tr+"iron_furnace");
+        grid(VillageProbe.CAN+"energy_trash_can",3,VillageProbe.ENERGY_BIN);
         grid(recipes + "grinder_from_basic_machine_frame_and_cobblestone_and_electronic_circuit_and_flint", 3,
              "flint","flint","flint",cobble,frame,cobble,"",tr+"electronic_circuit","");
         expect("first_batch", false);

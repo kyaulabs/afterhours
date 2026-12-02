@@ -37,6 +37,9 @@ class JournalProbe {
         var screen = game.gui.screen();
         if (chapters == null) {
             if (screen != null) return false;
+            var trades=jeresources.registry.VillagerRegistry.getInstance().getVillagers();
+            if(trades.size()<14) throw new IllegalStateException("Missing JER professions or wandering trades: "+trades.size());
+            System.out.println("AFTERHOURS_JER_TRADES_OK "+trades.size()+" entries");
             var key = Arrays.stream(game.options.keyMappings)
                     .filter(k -> k.getName().equals("key.afterhours_epochs.journal")).findFirst().orElseThrow();
             if (!key.saveString().equals("key.keyboard.j")) throw new IllegalStateException("Journal key conflict or missing J");

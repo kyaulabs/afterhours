@@ -31,6 +31,8 @@ final class InfinityProbe {
     private final ItemStack sword=new ItemStack(Hexagens.SWORD);
     private final ItemStack weight=new ItemStack(Hexagens.COUNTERWEIGHT);
     private double baseDamage;
+    private ItemStack energizedCopy;
+    private OmegaProbe omega;
     private long idleCharge;
 
     InfinityProbe(ServerPlayer player,BlockPos origin) throws ReflectiveOperationException {
@@ -97,13 +99,14 @@ final class InfinityProbe {
         else if(phase==4 && game.player.getMainHandItem().is(Hexagens.COUNTERWEIGHT)) {phase=5;clickY();}
         else if(phase==5 && game.gui.screen()!=null && ++frames>=16) {
             var screen=game.gui.screen();
-            check(screen.getTitle().getString().equals("Counterweight"),"Y opened "+screen.getTitle());
+            check(screen.getTitle().getString().equals("Phase Cutter"),"Y opened "+screen.getTitle());
             Screenshot.grab(game.gameDirectory,"hexagen-counterweight-wheel.png",game.gameRenderer.mainRenderTarget(),1,c->{});
             screen.mouseClicked(new MouseButtonEvent(screen.width/2+35,screen.height/2,new MouseButtonInfo(0,0)),false);
             phase=6;
         }
     }
     boolean tick(ServerPlayer p) {
+        if (omega!=null) return omega.tick(p);
         check(++age<400,"Infinity input timed out in phase "+phase);
         var w=p.level();
         if (phase==0 && age==8) {
@@ -137,6 +140,7 @@ final class InfinityProbe {
             baseDamage=sword.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(Attributes.ATTACK_DAMAGE,1,EquipmentSlot.MAINHAND);
             phase=1;
         } else if (phase==2 && InfinitySword.energized(sword)) {
+            energizedCopy=sword.copy();
             check(Math.abs(sword.get(DataComponents.ATTRIBUTE_MODIFIERS).compute(Attributes.ATTACK_DAMAGE,1,EquipmentSlot.MAINHAND)-baseDamage*1.5)<.001,"Energized damage");
             check(!p.gameMode.useItem(p,w,sword,HAND).consumesAction(),"Sword swallowed shield use");
             check(p.gameMode.useItem(p,w,p.getOffhandItem(),InteractionHand.OFF_HAND).consumesAction() && p.isUsingItem(),"Shield did not raise");
@@ -164,7 +168,7 @@ final class InfinityProbe {
             Hexagens.COUNTERWEIGHT.setStoredEnergy(weight,0);
             check(weight.getDestroySpeed(Blocks.STONE.defaultBlockState())==9,"Unpowered fallback");
             System.out.println("AFTERHOURS_INFINITY_OK sword="+baseDamage+"->"+baseDamage*1.5+" shield raised, 4 E/t idle, four heads 9/54, reserve and gates verified");
-            return true;
+            omega=new OmegaProbe(p,energizedCopy);
         }
         return false;
     }

@@ -1,0 +1,32 @@
+{
+  "configVersion": 2,
+  "enabledByDefault": true,
+  "xOffset": 0,
+  "sneakXOffset": 0,
+  "sitXOffset": 0,
+  "renderStuckFeatures": true,
+  "vanillaHandsMode": "OFF",
+  "dynamicMode": true,
+  "vanillaHandsSkipSwimming": true,
+  "autoVanillaHands": [
+    "create:potato_cannon",
+    "create:handheld_worldshaper",
+    "twilightforest:filled_ore_map",
+    "map_atlases:atlas",
+    "twilightforest:filled_magic_map",
+    "twilightforest:filled_maze_map",
+    "antiqueatlas:antique_atlas",
+    "create:extendo_grip",
+    "hexagens:infinity_pickaxe",
+    "hexagens:infinity_axe",
+    "hexagens:infinity_shovel",
+    "hexagens:infinity_hoe",
+    "hexagens:infinity_sword",
+    "hexagens:infinity_bow",
+    "hexagens:counterweight"
+  ],
+  "autoToggleModItems": [
+    "exposure:camera"
+  ],
+  "hiddenLayers": []
+}

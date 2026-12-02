@@ -27,10 +27,10 @@ final class InfinityTool extends Item implements InfinityPower {
     private final Counterweight.Mode kind;
     InfinityTool(Properties properties,Counterweight.Mode kind) {
         super((switch(kind) {
-            case PICKAXE -> properties.pickaxe(ToolMaterial.NETHERITE,1,-2.8f);
-            case AXE -> properties.axe(ToolMaterial.NETHERITE,5,-3);
-            case SHOVEL -> properties.shovel(ToolMaterial.NETHERITE,1.5f,-3);
-            case HOE -> properties.hoe(ToolMaterial.NETHERITE,-4,0);
+            case PICKAXE -> properties.pickaxe(ToolMaterial.NETHERITE,25,-2.8f);
+            case AXE -> properties.axe(ToolMaterial.NETHERITE,29,-3);
+            case SHOVEL -> properties.shovel(ToolMaterial.NETHERITE,23,-3);
+            case HOE -> properties.hoe(ToolMaterial.NETHERITE,23,0);
         }).component(DataComponents.UNBREAKABLE,Unit.INSTANCE));
         this.kind=kind;
     }

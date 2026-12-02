@@ -111,6 +111,21 @@
       "fileSize": 1135028
     },
     {
+      "path": "mods/configurable-3.5.3+26.3-fabric.jar",
+      "hashes": {
+        "sha1": "71ef18bf3125c32766ab3ee144f174ea24f06253",
+        "sha512": "f2a1ce585751632513e84784b3ec792f04db823ad2e36d6e1d6c0f35dcb847671e652c49ff9ae6225ff668efd52b857b94d39f1ed88887d85c493280091e15a5"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/lGffrQ3O/versions/y638mir1/configurable-3.5.3%2B26.3-fabric.jar"
+      ],
+      "fileSize": 543473
+    },
+    {
       "path": "mods/continuity-3.0.1+26.3.jar",
       "hashes": {
         "sha1": "63d51781b2c87e3b4b4ca98a133db8c98d3f2afb",
@@ -321,6 +336,21 @@
       "fileSize": 396595
     },
     {
+      "path": "mods/immersiveui-fabric-26.3-0.3.7+26.3.jar",
+      "hashes": {
+        "sha1": "c6c8fec12b19fa8bea3258dfd8ba3d5bf1ad4b3c",
+        "sha512": "65af28f912c1d4c0f0d67c739bfe9397872d0bafc8081d797443102d769823bcfa0328ddd68b5b52bc82e69405db7106d599d339774a6b30fc9cdb4362304f38"
+      },
+      "env": {
+        "client": "required",
+        "server": "unsupported"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/9wv7LuMc/versions/DSzQfCJh/immersiveui-fabric-26.3-0.3.7%2B26.3.jar"
+      ],
+      "fileSize": 210019
+    },
+    {
       "path": "mods/iris-fabric-1.11.7+mc26.3.jar",
       "hashes": {
         "sha1": "fa03640ba1e4ef2f7ae3619c6373a06e46d0ba2c",
@@ -364,6 +394,21 @@
         "https://cdn.modrinth.com/data/u6dRKJwZ/versions/M6ByCb5N/jei-26.3-fabric-31.23.0.130.jar"
       ],
       "fileSize": 7140494
+    },
+    {
+      "path": "mods/JustEnoughResources-Fabric-26.3-1.11.0.55.jar",
+      "hashes": {
+        "sha1": "5dab93f444bef3956797b103f9ad3ad51e4a076d",
+        "sha512": "5a8cf16928714b020572517e300dd93d4a690a8a0063077c51869458445b61bdcb1cf9d9345cf06594667ffbcf9c870f492bf9ddeabec726a49275953894baa3"
+      },
+      "env": {
+        "client": "required",
+        "server": "unsupported"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/uEfK2CXF/versions/jzYv1Xr9/JustEnoughResources-Fabric-26.3-1.11.0.55.jar"
+      ],
+      "fileSize": 266509
     },
     {
       "path": "mods/lithium-fabric-0.26.4+mc26.3.jar",
@@ -439,6 +484,21 @@
         "https://cdn.modrinth.com/data/aC3cM3Vq/versions/LeMuMhLv/MouseTweaks-fabric-mc26.3-2.31.jar"
       ],
       "fileSize": 74569
+    },
+    {
+      "path": "mods/neruina-3.3.5+26.3-fabric.jar",
+      "hashes": {
+        "sha1": "6cc0ee8c598bdc68c45679d7ca28ad36cc1b4139",
+        "sha512": "f6825a3092ad1939e6cba6cef4de30fc51f26d7086464bad08916e8e33661807b10f3cfcff4025a0bb0f953c94c1acf78f886e29746d2ddc38ce953226b9a27a"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/1s5x833P/versions/R4j8DpFN/neruina-3.3.5%2B26.3-fabric.jar"
+      ],
+      "fileSize": 1811429
     },
     {
       "path": "mods/notenoughanimations-fabric-1.12.7-mc26.3.jar",
@@ -531,6 +591,21 @@
       "fileSize": 514349
     },
     {
+      "path": "mods/shatterlib-fabric-0.7.0-beta.5+26.3.jar",
+      "hashes": {
+        "sha1": "aa8f665090411c55be93d86af5ed87eba78d9771",
+        "sha512": "463f525eac29c8fdcea05fd3e716ca4baa769ed34128d8eeb63e1cb38514f02f02f7581c0fb61c1a8130654bb650446e8793ea79f4c31fb0de8d2821fd92a06d"
+      },
+      "env": {
+        "client": "required",
+        "server": "unsupported"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/RH2KUdKJ/versions/yGChlg17/shatterlib-fabric-0.7.0-beta.5%2B26.3.jar"
+      ],
+      "fileSize": 419976
+    },
+    {
       "path": "mods/shulkerboxtooltip-fabric-5.4.3+26.3.jar",
       "hashes": {
         "sha1": "e81054001c0899e5c0689418f4272977fe6b0bf6",
@@ -606,6 +681,36 @@
       "fileSize": 1224098
     },
     {
+      "path": "mods/supermartijn642configlib-1.1.8a-fabric-mc26.3.jar",
+      "hashes": {
+        "sha1": "4460d7fde6244e7e540d0794691e987371963526",
+        "sha512": "bb60c29d409ed2749f7a4a08b2c6b95c110191914828a54aed7ed4be779362b5a8ba13f871b72b6dbb21059ae397ab1561db8e83aa988173eb63ae00d369bf03"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/LN9BxssP/versions/eYcALOr1/supermartijn642configlib-1.1.8a-fabric-mc26.3.jar"
+      ],
+      "fileSize": 206151
+    },
+    {
+      "path": "mods/supermartijn642corelib-1.1.26d-fabric-mc26.3.jar",
+      "hashes": {
+        "sha1": "05aff258290fe694c4efa5b4e758a3988a7c3e29",
+        "sha512": "e89d487ca74cac670afe6f05829d034ad41d28870b821ae780a27481e86d204edf1a7b5ee6964159d55292d39e07c9b855e330812a6014cbe03164db70a886a7"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/rOUBggPv/versions/5NKV23ZF/supermartijn642corelib-1.1.26d-fabric-mc26.3.jar"
+      ],
+      "fileSize": 715275
+    },
+    {
       "path": "mods/TechReborn-6.2.2.jar",
       "hashes": {
         "sha512": "e73f33605a727a19e95afedc6241f84c976eb7ec5ad3ff5ae883f0b3f4720bbf56faeada9f095c92dbf9fdff2f96bf40fe5f5b2b6f09a8f409ee18b06fb9af02",
@@ -634,6 +739,21 @@
         "https://cdn.modrinth.com/data/ZS0HNETF/versions/h6gtFPqk/thirdpersonnametags-mc26.3-1.8.0.jar"
       ],
       "fileSize": 11531
+    },
+    {
+      "path": "mods/trashcans-1.1.2a-fabric-mc26.3.jar",
+      "hashes": {
+        "sha1": "18852bdfad92f166a1bd148d6e9f0b7c0922cb53",
+        "sha512": "69c470785406d1d49ec12e6db0bc34436626ce4be18a07b037baf57795d1d3ae7fa88cd8922e5ef4aa481ba0c6bcf5b3dd64199e0dcaed6ab0cf0a27c9904921"
+      },
+      "env": {
+        "client": "required",
+        "server": "required"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/4QrnfueM/versions/WMwupD6j/trashcans-1.1.2a-fabric-mc26.3.jar"
+      ],
+      "fileSize": 190444
     },
     {
       "path": "mods/UnboundThirdPerson-mc26.3-v1.0.6-fabric.jar",

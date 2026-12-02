@@ -44,6 +44,7 @@
     "storagedrawers:iron_storage_upgrade"
   ],
   "iron_pick": [
+    "trashcans:item_trash_can",
     "minecraft:golden_pickaxe",
     "minecraft:golden_shovel",
     "minecraft:golden_axe",
@@ -94,6 +95,7 @@
     "techreborn:solid_fuel_generator"
   ],
   "generator": [
+    "trashcans:energy_trash_can",
     "techreborn:grinder"
   ],
   "grinder": [
@@ -152,6 +154,7 @@
     "rftoolsbase:machine_frame"
   ],
   "switchboard": [
+    "trashcans:liquid_trash_can", "trashcans:ultimate_trash_can",
     "hexagens:hex_workbench", "hexagens:charging_rack", "hexagens:hex_charging_station", "hexagens:hex_cell", "hexagens:regulator",
     "hexagens:parallax_visor", "hexagens:arc_mantle", "hexagens:fulcrum_greaves", "hexagens:lodestone_treads",
     "hexagens:silk_lining", "hexagens:survey_sight", "hexagens:crossing_rig",

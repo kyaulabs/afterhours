@@ -12,7 +12,7 @@ public final class EnergyText {
         return converted.replace("E/tick","E/t").replace("E per tick","E/t").replace("E/тик","E/t");
     }
     public static String translation(String key,String value) {
-        if (!(key.startsWith("alaindustrial.") || key.contains(".alaindustrial.") || key.contains(".xnet.") || key.contains(".rftoolsbase.")
+        if (!(key.startsWith("trashcans.") || key.startsWith("alaindustrial.") || key.contains(".alaindustrial.") || key.contains(".xnet.") || key.contains(".rftoolsbase.")
                 || key.contains(".deepresonance.") || key.endsWith(".alaindustrial"))) return value;
         if (key.equals("tooltip.alaindustrial.fluxweave_solar_helmet.output"))
             return value.replace("EU/s","E/t").replace("EU/с","E/t").replace("EU ต่อวินาที","E/t");

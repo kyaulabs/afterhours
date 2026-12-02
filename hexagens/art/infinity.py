@@ -22,6 +22,7 @@ PALETTE = {
     "steel": (103,101,133), "blade": (72,60,105), "ground": (138,125,173),
     "edge": (192,181,212), "copper": (162,90,55), "brass": (207,148,62),
     "gold": (247,195,106), "blue": (59,78,171), "violet": (138,75,221),
+    "phase_edge": (223,204,255),
     "borer_azure": (67,155,244), "cyan": (88,232,244), "borer_ice": (168,237,255),
 }
 parts=[]
@@ -114,19 +115,19 @@ def counter(mode):
     grip(11,36)
     # Forged opposite jaws are retained in every arrangement.
     prism([(23,42),(15,43),(8,42),(2,39),(11,40),(17,40),(23,38)],4,"blade")
-    prism([(23,42),(15,43),(8,42),(2,39),(9,41),(16,42)],4.8,"edge" if mode=="pickaxe" else "ground")
+    prism([(23,42),(15,43),(8,42),(2,39),(9,41),(16,42)],4.8,"phase_edge" if mode=="pickaxe" else "ground")
     prism([(24,41),(31,39),(34,42),(39,40),(39,33),(35,26),(31,29),(32,35),(27,36)],4.6,"ground")
     prism([(26,40),(32,38),(35,40),(37,39),(37,34),(34,29),(33,30),(34,36),(28,37)],5,"blade")
-    prism([(39,40),(39,33),(35,26),(32,28),(35,29),(38,34)],5.3,"edge" if mode=="axe" else "ground")
+    prism([(39,40),(39,33),(35,26),(32,28),(35,29),(38,34)],5.3,"phase_edge" if mode=="axe" else "ground")
     box(21,37,27,42,7,"copper")
     box(22.5,38.5,25.5,41.5,8,"brass")
     if mode=="hoe":
         prism([(21,11),(25,12),(26,9),(32,8),(36,4),(35,2),(30,5),(24,5),(21,8)],5,"ground")
-        prism([(24,9),(31,8),(35,4),(31,6),(25,6)],6,"blade")
+        prism([(24,9),(31,8),(35,4),(31,6),(25,6)],6,"phase_edge")
     else:
         prism([(22,15),(26,15),(30,11),(29,7),(24,1),(19,6),(18,10)],4,"ground")
         prism([(22,14),(26,14),(28,11),(27,7),(24,3),(20,7),(20,10)],5,"blade")
-        prism([(24,1),(19,6),(18,10),(20,12),(20,7),(24,3),(29,8)],5.3,"edge" if mode=="shovel" else "ground")
+        prism([(24,1),(19,6),(18,10),(20,12),(20,7),(24,3),(29,8)],5.3,"phase_edge" if mode=="shovel" else "ground")
         box(22,10,26,15,6,"copper")
     for y in [21,28,34]:
         box(21,y,27,y+1.5,5.5,"brass")
@@ -158,9 +159,18 @@ def bow(draw):
             prism([(x+(abs(y)*flex/20),24+s*y) for x,y in points],width,material)
         limb([(15,3),(11,5),(11,11),(15,12),(16,16),(19,17),(23,21),(29,23),(26,19),(22,17),(20,13),(17,12),(16,8),(14,7),(18,5)],4.5,"ground")
         limb([(15,4),(12,6),(12,10),(16,11),(18,15),(20,15),(24,20),(28,22),(25,19),(22,17),(20,13),(17,12),(16,8),(14,7),(17,5)],5,"blade")
-        limb([(27,20),(30,21),(30,23),(27,23)],5.5,"brass")
-        limb([(29,22),(30,22),(30+draw*3-flex,0),(29+draw*3-flex,0)],1,"cyan")
-    box(14,19,17,29,4,"wrap")
+        # Laminated spring and copper bus meet at the insulated nock.
+        limb([(10,6),(9,9),(11,14),(15,16),(19,19),(24,22),(26,22),(21,18),(17,14),(13,12),(12,8)],4,"carbon")
+        limb([(11,7),(10,9),(12,13),(16,15),(18,16),(15,13),(13,12)],5,"copper")
+        limb([(20,17),(22,18),(26,21),(28,21),(28,22),(25,22)],5,"edge")
+        limb([(26,20),(30,20),(32,22),(30,24),(27,24),(25,22)],6,"brass")
+        limb([(27,21),(30,21),(30,23),(27,23)],7,"blue" if not draw else "borer_ice")
+        limb([(29,22),(30,22),(30+draw*3-flex,0),(29+draw*3-flex,0)],1,"blue" if not draw else "cyan")
+        if draw:
+            limb([(15,9),(16,11),(18,12),(18,14),(16,13),(15,12)],6,"borer_azure" if draw<3 else "cyan")
+        if draw>=2:
+            limb([(19,15),(21,16),(22,18),(25,19),(26,21),(22,19),(20,17)],6,"borer_ice")
+    box(14,19,17,29,5,"wrap")
     for y in (19,27):box(13.5,y,18,y+1.5,5,"copper")
     gem(16,24,1.5,2.8)
 
@@ -235,8 +245,7 @@ if __name__=="__main__":
         ordinary(kind)
         export("infinity_"+kind,20)
         counter(kind)
-        angle={"pickaxe":22,"axe":-12,"shovel":202,"hoe":198}[kind]
-        export("counterweight"+("" if kind=="pickaxe" else "_"+kind),angle)
+        export("counterweight"+("" if kind=="pickaxe" else "_"+kind),22)
     for lit in (False,True):
         sword(lit)
         export("infinity_sword"+("_lit" if lit else ""),27)
