@@ -190,5 +190,36 @@ def build(root):
         shell("feet",b,"Tread",(0,11.8,-.6),(4.8,.65,6.36),"gasket",.48,.07)
         for x in (-1.0,1.0):stud("feet",b,"Toe impact stud",(x,11.11,-3.76),.64,.42,"brass")
         for z in (-2.42,-.48,1.26):stud("feet",b,"Side tread stud",(s*2.34,11.32,z),.48,.32,"brass",axis="side")
+    import pixelgrid
+    for slot,bones in geometry.items():
+        source=collections[slot]
+        source.name="Source - "+slot
+        source.hide_render=True
+        source.hide_viewport=True
+        game_parts=bpy.data.collections.new(slot)
+        bpy.context.scene.collection.children.link(game_parts)
+        collections[slot]=game_parts
+        for bone,shells in bones.items():
+            solids=[(shell["p"],[(ids,material) for material,ids in shell["f"]]) for shell in shells]
+            verts,faces=pixelgrid.indexed(pixelgrid.bake(solids))
+            bones[bone]=[{"p":verts,"f":faces,"uv":0}]
+            bx,by=PIVOTS[bone]
+            mesh=bpy.data.meshes.new("Pixel plates "+bone)
+            mesh.from_pydata([((82-bx-x)/16,-(7+z)/16,(24-by-y)/16) for x,y,z in verts],[],[ids for _,ids in faces])
+            mesh.update()
+            assert not mesh.validate()
+            obj=bpy.data.objects.new(slot+" - "+bone,mesh)
+            game_parts.objects.link(obj)
+            for mat in materials.values():mesh.materials.append(mat)
+            uv=mesh.uv_layers.new(name="Game texels")
+            for poly,(mat,ids) in zip(mesh.polygons,faces):
+                poly.material_index=mat
+                a,b,c=[Vector(verts[i]) for i in ids[:3]]
+                n=(b-a).cross(c-a);axis=max(range(3),key=lambda i:abs(n[i]))
+                for loop,i in zip(poly.loop_indices,ids):
+                    x,y,z=verts[i]
+                    u=max(.5,min(31.5,16+(z if axis==0 else x)))
+                    v=max(.5,min(31.5,16+(z if axis==1 else y)))
+                    uv.data[loop].uv=((mat%4*32+u)/128,1-(mat//4*32+v)/128)
     (root/"resources/hexagen_geometry.json").write_text(json.dumps(geometry,separators=(",",":"))+"\n",newline="\n")
     return collections

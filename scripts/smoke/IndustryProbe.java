@@ -34,11 +34,14 @@ class IndustryProbe {
         String[] smelter = {rp,"",rp,ip,tank,ip,"","furnace",""};
         String[] column = {rp,"iron_ingot",rp,brass,tank,brass,"iron_ingot",circuit,"iron_ingot"};
         String[] router = {X+"advanced_connector_blue","comparator",X+"advanced_connector_blue",rp,X+"controller",rp,"","ender_pearl",""};
+        String[] station = {plate,"",plate,ip,"hexagens:charging_rack",ip,"",circuit,""};
+        workshop.grid(null,3,station);
         workshop.grid(null, 3, buffer);
         workshop.grid(null, 3, "repeater","comparator","repeater","redstone","rftoolsbase:machine_frame","redstone","iron_ingot","gold_ingot","iron_ingot");
         workshop.village.checkFreightRecipes(false);
         workshop.grid(X+"controller", 3, plate,"",plate,"repeater","redcraft:transposer","repeater",plate,circuit,plate);
         workshop.expect("switchboard", true);
+        workshop.grid("hexagens:hex_charging_station",3,station);
         workshop.village.runFreight(pos.south(7));
         workshop.grid(null, 3, smelter);
         workshop.grid(tank, 3, buffer);

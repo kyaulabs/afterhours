@@ -4,6 +4,7 @@ Run Blender in background with --factory-startup --python hexagens/art/workshop.
 Coordinates used for block design are Minecraft model pixels, north toward -Z.
 """
 import bpy
+import bmesh
 import json
 import math
 from pathlib import Path
@@ -24,7 +25,8 @@ for key, rgb in PALETTE.items():
 models = {}
 groups = {}
 locations = {"hex_workbench_primary":(0,0,0), "hex_workbench_extension":(-16,0,0),
-             "bedrock_borer":(20,0,0), "charging_rack":(40,0,0), "bore_portal":(60,0,0)}
+             "bedrock_borer":(24,0,0), "charging_rack":(48,0,0), "bore_portal":(68,0,0),
+             "hex_charging_station":(88,0,0)}
 faces = ("down","up","north","south","west","east")
 
 def save(path,value):
@@ -51,95 +53,61 @@ def box(model,name,lo,hi,color):
     mesh_box(name,lo,hi,color,model,locations[model])
     models.setdefault(model,[]).append({"from":lo,"to":hi,"faces":{f:{"texture":"#"+color} for f in faces}})
 
-for half in ("primary","extension"):
-    m="hex_workbench_"+half
-    box(m,"Oiled slab",(0,11,1),(16,13,15),"wood")
-    box(m,"Rolled steel lip",(0,12.5,.5),(16,14,15.5),"steel")
-    x0,x1=(12,15) if half=="primary" else (1,4)
-    for z in (2,11):
-        box(m,"Square post",(x0,.7,z),(x1,11,z+3),"steel")
-        box(m,"Brass shoe",(x0-.5,0,z-.5),(x1+.5,1.5,z+3.5),"copper")
-        box(m,"Corner bracket",(x0-.3,9.2,z-.35),(x1+.3,11.2,z+3.35),"edge")
-    box(m,"Lower stretcher",(0,3,11),(16,5,13),"edge")
-    if half=="primary":
-        box(m,"Instrument case",(4.5,14,9),(14.5,16,14.5),"shadow")
-        box(m,"Meter bezel",(5,14.35,8.6),(10.5,15.8,9),"edge")
-        box(m,"Meter glass",(5.3,14.55,8.45),(10.2,15.6,8.6),"cyan")
-        box(m,"Meter needle",(8.3,14.55,8.35),(8.65,15.35,8.45),"shadow")
-        for x,col in ((11.25,"amber"),(12.8,"cyan")):
-            box(m,"Pilot lamp",(x,14.65,8.6),(x+.85,15.5,9),col)
-        # Stepped hexagonal rim sits above a dark well. Six copper contacts hold a test Hex.
-        box(m,"Socket well",(6.8,14,3.05),(11.4,14.17,6.95),"shadow")
-        for z in (2.6,6.85):
-            box(m,"Socket end",(7.45,14,z),(10.75,14.55,z+.55),"copper")
-        for x in (6.75,10.75):
-            for z in (3.05,6.2):
-                box(m,"Socket shoulder",(x,14,z),(x+.72,14.55,z+.65),"gold")
-        for x in (6.1,11.47):
-            box(m,"Socket flank",(x,14,3.7),(x+.65,14.55,6.2),"copper")
-        box(m,"Contact pad",(8.4,14.17,4.25),(9.9,14.35,5.7),"violet")
-        box(m,"Probe cradle",(1.1,14,4.3),(3.8,14.45,8.4),"shadow")
-        for z in (4.7,7.5):
-            box(m,"Cradle saddle",(1.35,14.45,z),(3.45,14.85,z+.5),"gold")
-        box(m,"Test probe",(1.8,14.85,5),(2.95,15.5,9.25),"steel")
-        box(m,"Insulated grip",(1.7,14.75,6.2),(3.05,15.6,8.5),"copper")
-        box(m,"Probe tip",(2.1,14.95,2.9),(2.6,15.4,5),"edge")
-        box(m,"Drawer carcass",(1,6,2),(13,11.15,12.2),"shadow")
-        for y in (6.25,8.7):
-            box(m,"Shallow component drawer",(1.2,y,1.55),(12.7,y+2.05,2.05),"steel")
-            box(m,"Pull mounting feet",(5,y+.55,1.2),(9,y+1.2,1.55),"copper")
-            box(m,"Pull bar",(4.6,y+.75,.85),(9.4,y+1.2,1.2),"gold")
-        box(m,"Rack frame",(1,2.6,4),(13.7,3.2,12.1),"shadow")
-        for x in (2,5,8,11):box(m,"Tool shelf slat",(x,3.2,4),(x+1.8,3.6,12),"wood")
-    else:
-        box(m,"Ground tooling plate",(2,14,3),(13,14.35,13.4),"edge")
-        for x in (2.5,11.8):
-            for z in (3.5,12.2):box(m,"Plate countersink",(x,14.35,z),(x+.7,14.5,z+.7),"shadow")
-        box(m,"Vise slide",(4,14.35,3.5),(10.4,14.85,11),"shadow")
-        for z in (5.1,9):
-            box(m,"Vise casting",(4.3,14.85,z),(10.1,15.75,z+1.65),"copper")
-            contact=z+1.35 if z<8 else z
-            box(m,"Hardened jaw face",(4.1,15.4,contact),(10.3,16,contact+.4),"edge")
-        box(m,"Leadscrew",(6.85,14.65,1.6),(7.55,15.35,5.1),"edge")
-        for z in (2.1,2.85,3.6,4.35):
-            box(m,"Screw flight",(6.65,14.52,z),(7.75,15.48,z+.32),"shadow")
-        box(m,"Sliding handle",(5.15,14.75,1.3),(9.8,15.2,1.75),"gold")
-        for x in (4.85,9.65):box(m,"Handle stop",(x,14.5,1.05),(x+.65,15.45,1.95),"copper")
-        box(m,"Parts bin",(11.3,14.35,5),(14.8,14.65,10),"shadow")
-        for x in (11.3,14.35):box(m,"Tray fold",(x,14.65,5),(x+.45,15.1,10),"steel")
-        for z in (5,9.55):box(m,"Tray fold",(11.75,14.65,z),(14.35,15.1,z+.45),"steel")
-        for x,z,c in ((12,5.9,"gold"),(13.1,7,"violet"),(12.15,8.2,"copper")):
-            box(m,"Loose contact",(x,14.65,z),(x+.9,15.05,z+.65),c)
-        box(m,"Power supply",(2,7.4,3.25),(8.5,11,11),"shadow")
-        for x in (2.65,3.85,5.05,6.25,7.45):box(m,"Cooling rib",(x,7.9,3),(x+.42,10.5,3.25),"edge")
-        box(m,"Cable drop",(8.5,6.15,7.3),(9.15,9.6,8),"copper")
-        box(m,"Cable run",(8.5,5.55,7.3),(15.95,6.15,8),"copper")
-    # The brass rule along the front lip reads across the join as one continuous instrument.
-    box(m,"Graduated rule",(0,13.45,.3),(16,14.05,.55),"gold")
-    for x in range(1,16,2):
-        box(m,"Scale tick",(x,13.45,.22),(x+.23,13.94 if x%4==1 else 13.72,.3),"shadow")
+
+from mathutils import Matrix
+import sys
+sys.path.insert(0,str(ROOT/"art"))
+import borer
+import station
+import bench
+import pixelgrid
+import portal
 
 m="bedrock_borer"
-for x,z in ((1,1),(12,1),(6.5,12)):
-    box(m,"Foot",(x-.5,0,z-.5),(x+3,1.4,z+3),"edge")
-    box(m,"Lower ram",(x+.5,1.4,z+.5),(x+2,8,z+2),"gold")
-    box(m,"Upright",(x,6,z),(x+2.5,14,z+2.5),"steel")
-box(m,"Crosshead",(1,12,2),(15,14,6),"steel")
-box(m,"Aft yoke",(6,12,5),(10,14,14),"steel")
-box(m,"Motor case",(4.8,11.6,4.8),(11.2,15.5,11.2),"copper")
-box(m,"Drive cap",(5.5,15.5,5.5),(10.5,16,10.5),"gold")
-box(m,"Motor lamp",(6,12.5,4.4),(9.4,14.5,4.8),"cyan")
-box(m,"Spindle",(7.1,.25,7.1),(8.9,12,8.9),"edge")
-# Rasterize a two-turn helicoid into model pixels. Adjacent flights meet at the hub.
-for x in range(4,12):
-    for z in range(4,12):
-        dx,dz=x-7.5,z-7.5
-        rad=math.hypot(dx,dz)
-        if rad>3.8 or rad<.9: continue
-        phase=(math.atan2(dz,dx)/(2*math.pi))%1
-        for turn in range(2):
-            y=1.4+4.6*(turn+phase)
-            box(m,"Helical cutting flight",(x,round(y,2),z),(x+1,round(y+.95,2),z+1),"edge" if rad>2.8 else "steel")
+machine_finishes={"borer_plate":"38394b","borer_brass":"d7a752","borer_rim":"666475",
+                  "borer_silver":"aaa7b4","borer_edge":"d4d2da","borer_bronze":"86603c",
+                  "borer_crystal":"267ee7","borer_azure":"2850af","borer_glass":"48baff","borer_ice":"acffff"}
+for key,rgb in (machine_finishes | station.FINISHES).items():
+    mat=bpy.data.materials.new(key)
+    mat.diffuse_color=(*[(int(rgb[i:i+2],16)/255)**2.2 for i in (0,2,4)],1)
+    materials[key]=mat
+
+def fitting(name,lo,hi,finish,rotation=None):
+    obj=mesh_box(name,lo,hi,finish,m,locations[m])
+    if rotation:
+        x,y,z=rotation["origin"]
+        pivot=Vector(((x+locations[m][0])/16,-z/16,y/16))
+        axis={"x":(1,0,0),"y":(0,0,1),"z":(0,-1,0)}[rotation["axis"]]
+        transform=Matrix.Rotation(math.radians(rotation["angle"]),4,Vector(axis))
+        obj.data.transform(Matrix.Translation(pivot) @ transform @ Matrix.Translation(-pivot))
+
+borer.build(fitting)
+def machine_mesh(name,vertices,polygons):
+    mesh=bpy.data.meshes.new(name)
+    offset=locations[m][0]
+    mesh.from_pydata([((x+offset)/16,-z/16,y/16) for x,y,z in vertices],[],[p for p,_ in polygons])
+    finishes=list(dict.fromkeys(finish for _,finish in polygons))
+    for finish in finishes: mesh.materials.append(materials[finish])
+    for face,(_,finish) in zip(mesh.polygons,polygons): face.material_index=finishes.index(finish)
+    bm=bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+    bmesh.ops.triangulate(bm,faces=[f for f in bm.faces if len(f.verts)>4])
+    assert all(e.is_manifold for e in bm.edges) and bm.calc_volume()>0
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.update()
+    assert not mesh.validate()
+    obj=bpy.data.objects.new(name,mesh)
+    groups[m].objects.link(obj)
+    for face in mesh.polygons:
+        facets.append([finishes[face.material_index],[[round(v,4) for v in vertices[i]] for i in face.vertices]])
+facets=[]
+borer.crystal(machine_mesh)
+crystal_facets=facets
+facets=[]
+borer.auger(machine_mesh)
+flight_facets=facets
 
 m="charging_rack"
 box(m,"Transformer base",(1,0,1),(15,4,15),"steel")
@@ -150,21 +118,103 @@ for x in (3,11):
 for y in (6,8,10):box(m,"Cooling fin",(2,y,8),(14,y+.8,10),"edge")
 box(m,"Pilot light",(6,11,9.5),(10,12.5,10),"cyan")
 m="bore_portal"
-box(m,"Stone socket",(0,0,0),(16,15.45,16),"shadow")
-box(m,"Event horizon",(.9,15.45,.9),(15.1,15.8,15.1),"violet")
-for x,z,xx,zz in [(0,0,16,1),(0,15,16,16),(0,1,1,15),(15,1,16,15)]:
-    box(m,"Bore lip",(x,15.45,z),(xx,16,zz),"steel")
+groups[m]=bpy.data.collections.new(m)
+SCENE.collection.children.link(groups[m])
+portal.blender_preview(groups[m],locations[m][0],ASSETS/"textures/block/bore_wormhole.png")
+
+m="hex_charging_station"
+groups[m]=bpy.data.collections.new(m)
+SCENE.collection.children.link(groups[m])
+facets=[]
+station.build(machine_mesh)
+station_facets=facets
+
+def solids(collection,predicate=lambda obj:True):
+    parts=[]
+    offset=locations[collection][0]
+    for obj in groups[collection].objects:
+        if not predicate(obj):continue
+        verts=[(v.co.x*16-offset,v.co.z*16,-v.co.y*16) for v in obj.data.vertices]
+        polys=[(list(f.vertices),obj.data.materials[f.material_index].name) for f in obj.data.polygons]
+        parts.append((verts,polys))
+    return parts
+
+def game_mesh(collection,parts):
+    source=groups[collection]
+    source.name="Source - "+collection
+    source.hide_viewport=True
+    source.hide_render=True
+    exported=bpy.data.collections.new(collection)
+    SCENE.collection.children.link(exported)
+    groups[collection]=exported
+    for name,surface in parts:
+        verts,polys=pixelgrid.indexed(surface)
+        mesh=bpy.data.meshes.new(name)
+        mesh.from_pydata([((x+locations[collection][0])/16,-z/16,y/16) for x,y,z in verts],[],[ids for _,ids in polys])
+        ordered=list(dict.fromkeys(k for k,_ in polys))
+        for k in ordered:mesh.materials.append(materials[k])
+        for f,(k,_) in zip(mesh.polygons,polys):f.material_index=ordered.index(k)
+        mesh.update()
+        assert not mesh.validate(),name
+        exported.objects.link(bpy.data.objects.new(name,mesh))
+
+def crystal_on_grid(facets):
+    result=[]
+    for finish,face in facets:
+        vs=list(dict.fromkeys(tuple(round(c*2)/2 for c in p) for p in face))
+        if len(vs)>=3 and (Vector(vs[1])-Vector(vs[0])).cross(Vector(vs[2])-Vector(vs[0])).length>.001:
+            result.append([finish,vs])
+    return result
+
+moving=("Ground helical flight","Turned arbor and pilot")
+borer_group="bedrock_borer"
+station_facets=pixelgrid.bake(solids("hex_charging_station"))
+frame=pixelgrid.bake(solids(borer_group,lambda obj:obj.name not in (*moving,"Blue seed crystal","Daughter crystal")))
+frame+=crystal_on_grid(crystal_facets)
+bit=solids(borer_group,lambda obj:obj.name in moving)
+flight_facets=pixelgrid.bake(bit)
+game_mesh("hex_charging_station",[("Charging deck",station_facets)])
+game_mesh(borer_group,[("Borer frame and optics",frame),("Borer cutting head",flight_facets)])
 
 textures={key:"hexagens:block/"+key for key in PALETTE}
-def export_model(path,elements,particle="steel"):
-    save(ASSETS/("models/"+path+".json"),{"parent":"minecraft:block/block","textures":dict(textures,particle=textures[particle]),"elements":elements})
-for key,els in models.items(): export_model("block/"+key,els)
-bench=[]
+def export_model(path,elements,particle="steel",facets=None):
+    palette=dict(textures,particle=textures[particle])
+    if "borer" in path:
+        palette.update({k:"hexagens:block/"+k for k in machine_finishes})
+    if "hex_charging_station" in path:
+        palette.update({k:"hexagens:block/"+k for k in station.FINISHES})
+    if "hex_workbench" in path:
+        palette.update({k:"hexagens:block/"+k for k in station.FINISHES | machine_finishes})
+    model={"parent":"minecraft:block/block","textures":palette,"elements":elements}
+    if facets:
+        assert all(c*2==round(c*2) for _,face in facets for vertex in face for c in vertex),path
+        model.update({"fabric:type":"hexagens:machined","facets":facets,"ambientocclusion":False})
+    save(ASSETS/("models/"+path+".json"),model)
+for key,els in models.items():
+    export_model("block/"+key,els)
+export_model("block/bedrock_borer",[],facets=frame+flight_facets)
+export_model("block/hex_charging_station",[],facets=station_facets)
+export_model("block/borer_frame",[],facets=frame)
+export_model("block/borer_auger",[],facets=flight_facets)
+def turn_vertex(v):
+    x,y,z=v
+    c=math.sqrt(.5)
+    return [round(8+c*(x-z),4),y,round(8+c*(x+z-16),4)]
+export_model("block/borer_auger_45",[],facets=pixelgrid.bake([([turn_vertex(v) for v in verts],faces) for verts,faces in bit]))
+inventory=[]
 for half in ("primary","extension"):
-    for el in models["hex_workbench_"+half]:
-        def fit(v): return [(v[0]+(16 if half=="primary" else 0))/2,4+v[1]/2,4+v[2]/2]
-        bench.append(dict(el,**{"from":fit(el["from"]),"to":fit(el["to"])}))
-export_model("block/hex_workbench_inventory",bench)
+    m="hex_workbench_"+half
+    groups[m]=bpy.data.collections.new(m)
+    SCENE.collection.children.link(groups[m])
+    facets=[]
+    bench.build(machine_mesh,half=="primary")
+    parts=solids(m)
+    facets=pixelgrid.bake(parts)
+    game_mesh(m,[(half+" bench assembly",facets)])
+    export_model("block/"+m,[],facets=facets)
+    for verts,polys in parts:
+        inventory.append(([[ (x+(16 if half=="primary" else 0))/2,4+y/2,4+z/2] for x,y,z in verts],polys))
+export_model("block/hex_workbench_inventory",[],facets=pixelgrid.bake(inventory))
 # Build the curved and chamfered armor shells separately from the block models.
 import sys
 sys.path.insert(0,str(ROOT/"art"))
@@ -176,4 +226,4 @@ for slot,item in ITEMS.items():
 SCENE.unit_settings.system="METRIC"
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"art/workshop.blend"),compress=True)
-print("Validated workshop bounds and exported",len(models),"block parts and",sum(len(c.objects) for c in armor.values()),"armor parts.")
+print("Validated and exported",len(groups),"workshop assemblies and",sum(len(c.objects) for c in armor.values()),"armor parts.")

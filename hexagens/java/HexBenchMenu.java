@@ -2,9 +2,7 @@ package net.kyaulabs.hexagens;
 
 import java.util.*;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
@@ -12,9 +10,8 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.*;
-import net.minecraft.world.item.component.ItemLore;
 
-final class HexBenchMenu extends ChestMenu {
+public final class HexBenchMenu extends ChestMenu {
     private final BlockPos primary;
     private final Inventory inventory;
     // A physical part gives each design its function. Every design also needs a cell and a circuit.
@@ -23,10 +20,10 @@ final class HexBenchMenu extends ChestMenu {
             Items.HOPPER, Items.POWERED_RAIL, Items.LODESTONE, Items.FEATHER, Items.ENDER_PEARL, Items.LEATHER, Items.ELYTRA);
 
     HexBenchMenu(int id, Inventory inventory, BlockPos primary) {
-        super(MenuType.GENERIC_9x3, id, inventory, new SimpleContainer(27), 3);
+        super(MenuType.GENERIC_9x5, id, inventory, new SimpleContainer(45), 5);
         this.primary = primary;
         this.inventory = inventory;
-        refresh();
+        fillDesigns();
     }
 
     @Override public boolean stillValid(Player player) {
@@ -35,7 +32,7 @@ final class HexBenchMenu extends ChestMenu {
         return player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(primary)) <= 64 && HexWorkbench.paired(level, primary, state);
     }
 
-    private Map<Item,Integer> materials(Hex hex) {
+    public static Map<Item,Integer> materials(Hex hex) {
         var parts = new LinkedHashMap<Item,Integer>();
         parts.put(Hexagens.PARTS.get("hex_cell"), 1);
         parts.put(BuiltInRegistries.ITEM.getValue(Identifier.parse("techreborn:electronic_circuit")), 1);
@@ -59,23 +56,10 @@ final class HexBenchMenu extends ChestMenu {
         }
     }
 
-    private void refresh() {
-        for (var hex : Hex.values()) {
-            var icon = Hexagens.MODULES.get(hex).getDefaultInstance();
-            var lines = new ArrayList<Component>();
-            lines.add(Component.literal(HexSuit.description(hex)));
-            materials(hex).forEach((item, n) -> lines.add(Component.literal(count(item) + "/" + n + " ").append(item.getDefaultInstance().getHoverName())));
-            lines.add(Component.literal(hex.infinity ? "Requires a visit to the Void" : "Overworld design"));
-            lines.add(Component.literal("Left: make   Right: fit / remove"));
-            icon.set(DataComponents.LORE, new ItemLore(lines));
-            getContainer().setItem(hex.ordinal(), icon);
-        }
-        for (int i = 0; i < HexSuit.upgrades.size(); i++) {
-            var icon = Hexagens.PARTS.get(HexSuit.upgrades.get(i)).getDefaultInstance();
-            icon.set(DataComponents.LORE, new ItemLore(List.of(Component.literal("Hold the armor piece in your main hand."),
-                    Component.literal("Click to fit or return this component."))));
-            getContainer().setItem(18 + i, icon);
-        }
+    private void fillDesigns() {
+        for (var hex : Hex.values()) getContainer().setItem(hex.ordinal(), Hexagens.MODULES.get(hex).getDefaultInstance());
+        for (int i = 0; i < HexSuit.upgrades.size(); i++)
+            getContainer().setItem(18 + i, Hexagens.PARTS.get(HexSuit.upgrades.get(i)).getDefaultInstance());
     }
 
     @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
@@ -91,13 +75,12 @@ final class HexBenchMenu extends ChestMenu {
                     if (needs.entrySet().stream().allMatch(e -> count(e.getKey()) >= e.getValue())) {
                         needs.forEach(this::consume);
                         give(p, Hexagens.MODULES.get(hex));
-                    } else Hexagens.say(p, "Check the parts list on this Hex.");
+                    } else Hexagens.say(p, "You are missing a workbench ingredient.");
                 }
             } else if (slot >= 18 && slot < 18 + HexSuit.upgrades.size()) {
                 calibrate(p, HexSuit.upgrades.get(slot - 18));
             }
         }
-        refresh();
         broadcastFullState();
     }
 
@@ -111,7 +94,7 @@ final class HexBenchMenu extends ChestMenu {
             return false;
         }
         if (hex.infinity && !Hexagens.has(p, "hexagens:entered_void") && !p.isCreative()) {
-            Hexagens.say(p, "Carry a sample back from the Void first.");
+            Hexagens.say(p, "Visit the Void to unlock this design.");
             return false;
         }
         return true;

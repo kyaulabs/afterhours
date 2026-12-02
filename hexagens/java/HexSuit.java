@@ -16,21 +16,8 @@ import team.reborn.energy.api.EnergyStorage;
 public final class HexSuit {
     public static final List<String> upgrades = List.of("high_capacity_cell", "high_output_regulator", "silk_lining", "vein_follower");
     private static final String FLIGHT = "hexagens.vector_flight";
-    static final int RETURN_COST = 600;
-
-    public static String description(Hex h) {
-        return switch (h) {
-            case THREAT -> "Mark nearby hostile mobs."; case SURVEYOR -> "Read the nearest star island's bearing.";
-            case ASSAY -> "Identify the rock in your sights."; case LOWLIGHT -> "See in unlit workings.";
-            case AEGIS -> "Absorb some incoming damage."; case REPULSOR -> "Pulse to push nearby enemies away.";
-            case BORE -> "Mine matching rock across a wider face."; case TETHER -> "Pulse to pull toward a solid face.";
-            case IMPULSE -> "Increase jump height."; case BRACE -> "Brace against knockback while crouching.";
-            case HAULER -> "Move faster with a loaded inventory."; case CRUISE -> "Sustain high sprint speed.";
-            case ANCHOR -> "Arrest a fall by crouching."; case BRAKE -> "Slow a steep descent.";
-            case RECALL -> "Return to the last rack you bound."; case QUIET_STEP -> "Walk without setting off sculk.";
-            case VECTOR -> "Double-jump to fly. Hover consumes power.";
-        };
-    }
+    static final int RETURN_COST = Hex.RECALL.energy;
+    static final int UPGRADED_CAPACITY = 24000;
 
     public static CompoundTag data(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag(); }
     public static int get(ItemStack stack, String key) { return data(stack).getIntOr(key, 0); }
@@ -41,7 +28,7 @@ public final class HexSuit {
         var stack = player.getItemBySlot(slot);
         return stack.is(Hexagens.SUIT.get(slot)) ? stack : ItemStack.EMPTY;
     }
-    public static int capacity(ItemStack stack) { return get(stack,"high_capacity_cell") != 0 ? 24000 : 8000; }
+    public static int capacity(ItemStack stack) { return get(stack,"high_capacity_cell") != 0 ? UPGRADED_CAPACITY : 8000; }
     public static int charge(Player p) {
         int total = 0;
         for (var slot : Hexagens.SUIT.keySet()) total += get(piece(p,slot),"charge");
@@ -50,6 +37,32 @@ public final class HexSuit {
     public static boolean enabled(Player p, Hex h) {
         var part = piece(p,h.slot);
         return !part.isEmpty() && (get(part,"installed") & get(part,"enabled") & h.bit()) != 0;
+    }
+    static int room(ServerPlayer p) {
+        int space = 0;
+        for (var slot : Hexagens.SUIT.keySet()) {
+            var part = piece(p,slot);
+            if (!part.isEmpty()) space += Math.max(0,capacity(part)-get(part,"charge"));
+        }
+        return space;
+    }
+    static int recharge(ServerPlayer p, int budget) {
+        if (budget == 0) return 0;
+        var worn = new ArrayList<ItemStack>(4);
+        for (var slot : Hexagens.SUIT.keySet()) {
+            var part = piece(p,slot);
+            if (!part.isEmpty() && get(part,"charge")<capacity(part)) worn.add(part);
+        }
+        worn.sort(Comparator.comparingInt(s -> capacity(s)-get(s,"charge")));
+        int left = budget;
+        for (int i=0;i<worn.size();i++) {
+            var part = worn.get(i);
+            int old = get(part,"charge");
+            int transfer = Math.min(capacity(part)-old, Math.ceilDiv(left,worn.size()-i));
+            if (transfer>0) put(part,"charge",old+transfer);
+            left -= transfer;
+        }
+        return budget-left;
     }
     public static int reserve(Player p) {
         var boots = piece(p,EquipmentSlot.FEET);
@@ -90,7 +103,7 @@ public final class HexSuit {
             p.removeTag(FLIGHT); p.getAbilities().mayfly = false; p.getAbilities().flying = false; p.onUpdateAbilities();
         }
         if (p.tickCount % 20 == 0 && Hexagens.SUIT.keySet().stream().anyMatch(s -> !piece(p,s).isEmpty())) {
-            if (flight && !spend(p, p.getAbilities().flying ? 28 : 2, false)) {
+            if (flight && !spend(p, p.getAbilities().flying ? Hex.VECTOR.energy : Hex.FLIGHT_STANDBY, false)) {
                 var part = piece(p,Hex.VECTOR.slot);
                 put(part,"enabled",get(part,"enabled") & ~Hex.VECTOR.bit());
             }
@@ -105,7 +118,7 @@ public final class HexSuit {
             });
             Hexagens.say(p,"Recall bound to this charging rack."); return;
         }
-        int received = 0;
+        int received = p.level().getBlockEntity(rack) instanceof HexCharger.Buffer buffer ? buffer.deliver(p,room(p)) : 0;
         for (Direction side : Direction.values()) {
             var source = EnergyStorage.SIDED.find(p.level(),rack.relative(side),side.getOpposite());
             if (source == null || !source.supportsExtraction()) continue;

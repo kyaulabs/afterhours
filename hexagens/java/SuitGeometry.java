@@ -66,15 +66,12 @@ public final class SuitGeometry {
         var normal=b.cross(c).normalize();
         int axis=normal.maxComponent(); // Drop the normal axis for planar UVs.
         var vertices=new ModelPart.Vertex[corners.length];
-        int ox=(material%4)*64, oy=(material/4)*64;
+        int ox=(material%4)*32, oy=(material/4)*32;
         for(int i=0;i<corners.length;i++){
             float[] v=positions[corners[i]];
-            float u=(axis==0 ? v[2] : v[0])*3.0f;
-            float t=(axis==1 ? v[2] : v[1])*3.0f;
-            // Each joint stays inside its material tile. Offset the grain per manufactured part.
-            float tx=ox+24+(shell.uv()%9)+u, ty=oy+15+(shell.uv()/9%7)+t;
-            vertices[i]=new ModelPart.Vertex(v[0],v[1],v[2],Math.clamp(tx,ox+.5f,ox+63.5f)/256,
-                    Math.clamp(ty,oy+.5f,oy+63.5f)/256);
+            float tx=ox+16+(axis==0 ? v[2] : v[0]), ty=oy+16+(axis==1 ? v[2] : v[1]);
+            vertices[i]=new ModelPart.Vertex(v[0],v[1],v[2],Math.clamp(tx,ox+.5f,ox+31.5f)/128,
+                    Math.clamp(ty,oy+.5f,oy+31.5f)/128);
         }
         if(corners.length==4){dest.add(new ModelPart.Polygon(vertices,normal));return;}
         // The entity pipeline takes quads. A repeated vertex represents a triangle in an end cap.

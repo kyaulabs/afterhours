@@ -124,7 +124,12 @@ def run(args, tmp):
     options = game / "options.txt"
     defaults = dict(line.split(":", 1) for line in options.read_text().splitlines() if ":" in line)
     with options.open("a", encoding="utf-8") as settings:
-        settings.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ninactivityFpsLimit:"minimized"\n')
+        settings.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\ninactivityFpsLimit:"minimized"\n')
+    if not args.menu_only:
+        # The multimeter's first-run hint obscures workbench and blueprint captures.
+        meter_options = game / "config/redstone_multimeter/options.txt"
+        with meter_options.open("a", encoding="utf-8") as settings:
+            settings.write("\nhidden.tutorialStep=none\n")
     prism = args.instance.parent.parent
     cp, assets, jdk = classpath(prism, args.instance, args.download_missing)
     probes = sorted((ROOT / "scripts/smoke").glob("*Probe.java"))
@@ -167,6 +172,8 @@ def run(args, tmp):
     # Prism uses the global value when an enabled override has no stored value of its own.
     effective_args = options_source.get("JvmArgs", launcher["General"].get("JvmArgs", ""))
     java_args = args.jvm_arg if args.jvm_arg is not None else shlex.split(effective_args)
+    if args.journal_only:
+        java_args = [*java_args, "-Dafterhours.journalOnly=true"]
     write_args(game / "launch.args", [
         f"-Xms{memory.getint('MinMemAlloc', 512)}m", f"-Xmx{memory.getint('MaxMemAlloc', 4096)}m", *java_args,
         "-Xlog:gc,safepoint", "--enable-native-access=ALL-UNNAMED", f"-Dfabric.addMods={probe.as_posix()}",
@@ -175,7 +182,7 @@ def run(args, tmp):
         "--gameDir", game.as_posix(), "--assetsDir", (prism / "assets").as_posix(), "--assetIndex", assets,
         "--width", width, "--height", height, "--disableMultiplayer",
     ])
-    log = DIST / ("hexagens-smoke.log" if args.hexagens_only else f"menu-{args.size}.log" if args.menu_only else "smoke.log")
+    log = DIST / ("hexagens-smoke.log" if args.hexagens_only else f"menu-{args.size}.log" if args.menu_only else "journal-smoke.log" if args.journal_only else "smoke.log")
     run_log = tmp / "smoke.log"
     try:
         with run_log.open("wb") as output:
@@ -198,7 +205,18 @@ def run(args, tmp):
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
     if args.hexagens_only:
-        for marker in ["AFTERHOURS_HEXAGENS_OK", "Profile: HIGH", "Using shaderpack: " + selected,
+        if "-Dafterhours.showHexes=true" in (args.jvm_arg or []):
+            shown=set(re.findall(r"AFTERHOURS_HEX_TOOLTIP (\w+)",result))
+            if len(shown)!=25 or any(not (game/"screenshots"/f"hexagen-tooltip-{item}.png").is_file() for item in shown):
+                raise ValueError(f"Incomplete Hex workbench gallery in {log}")
+            if not (game/"screenshots/hexagen-bench-ingredients.png").is_file():
+                raise ValueError(f"Missing workbench ingredient preview in {log}")
+        if re.search(r"Failed to load palette image hexagens:|Missing texture(?:s| references)? in model hexagens:|Unable to load model[^\n]*hexagens:", result, re.I):
+            raise ValueError(f"Missing Hexagens block textures in {log}")
+        for marker in ["AFTERHOURS_HEXAGENS_OK", "AFTERHOURS_BORER_OPEN elapsed_ticks=640", "AFTERHOURS_PORTAL_EDGE_OK",
+                       "AFTERHOURS_VOID_ROCKS_OK", "AFTERHOURS_REFINED_VOIDSTONE_OK", "AFTERHOURS_INFINITY_CRYSTAL_OK", "AFTERHOURS_CHARGING_STATION_OK",
+                       "AFTERHOURS_POWER_UNITS_OK",
+                       "Profile: HIGH", "Using shaderpack: " + selected,
                        *("AFTERHOURS_HEX_BENCH_OK " + face for face in ("north", "east", "south", "west"))]:
             if marker not in result:
                 raise ValueError(f"Missing {marker!r} in {log}")
@@ -213,9 +231,9 @@ def run(args, tmp):
                 raise ValueError(f"Missing {marker!r} in {log}")
         print(f"Title controls, resource reload and terrain entry verified at {args.size}")
         return
+    world_markers = () if args.journal_only else ("AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain")
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
-                   "AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK",
-                   "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
+                   "AFTERHOURS_JOURNAL_OK", *world_markers, "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
             raise ValueError(f"Missing {marker!r} in {log}")
@@ -223,6 +241,16 @@ def run(args, tmp):
         raise ValueError(f"Shader fallback in {log}")
     if error := re.search(r"Mod \S+ provides a broken implementation of ModMenuApi", result):
         raise ValueError(f"{error.group()}. See {log}")
+    previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room",
+                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench")
+                for angle in ("", "-turned")]
+    for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
+                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
+        name = f"journal-{chapter}.png"
+        shutil.copyfile(game / "screenshots" / name, DIST / name)
+    if args.journal_only:
+        print("Journal tabs, quest progression and rotatable blueprints verified")
+        return
     record = json.loads((game / "saves/AfterHoursQA/players/advancements/00000000-0000-4000-8000-000000000001.json").read_text())
     with ZipFile(game / "mods/afterhours-relics.jar") as relics:
         survey = json.loads(relics.read("echoes_field_notes.json"))
@@ -238,13 +266,6 @@ def run(args, tmp):
         if len(samples) != 20:
             raise ValueError(f"Expected 20 {weather} samples at the configured resolution and distances. See {log}")
         print(f"{weather}: median {statistics.median(samples):g} FPS, range {min(samples)}-{max(samples)}")
-    previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room",
-                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench")
-                for angle in ("", "-turned")]
-    for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "atomic-complete", "wood-complete", *previews):
-        name = f"journal-{chapter}.png"
-        shutil.copyfile(game / "screenshots" / name, DIST / name)
     shutil.copyfile(game / "screenshots/ore-lift.png", DIST / "ore-lift.png")
     for scene in ("lens", "approach", "fade", "transition", "worker", "cargo", "return"):
         name = f"memory-{scene}.png"
@@ -256,8 +277,10 @@ if __name__ == "__main__":
     parser.add_argument("instance", type=Path, help="Cached instance under Prism's instances directory")
     parser.add_argument("--download-missing", action="store_true", help="Cache missing, hash-verified pack files and Mojang runtime libraries under dist/")
     parser.add_argument("--size", default="1280x720", help="Framebuffer size, e.g. 3440x1440")
-    parser.add_argument("--menu-only", action="store_true", help="Check the title controls and loading screens, then enter a fresh world")
-    parser.add_argument("--hexagens-only", action="store_true", help="Play the Hex Workbench, bore and suit progression in a disposable world")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--journal-only", action="store_true", help="Check every journal tab, recipe gate and blueprint without replaying the memory atlas")
+    modes.add_argument("--menu-only", action="store_true", help="Check the title controls and loading screens, then enter a fresh world")
+    modes.add_argument("--hexagens-only", action="store_true", help="Play the Hex Workbench, bore and suit progression in a disposable world")
     parser.add_argument("--jvm-arg", action="append", help="Override the instance JVM arguments for this test. Repeat per flag.")
     args = parser.parse_args()
     args.instance = args.instance.resolve(strict=True)

@@ -8,6 +8,8 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.core.registries.*;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.*;
@@ -28,9 +30,15 @@ public final class Hexagens implements ModInitializer {
     public static final Map<Hex,Item> MODULES = new EnumMap<>(Hex.class);
     public static final Map<String,Item> PARTS = new LinkedHashMap<>();
     public static final Block ORE = block("infinity_ore", p -> new Block(p.strength(6,12).requiresCorrectToolForDrops().lightLevel(s->4)));
+    public static final Block VOIDSTONE = block("voidstone", p -> new Block(p.strength(1.5f,6).requiresCorrectToolForDrops()));
+    public static final Block REFINED_VOIDSTONE = block("refined_voidstone", p -> new Block(p.strength(50,1200).requiresCorrectToolForDrops()));
     public static final Block PORTAL = block("bore_portal", p -> new BorePortal(p.strength(-1,3600000).noLootTable().lightLevel(s->10).pushReaction(PushReaction.IMMOVEABLE)));
-    public static final Block DRILL = block("bedrock_borer", p -> new BedrockBorer(p.strength(-1,3600000).noLootTable().noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
-    public static final Block RACK = block("charging_rack", p->new Block(p.strength(4).sound(SoundType.COPPER)));
+    public static final Block DRILL = block("bedrock_borer", p -> new BedrockBorer(p.strength(-1,3600000).noLootTable().noOcclusion().lightLevel(s -> 8).pushReaction(PushReaction.IMMOVEABLE)));
+    public static final Block RACK = block("charging_rack", p->new HexCharger(p.strength(4).sound(SoundType.COPPER),false));
+    public static final Block STATION = block("hex_charging_station", p->new HexCharger(p.strength(4).noOcclusion().sound(SoundType.COPPER),true));
+    static final net.minecraft.world.level.block.entity.BlockEntityType<HexCharger.Buffer> CHARGER =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,id("charger"),
+                    new net.minecraft.world.level.block.entity.BlockEntityType<>(HexCharger.Buffer::new,java.util.Set.of(RACK,STATION)));
     public static final Block BENCH = block("hex_workbench", p -> new HexWorkbench(p.strength(3.5f).sound(SoundType.COPPER)
             .noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
     private static Block block(String name, Function<BlockBehaviour.Properties, Block> create) {
@@ -58,17 +66,39 @@ public final class Hexagens implements ModInitializer {
             ArmorType type = types[i];
             SUIT.put(type.getSlot(),item(names[i], p->new Item(p.humanoidArmor(material,type))));
         }
-        for (var hex: Hex.values()) MODULES.put(hex,item(hex.key()+"_hex",p->new Item(p.stacksTo(1))));
+        for (var hex: Hex.values()) MODULES.put(hex,item(hex.key()+"_hex",p->new Item(p.stacksTo(1).component(DataComponents.LORE,hex.tooltip()))));
         for (String name: new String[]{"infinity_shard","hex_cell","regulator","high_capacity_cell","high_output_regulator","silk_lining","vein_follower","bore_collar","survey_sight","crossing_rig"})
-            PARTS.put(name,item(name,p-> name.equals("crossing_rig") || name.equals("survey_sight") ? new FieldTool(p.stacksTo(1),name) : new Item(p)));
+            PARTS.put(name,item(name,p-> {
+                String effect = switch (name) {
+                    case "high_output_regulator" -> "Lets one armor piece power more Hexes at once.";
+                    case "silk_lining" -> "Adds Silk Touch to the Bore Hex’s extra blocks.";
+                    case "vein_follower" -> "Makes the Bore Hex follow connected blocks of the same kind.";
+                    default -> null;
+                };
+                if (name.equals("high_capacity_cell")) {
+                    String capacity = String.format(java.util.Locale.ROOT,"%,d E",HexSuit.UPGRADED_CAPACITY);
+                    var line = Hex.line("Stores ").append(Hex.amount(capacity)).append(" in one armor piece.");
+                    p.component(DataComponents.LORE, new ItemLore(java.util.List.of(line)));
+                } else if (effect != null) {
+                    p.component(DataComponents.LORE, new ItemLore(java.util.List.of(Hex.line(effect))));
+                }
+                return name.equals("crossing_rig") || name.equals("survey_sight") ? new FieldTool(p.stacksTo(1),name) : new Item(p);
+            }));
         item("charging_rack",p->new BlockItem(RACK,p.useBlockDescriptionPrefix()));
+        item("hex_charging_station",p->new BlockItem(STATION,p.useBlockDescriptionPrefix()));
+        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity((buffer,side)->buffer.input,CHARGER);
         item("hex_workbench", p -> new HexWorkbench.Kit(BENCH, p.useBlockDescriptionPrefix()));
         item("infinity_ore",p->new BlockItem(ORE,p.useBlockDescriptionPrefix()));
+        item("voidstone",p->new BlockItem(VOIDSTONE,p.useBlockDescriptionPrefix()));
+        item("refined_voidstone",p->new BlockItem(REFINED_VOIDSTONE,p.useBlockDescriptionPrefix()));
         item("bedrock_borer",p->new BedrockBorer.Tool(p.stacksTo(1)));
         HexInput.register();
         HexAbilities.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for(var player:server.getPlayerList().getPlayers()) HexSuit.tick(player);
+            for(var player:server.getPlayerList().getPlayers()) {
+                BorePortal.touchFloor(player);
+                HexSuit.tick(player);
+            }
         });
         UseBlockCallback.EVENT.register((player,level,hand,hit)-> {
             if (player.isSpectator()) return InteractionResult.PASS;

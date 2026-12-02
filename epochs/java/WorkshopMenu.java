@@ -16,6 +16,7 @@ public final class WorkshopMenu {
     private static final Identifier FOUNDRY = texture("foundry");
     private static final Identifier WORDMARK = texture("wordmark");
     private static final int ART_WIDTH = 1942, ART_HEIGHT = 809;
+    private static final int WORDMARK_WIDTH = 1040, WORDMARK_HEIGHT = 264;
 
     private WorkshopMenu() {}
 
@@ -37,8 +38,10 @@ public final class WorkshopMenu {
     }
 
     public static void wordmark(GuiGraphicsExtractor g, int center, int top, int width, int color) {
-        g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, center - width / 2, top, 0, 0,
-                width, Math.round(width * 238 / 1000f), 1000, 238, 1000, 238, color);
+        float scale = (float) width / WORDMARK_WIDTH;
+        // Align the H to the requested top while allowing for the icon's shadow.
+        g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, center - width / 2, top - Math.round(13 * scale), 0, 0,
+                width, Math.round(WORDMARK_HEIGHT * scale), WORDMARK_WIDTH, WORDMARK_HEIGHT, WORDMARK_WIDTH, WORDMARK_HEIGHT, color);
     }
 
     public static int menuCenter(int width) {
