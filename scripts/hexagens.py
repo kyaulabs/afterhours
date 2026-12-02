@@ -35,6 +35,7 @@ def build_hexagens(root):
         if name == "bore_portal":
             continue
         model = ("block/hex_workbench_inventory" if name == "hex_workbench" else
+                 "block/borer_deploy/folded" if name == "bedrock_borer" else
                  ("block/" if block else "item/") + name)
         resource("assets/hexagens/items/" + name, {"model": {"type": "minecraft:model", "model": "hexagens:" + model}})
         if not block and name not in ARMOR:
@@ -43,6 +44,10 @@ def build_hexagens(root):
             resource("assets/hexagens/models/item/" + name, {"parent": "minecraft:item/generated",
                      "textures": {"layer0": layer}})
     names["item.hexagens.bedrock_borer"] = "Bedrock Borer"
+    names["block.hexagens.deploying_borer"] = "Bedrock Borer"
+    resource("assets/hexagens/models/block/borer_deploy/empty", {"parent":"minecraft:block/block",
+             "textures":{"particle":"hexagens:block/borer_plate"}})
+    resource("assets/hexagens/blockstates/deploying_borer", {"variants":{"":{"model":"hexagens:block/borer_deploy/empty"}}})
     names["subtitles.hexagens.bedrock_borer.motor"] = "Bedrock Borer rumbles"
     names["item.hexagens.infinity_shard"] = "Infinity Crystal"
     for name in INFINITY:

@@ -34,6 +34,11 @@ public final class Hexagens implements ModInitializer {
     public static final Block REFINED_VOIDSTONE = block("refined_voidstone", p -> new Block(p.strength(50,1200).requiresCorrectToolForDrops()));
     public static final Block PORTAL = block("bore_portal", p -> new BorePortal(p.strength(-1,3600000).noLootTable().lightLevel(s->10).pushReaction(PushReaction.IMMOVEABLE)));
     public static final Block DRILL = block("bedrock_borer", p -> new BedrockBorer(p.strength(-1,3600000).noLootTable().noOcclusion().lightLevel(s -> 8).pushReaction(PushReaction.IMMOVEABLE)));
+    public static final Block FOLDED_BORER = block("deploying_borer", p -> new DeployingBorer(p.strength(-1,3600000)
+            .noLootTable().noOcclusion().lightLevel(s -> 8).pushReaction(PushReaction.IMMOVEABLE)));
+    public static final net.minecraft.world.level.block.entity.BlockEntityType<DeployingBorer.Hinges> BORER_HINGES =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("borer_hinges"),
+                    new net.minecraft.world.level.block.entity.BlockEntityType<>(DeployingBorer.Hinges::new, java.util.Set.of(FOLDED_BORER)));
     public static final Block RACK = block("charging_rack", p->new HexCharger(p.strength(4).sound(SoundType.COPPER),false));
     public static final Block STATION = block("hex_charging_station", p->new HexCharger(p.strength(4).noOcclusion().sound(SoundType.COPPER),true));
     static final net.minecraft.world.level.block.entity.BlockEntityType<HexCharger.Buffer> CHARGER =
