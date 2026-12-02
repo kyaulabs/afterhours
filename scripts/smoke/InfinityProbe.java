@@ -166,7 +166,7 @@ final class InfinityProbe {
             w.setBlockAndUpdate(site,Blocks.DIAMOND_ORE.defaultBlockState());
             check(p.gameMode.destroyBlock(site) && Hexagens.COUNTERWEIGHT.getStoredEnergy(weight)==976,"Counterweight mining cost");
             Hexagens.COUNTERWEIGHT.setStoredEnergy(weight,0);
-            check(weight.getDestroySpeed(Blocks.STONE.defaultBlockState())==9,"Unpowered fallback");
+            check(weight.getDestroySpeed(Blocks.STONE.defaultBlockState())==0 && !weight.isCorrectToolForDrops(Blocks.STONE.defaultBlockState()),"Flat cutter still harvests");
             System.out.println("AFTERHOURS_INFINITY_OK sword="+baseDamage+"->"+baseDamage*1.5+" shield raised, 4 E/t idle, four heads 9/54, reserve and gates verified");
             omega=new OmegaProbe(p,energizedCopy);
         }
@@ -196,7 +196,7 @@ final class InfinityProbe {
                 for(int i=-1;i<=1;i++)w.setBlockAndUpdate(site.offset(i,0,0),block.defaultBlockState());
                 check(p.gameMode.destroyBlock(site) && w.isEmptyBlock(site.east()) && w.isEmptyBlock(site.west()),"Extra harvest "+kind);
             }
-            check(power.getStoredEnergy(item)==436,"Extra block cost "+kind+" "+power.getStoredEnergy(item));
+            check(power.getStoredEnergy(item)==435,"Primary and extra block cost "+kind+" "+power.getStoredEnergy(item));
         }
     }
 }

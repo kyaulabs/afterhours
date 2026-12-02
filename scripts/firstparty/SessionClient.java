@@ -29,6 +29,7 @@ import static net.kyaulabs.hexagens.SessionProbe.*;
 public final class SessionClient implements ClientModInitializer {
     private final Set<String> sent=new HashSet<>();
     private int focused;
+    private int chargeViewTicks;
     private boolean falling;
     private boolean listening;
     private int motorStrokes;
@@ -73,6 +74,35 @@ public final class SessionClient implements ClientModInitializer {
             if(!completed(game,"journal") || completed(game,"bench")!=owner)return;
             if(owner && (!p.getMainHandItem().is(Hexagens.COUNTERWEIGHT) || Counterweight.mode(p.getMainHandItem())!=Counterweight.Mode.HOE))return;
             mark("reloaded-"+name);return;
+        }
+        if(owner && has("charge-bars") && !has("charge-bars-seen")){
+            for(int i=0;i<EquipmentPowerTrial.TOOLS.size();i++){
+                for(int slot:new int[]{i,9+i}){
+                    var stack=p.getInventory().getItem(slot);
+                    if(!(stack.getItem() instanceof EnergyGear gear) || gear.getStoredEnergy(stack)!=EquipmentPowerTrial.HAND_CHARGE[i])return;
+                    check(stack.isBarVisible(),"Missing inventory bar in slot "+slot);
+                }
+            }
+            for(int i=0;i<EquipmentPowerTrial.SLOTS.size();i++){
+                var stack=p.getItemBySlot(EquipmentPowerTrial.SLOTS.get(i));
+                if(!(stack.getItem() instanceof HexArmor armor) || armor.getStoredEnergy(stack)!=EquipmentPowerTrial.ARMOR_CHARGE[i])return;
+                check(stack.isBarVisible(),"Missing equipment bar on "+stack);
+            }
+            chargeViewTicks++;
+            game.gui.toastManager().clear();
+            game.gui.hud.clearTitles();
+            game.gui.hud.getChat().clearMessages(false);
+            if(chargeViewTicks==1)game.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(p));
+            if(chargeViewTicks<=15 && game.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen screen){
+                var window=game.getWindow();
+                game.mouseHandler.onMove(window.handle(),(screen.width/2.0-52)*window.getScreenWidth()/screen.width,
+                        (screen.height/2.0-46)*window.getScreenHeight()/screen.height,0,0);
+            }
+            if(chargeViewTicks==15)chargeShot(game,"inventory");
+            if(chargeViewTicks==21)game.gui.setScreen(null);
+            if(chargeViewTicks==35)chargeShot(game,"hotbar");
+            if(chargeViewTicks==45)mark("charge-bars-seen");
+            return;
         }
         if(owner && has("fall-brake") && !has("fall-braked") && !p.onGround()
                 && p.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING))mark("fall-braked");
@@ -163,6 +193,9 @@ public final class SessionClient implements ClientModInitializer {
     private static boolean completed(Minecraft game,String quest){
         return game.getConnection().getAdvancements().progress().entrySet().stream().anyMatch(e->
                 e.getKey().id().equals(Identifier.parse("afterhours_epochs:"+quest)) && e.getValue().isDone());
+    }
+    private static void chargeShot(Minecraft game,String view){
+        Screenshot.grab(game.gameDirectory,"energy-bars-"+view+".png",game.gameRenderer.mainRenderTarget(),1,c->{});
     }
     private static final java.util.List<String> atlasSites=java.util.stream.Stream.concat(
             net.kyaulabs.relics.FieldNotes.SITES.keySet().stream().filter(s->!s.equals(net.kyaulabs.relics.FieldNotes.LIFT)),

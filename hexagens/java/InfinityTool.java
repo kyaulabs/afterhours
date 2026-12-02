@@ -4,13 +4,11 @@ import java.util.*;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.*;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.*;
-import net.minecraft.util.Unit;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -20,18 +18,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-final class InfinityTool extends Item implements InfinityPower {
+final class InfinityTool extends Item implements EnergyGear {
     private static final TagKey<Block> ORES=TagKey.create(Registries.BLOCK,Identifier.parse("c:ores"));
     private static final Set<UUID> EXTRA=new HashSet<>();
     private static final int COST=32;
     private final Counterweight.Mode kind;
     InfinityTool(Properties properties,Counterweight.Mode kind) {
-        super((switch(kind) {
+        super(EnergyGear.cell(switch(kind) {
             case PICKAXE -> properties.pickaxe(ToolMaterial.NETHERITE,25,-2.8f);
             case AXE -> properties.axe(ToolMaterial.NETHERITE,29,-3);
             case SHOVEL -> properties.shovel(ToolMaterial.NETHERITE,23,-3);
             case HOE -> properties.hoe(ToolMaterial.NETHERITE,23,0);
-        }).component(DataComponents.UNBREAKABLE,Unit.INSTANCE));
+        }));
         this.kind=kind;
     }
 
@@ -70,12 +68,13 @@ final class InfinityTool extends Item implements InfinityPower {
                     || !world.getBlockState(pos).is(state.getBlock()) || world.getBlockEntity(pos)!=null
                     || state.getDestroySpeed(world,pos)<0 || !player.hasCorrectToolForDrops(state)) continue;
             if (!player.gameMode.destroyBlock(pos)) continue;
-            tryUseEnergy(stack,COST);
+            tryUseEnergy(stack,COST-1); // The normal cut has already paid one E.
             limit--;
             if (kind!=Counterweight.Mode.SHOVEL) for (var side:Direction.values()) queue.add(pos.relative(side));
         }
     }
     @Override public InteractionResult useOn(UseOnContext context) {
+        if (getStoredEnergy(context.getItemInHand())<=0) return InteractionResult.PASS;
         var result=super.useOn(context);
         if (kind!=Counterweight.Mode.HOE || !result.consumesAction() || !(context.getPlayer() instanceof ServerPlayer p)
                 || p.isShiftKeyDown()) return result;
@@ -86,7 +85,7 @@ final class InfinityTool extends Item implements InfinityPower {
             if (!p.level().mayInteract(p,pos) || !p.isWithinBlockInteractionRange(pos,0) || !p.mayUseItemAt(pos,face,stack)) break;
             var hit=new BlockHitResult(Vec3.atCenterOf(pos),face,pos,false);
             if (!super.useOn(new UseOnContext(p,context.getHand(),hit)).consumesAction()) break;
-            tryUseEnergy(stack,COST);
+            tryUseEnergy(stack,COST-1); // The normal tilling operation pays the first E.
         }
         return result;
     }

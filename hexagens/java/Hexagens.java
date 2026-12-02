@@ -67,7 +67,7 @@ public final class Hexagens implements ModInitializer {
         ArmorType[] types = {ArmorType.HELMET,ArmorType.CHESTPLATE,ArmorType.LEGGINGS,ArmorType.BOOTS};
         for (int i=0;i<types.length;i++) {
             ArmorType type = types[i];
-            SUIT.put(type.getSlot(),item(names[i], p->new Item(p.humanoidArmor(material,type))));
+            SUIT.put(type.getSlot(),item(names[i], p->new HexArmor(p.humanoidArmor(material,type),type.getSlot())));
         }
         for (var hex: Hex.values()) MODULES.put(hex,item(hex.key()+"_hex",p->new Item(p.stacksTo(1).component(DataComponents.LORE,hex.tooltip()))));
         for (String name: new String[]{"infinity_shard","infinity_dust","infinitum_ingot","hex_cell","regulator","high_capacity_cell","high_output_regulator","silk_lining","vein_follower","bore_collar","survey_sight","crossing_rig"})
@@ -117,7 +117,7 @@ public final class Hexagens implements ModInitializer {
             if(level.getBlockState(hit.getBlockPos()).is(RACK)){
                 if(player instanceof ServerPlayer p && level.mayInteract(p,hit.getBlockPos())) {
                     var held=p.getItemInHand(hand);
-                    if (held.getItem() instanceof InfinityPower && !held.is(BATTERY) && level.getBlockEntity(hit.getBlockPos()) instanceof HexCharger.Buffer buffer)
+                    if (held.getItem() instanceof EnergyGear && !(held.getItem() instanceof HexArmor) && level.getBlockEntity(hit.getBlockPos()) instanceof HexCharger.Buffer buffer)
                         buffer.chargeTool(p,held);
                     else HexSuit.service(p,hand,hit.getBlockPos());
                 }

@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
-public final class Counterweight extends Item implements InfinityPower {
+public final class Counterweight extends Item implements EnergyGear {
     public static final int COST = 24;
     private static final float BASE_SPEED = ToolMaterial.NETHERITE.speed();
     public enum Mode {
@@ -41,7 +41,8 @@ public final class Counterweight extends Item implements InfinityPower {
     }
 
     Counterweight(Properties properties) {
-        super(properties.stacksTo(1).component(DataComponents.LORE,InfinityPower.lore("counterweight")).attributes(ItemAttributeModifiers.builder()
+        super(properties.stacksTo(1).component(DataComponents.WEAPON,new net.minecraft.world.item.component.Weapon(1))
+                .component(DataComponents.LORE,InfinityPower.lore("counterweight")).attributes(ItemAttributeModifiers.builder()
                 .add(Attributes.ATTACK_DAMAGE,new AttributeModifier(BASE_ATTACK_DAMAGE_ID,35,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED,new AttributeModifier(BASE_ATTACK_SPEED_ID,-2.4,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
                 .build()));
@@ -60,18 +61,22 @@ public final class Counterweight extends Item implements InfinityPower {
     }
 
     @Override public float getDestroySpeed(ItemStack stack, BlockState state) {
+        if (getStoredEnergy(stack)<=0) return 0;
         return getStoredEnergy(stack)>=COST && state.is(mode(stack).blocks) ? BASE_SPEED*6 : BASE_SPEED;
     }
     @Override public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
-        if (state.is(BlockTags.INCORRECT_FOR_NETHERITE_TOOL)) return false;
+        if (getStoredEnergy(stack)<=0 || state.is(BlockTags.INCORRECT_FOR_NETHERITE_TOOL)) return false;
         if (!state.requiresCorrectToolForDrops()) return true;
         for (var mode:Mode.values()) if (state.is(mode.blocks)) return true;
         return false;
     }
     @Override public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
-        if (level instanceof ServerLevel && state.getDestroySpeed(level,pos)>0 && state.is(mode(stack).blocks))
-            tryUseEnergy(stack,COST);
+        if (level instanceof ServerLevel && state.getDestroySpeed(level,pos)>0 && !(miner instanceof net.minecraft.world.entity.player.Player p && p.hasInfiniteMaterials()))
+            tryUseEnergy(stack,getStoredEnergy(stack)>=COST && state.is(mode(stack).blocks)?COST:1);
         return true;
+    }
+    @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+        return getStoredEnergy(context.getItemInHand())>0 ? super.useOn(context) : net.minecraft.world.InteractionResult.PASS;
     }
 
     @Override public boolean isBarVisible(ItemStack stack) { return true; }
