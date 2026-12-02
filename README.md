@@ -1,6 +1,4 @@
-﻿# 📘 AfterHours
-
-<img src=".github/media/afterhours.png" alt="AfterHours" width="160" />
+﻿<p><img src=".github/media/afterhours.png" width="96" align="middle" alt="AfterHours icon" /> <img src=".github/media/afterhours-wordmark.svg" width="248" align="middle" alt="AfterHours" /></p>
 
 [https://kyaulabs.com/](https://kyaulabs.com/)
 
