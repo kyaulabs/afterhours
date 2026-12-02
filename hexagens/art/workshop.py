@@ -165,59 +165,15 @@ for half in ("primary","extension"):
         def fit(v): return [(v[0]+(16 if half=="primary" else 0))/2,4+v[1]/2,4+v[2]/2]
         bench.append(dict(el,**{"from":fit(el["from"]),"to":fit(el["to"])}))
 export_model("block/hex_workbench_inventory",bench)
-# Boxes in the animated Minecraft bone's local frame (down is positive Y).
-pieces={}
-bones={"head":(0,0),"body":(0,0),"left_arm":(5,2),"right_arm":(-5,2),"left_leg":(1.9,12),"right_leg":(-1.9,12)}
-def plate(slot,bone,name,x,y,z,w,h,d,color):
-    bx,by=bones[bone]
-    lo=(bx+x,24-(by+y+h),z);hi=(bx+x+w,24-(by+y),z+d)
-    mesh_box(name,lo,hi,color,slot,(82,0,7))
-    pieces.setdefault(slot,[]).append({"bone":bone,"box":[x,y,z,w,h,d],"surface":list(PALETTE).index(color)})
-plate("head","head","Visor strap",-4.5,-5.7,-4.45,9,2.1,8.9,"shadow")
-plate("head","head","Visor brow",-4.7,-6.3,-4.9,9.4,1.2,1.2,"steel")
-plate("head","head","Sight housing",-4.55,-5.3,-5.2,5.8,2.5,1.5,"edge")
-plate("head","head","Cold lens",-4,-5,-5.45,4.9,1.7,.4,"cyan")
-plate("head","head","Range lens",1.8,-5.25,-5,2.45,1.9,.8,"violet")
-plate("chest","body","Back power case",-3.8,.6,1.65,7.6,8.5,2.1,"steel")
-plate("chest","body","Chest carrier",-4.35,.65,-2.7,8.7,8.5,5.35,"shadow")
-for side in (-1,1):
-    x=-4.6 if side==-1 else .5
-    plate("chest","body","Pectoral shell",x,1.15,-3.25,4.1,3.35,1.2,"steel")
-    arm="left_arm" if side==1 else "right_arm"
-    ax=-1.6 if side==1 else -3
-    plate("chest",arm,"Pauldron",ax-.35,-2.7,-2.75,5.3,3.7,5.5,"steel")
-    plate("chest",arm,"Shoulder rim",ax-.48,.1,-2.82,5.55,.65,5.65,"edge")
-    plate("chest",arm,"Gauntlet",ax,6,-2.4,4.6,4.25,4.8,"steel")
-    plate("chest",arm,"Wrist band",ax-.08,8.6,-2.48,4.8,.75,4.95,"copper")
-plate("chest","body","Socket bezel",-1.85,3.1,-3.6,3.7,3.8,1.2,"copper")
-plate("chest","body","Drive crystal",-1.3,3.7,-3.95,2.6,2.55,.5,"amber")
-for i in range(3):
-    plate("chest","body","Lamellar waist",-3.4,7.2+i*1.1,-2.6,6.8,.85,.7,"steel")
-for bone in ("left_leg","right_leg"):
-    plate("legs",bone,"Thigh plate",-2.2,.5,-2.5,4.4,4.4,4.8,"steel")
-    plate("legs",bone,"Knee pivot",-2.45,4.5,-2,4.9,1.8,3.5,"copper")
-    plate("legs",bone,"Knee cap",-1.6,4.5,-2.8,3.2,2.5,1.3,"edge")
-    x=1.35 if bone=="left_leg" else -2.15
-    plate("legs",bone,"Shin ram",x,6.5,-1.8,.8,3.2,1.1,"gold")
-    plate("feet",bone,"Boot collar",-2.35,8.2,-2.3,4.7,1.2,4.6,"copper")
-    plate("feet",bone,"Heel cup",-2.3,9.35,-2.3,4.6,2.55,4.8,"steel")
-    plate("feet",bone,"Toe plate",-2.4,10.15,-3.4,4.8,1.85,2.8,"edge")
-    plate("feet",bone,"Sole",-2.5,11.65,-3.5,5,.65,6.15,"shadow")
-save(ROOT/"resources/hexagen_geometry.json",pieces)
-for slot,item in zip(("head","chest","legs","feet"),("parallax_visor","arc_mantle","fulcrum_greaves","lodestone_treads")):
-    els=[]
-    for q in pieces[slot]:
-        x,y,z,w,h,d=q["box"];bx,by=bones[q["bone"]]
-        a=[bx+x,-(by+y+h),z];b=[bx+x+w,-(by+y),z+d]
-        els.append({"from":a,"to":b,"faces":{f:{"texture":"#"+list(PALETTE)[q["surface"]]} for f in faces}})
-    lower=[min(e["from"][i] for e in els) for i in range(3)]
-    upper=[max(e["to"][i] for e in els) for i in range(3)]
-    scale=15/max(b-a for a,b in zip(lower,upper))
-    for e in els:
-        for k in ("from","to"):
-            e[k]=[round(8+(v-(lower[i]+upper[i])/2)*scale,3) for i,v in enumerate(e[k])]
-    export_model("item/"+item,els)
+# Build the curved and chamfered armor shells separately from the block models.
+import sys
+sys.path.insert(0,str(ROOT/"art"))
+from suit import build as build_suit, ITEMS
+armor=build_suit(ROOT)
+for slot,item in ITEMS.items():
+    save(ASSETS/("models/item/"+item+".json"),{"parent":"minecraft:item/generated",
+        "textures":{"layer0":"hexagens:item/"+item}})
 SCENE.unit_settings.system="METRIC"
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/"art/workshop.blend"),compress=True)
-print("Validated workshop bounds and exported",len(models),"block parts and",sum(map(len,pieces.values())),"armor plates.")
+print("Validated workshop bounds and exported",len(models),"block parts and",sum(len(c.objects) for c in armor.values()),"armor parts.")

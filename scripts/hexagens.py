@@ -20,7 +20,7 @@ def build_hexagens(root):
     for path in (source / "resources").rglob("*"):
         if path.is_file():
             data = path.read_bytes()
-            entries[path.relative_to(source / "resources").as_posix()] = data.replace(b"\r\n", b"\n") if path.suffix == ".json" else data
+            entries[path.relative_to(source / "resources").as_posix()] = data.replace(b"\r\n", b"\n") if path.suffix in {".json", ".fsh"} else data
 
     def resource(name, data):
         entries[name + ".json"] = json.dumps(data, separators=(",", ":")).encode()

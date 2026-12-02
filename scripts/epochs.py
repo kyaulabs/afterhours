@@ -73,7 +73,7 @@ def compile_journal(chapters, gates):
     ])
     emit("advancement", ROOT, {"criteria": {"joined": {"trigger": "minecraft:tick"}},
          "display": {"icon": {"id": "minecraft:crafting_table"}, "title": "AfterHours Epochs",
-                     "description": "Take a village workshop from a wooden pick to an industrial reactor.",
+                     "description": "Take a workshop from its first wooden pick to the stars below bedrock.",
                      "background": "minecraft:gui/advancements/backgrounds/stone", "show_toast": False,
                      "announce_to_chat": False}, "rewards": {"function": f"{NS}:welcome"}})
     owners = {ROOT: "main"}

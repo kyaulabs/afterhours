@@ -40,10 +40,15 @@ public final class HexagenProbe implements ClientModInitializer {
                         WorldPresets::createNormalWorldDimensions,title);
             }
             try {
-                if(stage==2 && game.level!=null && game.level.dimension().equals(Hexagens.VOID) && ++clientTicks==45){
-                    capture(game,"void"); stage=3;
+                if(stage==2 && game.level!=null && game.level.dimension().equals(Hexagens.VOID)) {
+                    if(!game.gui.hud.isHidden())game.gui.hud.toggle();
+                    if(++clientTicks==140) {
+                        check(game.gameRenderer.getAppliedPostEffects().contains(Hexagens.id("void_night")), "Void night pass missing");
+                        capture(game,"void"); stage=3;
+                    }
                 }
-                if(stage==4 && !firedWheel && game.player!=null && !HexSuit.piece(game.player,EquipmentSlot.CHEST).isEmpty()
+                if(stage==4 && !firedWheel && game.player!=null && HexSuit.charge(game.player)>28
+                        && (HexSuit.get(HexSuit.piece(game.player,EquipmentSlot.CHEST),"installed") & Hex.VECTOR.bit())!=0
                         && game.gui.screen()==null) {
                     firedWheel=true;KeyMapping.click(InputConstants.getKey("key.keyboard.v"));clientTicks=0;
                 } else if(stage==4 && firedWheel && ++clientTicks==8){
@@ -58,10 +63,26 @@ public final class HexagenProbe implements ClientModInitializer {
                     check(game.gui.screen()==null,"Releasing V did not close the wheel");stage=5;
                 }
                 if(stage==7 && ++clientTicks==35) {
+                    check(!game.gameRenderer.getAppliedPostEffects().contains(Hexagens.id("void_night")),
+                            "Void sky carried into the Overworld");
                     capture(game,"workbench");clientTicks=0;
+                    game.options.fov().set(48);
                     game.options.setCameraType(CameraType.THIRD_PERSON_FRONT);stage=8;
                 } else if(stage==8 && ++clientTicks==30) {
-                    capture(game,"suit");stage=9;
+                    capture(game,"suit-detail");stage=11;
+                } else if(stage==12 && game.player.getY()>=bench.getY()+7) {
+                    // Photograph the worn armor at eye level without the third-person collision zoom.
+                    var feet=game.player.position();
+                    var camera=new net.minecraft.world.entity.decoration.ArmorStand(game.level,feet.x+1.9,feet.y,feet.z+4.1);
+                    camera.snapTo(feet.x+1.9,feet.y+1.42-camera.getEyeHeight(),feet.z+4.1);
+                    camera.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,feet.add(0,.98,0));
+                    camera.setOldPosAndRot();
+                    game.options.setCameraType(CameraType.FIRST_PERSON);
+                    game.options.fov().set(32);
+                    game.setCameraEntity(camera);
+                    clientTicks=0;stage=13;
+                } else if(stage==13 && ++clientTicks==45) {
+                    capture(game,"suit");game.setCameraEntity(game.player);stage=9;
                 }
             } catch(Throwable error){error.printStackTrace();stage=-1;game.stop();}
         });
@@ -130,20 +151,31 @@ public final class HexagenProbe implements ClientModInitializer {
                     p.gameMode.useItemOn(p,p.level(),p.getMainHandItem(),HAND,hit(rack));
                     check(HexSuit.charge(p)>28,"Rack failed to draw from battery");
                     stage=4;ticks=0;
-                } else if(stage==5 && ++ticks>=12){
-                    check(p.getAbilities().mayfly && HexSuit.enabled(p,Hex.VECTOR),"Vector did not grant creative flight");
+                } else if(stage==5 && ++ticks>0){
+                    if(!p.getAbilities().mayfly || !HexSuit.enabled(p,Hex.VECTOR)) {
+                        check(ticks<120,"Vector did not grant creative flight");return;
+                    }
                     p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);stage=6;ticks=0;
                 } else if(stage==6 && ++ticks>=4){
                     check(!p.getAbilities().mayfly,"Vector flight leaked after unequipping");
                     for(var entry:Hexagens.SUIT.entrySet())p.setItemSlot(entry.getKey(),new ItemStack(entry.getValue()));
-                    var foot=bench.offset(2,0,-3);
-                    p.level().setBlockAndUpdate(foot.below(),Blocks.SMOOTH_STONE.defaultBlockState());
-                    p.teleportTo(p.level(),foot.getX()+.25,foot.getY(),foot.getZ()+.7,java.util.Set.of(),36,13,true);
+                    var foot=bench.offset(1,0,-3);
+                    for(int x=-3;x<=3;x++) for(int z=-4;z<=2;z++)
+                        p.level().setBlockAndUpdate(bench.offset(x,-1,z),Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                    p.level().removeBlock(bench.east(2),false);
+                    p.level().removeBlock(bench.east(3),false);
+                    p.teleportTo(p.level(),foot.getX()+.8,foot.getY(),foot.getZ()+.8,java.util.Set.of(),38,14,true);
                     stage=10;
                     var game=Minecraft.getInstance();game.execute(()->{
                         if(!game.gui.hud.isHidden())game.gui.hud.toggle();
                         clientTicks=0;stage=7;
                     });
+                } else if(stage==11){
+                    var dais=bench.above(8);
+                    for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)
+                        p.level().setBlockAndUpdate(dais.offset(x,-1,z),Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                    p.teleportTo(p.level(),dais.getX()+.5,dais.getY(),dais.getZ()+.5,java.util.Set.of(),0,0,true);
+                    stage=12;
                 } else if(stage==9){
                     System.out.println("AFTERHOURS_HEXAGENS_OK");stage=-1;var game=Minecraft.getInstance();game.execute(game::stop);
                 }

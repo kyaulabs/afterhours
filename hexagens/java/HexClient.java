@@ -34,12 +34,14 @@ public final class HexClient implements ClientModInitializer {
 
     private static final class Wheel extends Screen {
         private final Hex[] sockets=new Hex[9];
+        private static final List<EquipmentSlot> slots=List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET);
         private int hover=-1;
         Wheel(){super(Component.literal("Hex Wheel"));}
         @Override public boolean isPauseScreen(){return false;}
         @Override public boolean keyReleased(KeyEvent event){if(wheel.matches(event)){onClose();return true;}return super.keyReleased(event);}
         @Override public boolean mouseReleased(MouseButtonEvent event){if(wheel.matchesMouse(event)){onClose();return true;}return super.mouseReleased(event);}
         @Override public boolean mouseClicked(MouseButtonEvent event,boolean twice){
+            readSockets();
             int target=hit(event.x(),event.y());
             if(event.button()==0 && target>=0){
                 if(target==9)send(HexInput.RESERVE);
@@ -58,16 +60,19 @@ public final class HexClient implements ClientModInitializer {
             int bottom=cy+radius+18;
             return HexSuit.enabled(minecraft.player,Hex.RECALL) && Math.abs(mx-cx)<65 && my>=bottom+16 && my<=bottom+28 ? 9 : -1;
         }
-        @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial) {
+        private void readSockets() {
             var p=minecraft.player;if(p==null)return;
             Arrays.fill(sockets,null);
-            var slots=List.of(EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET);
             for(int i=0;i<slots.size();i++){
                 int index=i*2, mask=HexSuit.get(HexSuit.piece(p,slots.get(i)),"installed");
                 for(var h:Hex.values()) if(h.slot==slots.get(i) && (mask & h.bit())!=0){
                     if(h==Hex.VECTOR)sockets[8]=h; else if(index<i*2+2)sockets[index++]=h;
                 }
             }
+        }
+        @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float partial) {
+            var p=minecraft.player;if(p==null)return;
+            readSockets();
             int cx=width/2,cy=height/2-7;
             int radius=Math.min(64,Math.min(width,height)/4);
             hover=-1;

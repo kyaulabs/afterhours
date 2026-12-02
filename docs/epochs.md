@@ -88,14 +88,14 @@ Journal progress belongs to the individual player and survives reconnects. Craft
 
 Edit [chapters.json](../epochs/chapters.json). Chapters appear in file order. A main chapter’s `requires` names the last quest in the preceding main chapter. A side chapter may branch from any earlier quest. Each quest within a chapter follows the one above it. Keep chapter and quest IDs stable across releases because worlds save completion by ID.
 
-For example, a later pack version could open an Aerospace Age after the reactor controls. This chapter template adds a rolling mill as its first objective.
+For example, a later pack version could open an Aerospace Age after the Vector drive. This chapter template adds a rolling mill as its first objective.
 
 ```json
 {
   "id": "aerospace",
   "title": "Aerospace Age",
   "track": "main",
-  "requires": "reactor_controls",
+  "requires": "vector_drive",
   "quests": [
     {
       "id": "rolling_mill",

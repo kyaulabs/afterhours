@@ -5,6 +5,7 @@ import random
 import struct
 import zlib
 from pathlib import Path
+from suit import FINISHES
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT/"resources/assets/hexagens"
@@ -33,10 +34,23 @@ def texture(path,w,h,fn):
 for key in PALETTE:
     texture(ART/f"textures/block/{key}.png",16,16,
             lambda x,y:color(key,rng.randrange(-5,6)+(3 if y%7==1 else 0)))
-for layer in ("humanoid","humanoid_leggings"):
-    palette=list(PALETTE)
-    texture(ART/f"textures/entity/equipment/{layer}/hexagen.png",512,32,
-            lambda x,y:color(palette[min(x//48,len(palette)-1)],rng.randrange(-4,5)))
+def armor_metal(x,y):
+    tile=x//64+(y//64)*4
+    key=list(FINISHES)[tile]
+    u,v=x%64,y%64
+    wave=math.sin(u*.20+math.sin(v*.17))*math.cos(v*.26-u*.11)
+    if tile>=12:
+        return color(FINISHES[key],round(9*wave)+(6 if (u+v)%19<3 else 0))
+    grain=rng.randrange(-5,6)+round(wave*7)
+    if key in ("blued","plate","rim","copper") and wave>.70 and rng.random()<.54:
+        return color("775542" if key!="copper" else "69756c",rng.randrange(-8,6))
+    if (3*u+v)//9%23==3 and 0<(u+v)%21<5:grain+=19
+    if key=="leather" and (u+v)%8==0:grain+=7
+    return color(FINISHES[key],grain)
+
+texture(ART/"textures/entity/equipment/humanoid/hexagen.png",256,256,armor_metal)
+(ART/"textures/entity/equipment/humanoid_leggings/hexagen.png").write_bytes(
+    (ART/"textures/entity/equipment/humanoid/hexagen.png").read_bytes())
 def ore(x,y):
     v=math.sin(x*.71+y*.4+math.cos(y*.9))
     return color("violet" if x%3 else "cyan",rng.randrange(-14,15)) if v>.84 and (y+x//3)%7<4 else color("steel" if (y//3+x//6)%3 else "shadow",rng.randrange(-13,14))
