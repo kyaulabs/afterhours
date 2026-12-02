@@ -7,6 +7,8 @@ import java.io.IOException;
 
 final class PowerReadoutProbe {
     static void read(Minecraft game) throws IOException {
+        String sheet=Component.translatable("blueprint.alaindustrial.ui.title_block").getString();
+        if (!sheet.equals("ENGINEERING")) throw new IllegalStateException("Blueprint title block: "+sheet);
         var xnet=Component.translatable("message.xnet.connector.info").getString();
         var flow=Component.translatable("tooltip.alaindustrial.network_analyzer.flow",12,9).getString();
         if(!xnet.contains("Max E") || !flow.contains("12 E/t") || !flow.contains("9 E/t"))

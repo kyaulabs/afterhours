@@ -95,7 +95,10 @@ public final class Hexagens implements ModInitializer {
         HexInput.register();
         HexAbilities.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for(var player:server.getPlayerList().getPlayers()) HexSuit.tick(player);
+            for(var player:server.getPlayerList().getPlayers()) {
+                BorePortal.touchFloor(player);
+                HexSuit.tick(player);
+            }
         });
         UseBlockCallback.EVENT.register((player,level,hand,hit)-> {
             if (player.isSpectator()) return InteractionResult.PASS;

@@ -175,6 +175,10 @@ public final class HexagenProbe implements ClientModInitializer {
                     far.setBlockAndUpdate(rim,Hexagens.ORE.defaultBlockState());
                     check(!use(p,bed).consumesAction() && !p.getMainHandItem().isEmpty(),"Borer accepted an occupied landing");
                     far.removeBlock(rim,false);
+                    var obstruction=bed.offset(1,2,1);
+                    w.setBlockAndUpdate(obstruction,Blocks.STONE.defaultBlockState());
+                    check(!use(p,bed).consumesAction() && !p.getMainHandItem().isEmpty(),"Borer accepted obstructed headroom at its edge");
+                    w.removeBlock(obstruction,false);
                     clientTicks=0;stage=15;
                 } else if(stage==16) {
                     bore.clearCamera(p);
@@ -183,11 +187,21 @@ public final class HexagenProbe implements ClientModInitializer {
                     bore.placed(p);
                     stage=1;ticks=0;
                 } else if(stage==1 && bore.open(p)) {
+                    BoreProbe.frame(p,bed.getX()+1.75,bed.getY()+1,bed.getZ()-3.6,Vec3.atCenterOf(bed).add(0,.57,0));
                     clientTicks=0;stage=17;
                 } else if(stage==18) {
                     var w=p.level();check(w.getBlockState(bed).is(Hexagens.PORTAL),"Bore did not open");
-                    Hexagens.PORTAL.stepOn(w,bed,w.getBlockState(bed),p);
-                    check(p.level().dimension().equals(Hexagens.VOID),"Outbound portal");
+                    check(w.getBlockState(bed.east()).is(Blocks.DEEPSLATE),"The opening replaced adjacent floor blocks");
+                    p.teleportTo(bed.getX()+1.92,bed.getY()+1,bed.getZ()+.5);
+                    ticks=0;stage=37;
+                } else if(stage==37 && ++ticks>=12) {
+                    check(p.level()==server.overworld(),"The gold rim teleported the player");
+                    p.teleportTo(bed.getX()+1.59,bed.getY()+1,bed.getZ()+.5);
+                    ticks=0;stage=38;
+                } else if(stage==38 && p.level()==server.overworld()) {
+                    check(++ticks<50,"Walking into the opening from the east did not teleport");
+                } else if(stage==38) {
+                    check(p.level().dimension().equals(Hexagens.VOID),"Outbound portal edge");
                     var landing=p.blockPosition().below();
                     bore.checkLanding(p);
                     p.teleportTo(landing.getX()+2,landing.getY()+1,landing.getZ()+1);
@@ -203,7 +217,12 @@ public final class HexagenProbe implements ClientModInitializer {
                     bore.showIsland(p);clientTicks=0;stage=22;
                 } else if(stage==23) {
                     bore.returnToPortal(p);
+                    ticks=0;stage=39;
+                } else if(stage==39 && p.level()!=server.overworld()) {
+                    check(++ticks<50,"Walking into the opening from the north did not teleport");
+                } else if(stage==39) {
                     check(p.level()==server.overworld() && p.blockPosition().below().equals(bed),"Bore return");
+                    System.out.println("AFTERHOURS_PORTAL_EDGE_OK gold rim safe, adjacent floor intact, travel both ways");
                     bore.showSamples(p);clientTicks=0;stage=24;
                 } else if(stage==25) {
                     p.teleportTo(bench.getX()+.5,bench.getY(),bench.getZ()+3.5);

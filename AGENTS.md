@@ -81,7 +81,8 @@ Explicit user instructions for this task override the defaults below.
 - Use the actual item icons for ingredients, rewards, compatible gear and power
   cells wherever players inspect them. Make names available on hover. Keep Hex
   tooltips to the effect and energy draw, highlight the amount and its E or E/t
-  unit together, and show recipes and controls at the workbench.
+  unit together, and show ingredients and compatible gear at the workbench.
+  Keep familiar mouse controls out of the workbench interface.
 
 - Whenever a mod is added or the epoch journal changes, review the entire journal
   tree, including optional chapters. Check each chapter and quest name, icon,

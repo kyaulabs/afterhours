@@ -20,7 +20,7 @@ final class HexGalleryProbe {
     private int ticks;
     HexGalleryProbe() {
         for (var piece:ARMOR) {
-            slots.add(54+ARMOR.indexOf(piece));
+            slots.add(45+ARMOR.indexOf(piece));
             for (var hex:Hex.values()) if (hex.slot==piece) slots.add(hex.ordinal());
         }
         for (int i=0;i<HexSuit.upgrades.size();i++) slots.add(18+i);
@@ -37,7 +37,7 @@ final class HexGalleryProbe {
         if (preview>=0) {
             var tether=bench.getSlot(Hex.TETHER.ordinal());
             // Hover the lead after its design. Both the item name and shortage must be readable.
-            point(game,screen,preview<12 ? left+tether.x+8 : left+92,preview<12 ? top+tether.y+8 : top+91);
+            point(game,screen,preview<12 ? left+tether.x+8 : left+83,preview<12 ? top+tether.y+8 : top+96);
             if (preview==25) Screenshot.grab(game.gameDirectory,"hexagen-bench-ingredients.png",game.gameRenderer.mainRenderTarget(),1,c->{});
             ticks++;
             return preview>=30;

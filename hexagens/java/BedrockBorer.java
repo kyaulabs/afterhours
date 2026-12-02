@@ -40,10 +40,13 @@ public final class BedrockBorer extends Block {
             var level=ctx.getLevel(); var bed=ctx.getClickedPos(); var drill=bed.above();
             if(ctx.getClickedFace()!=Direction.UP || !level.dimension().equals(Level.OVERWORLD)
                     || !level.getBlockState(bed).is(Blocks.BEDROCK) || bed.getY()>level.getMinY()+5
-                    || !level.isEmptyBlock(drill) || !level.isEmptyBlock(drill.above())
-                    || !level.isEmptyBlock(drill.west()) || !level.isEmptyBlock(drill.east())) return InteractionResult.FAIL;
+                    || !level.isEmptyBlock(drill) || !level.isEmptyBlock(drill.above())) return InteractionResult.FAIL;
             if(ctx.getPlayer() instanceof ServerPlayer p && level instanceof ServerLevel s) {
                 if(!p.mayBuild() || !s.mayInteract(p,bed) || !s.mayInteract(p,drill)) return InteractionResult.FAIL;
+                if(!BorePortal.hasFloorSpace(s,bed,false)){
+                    Hexagens.say(p,"Clear two blocks of headroom over a flat 3×3 floor centered on the bedrock.");
+                    return InteractionResult.FAIL;
+                }
                 if(!Hexagens.has(p,"afterhours_epochs:reactor_controls") && !p.isCreative()){
                     Hexagens.say(p,"Fit the reactor controls before operating the Borer."); return InteractionResult.FAIL;
                 }

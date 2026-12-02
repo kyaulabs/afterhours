@@ -131,7 +131,7 @@ final class BoreProbe {
 
     void returnToPortal(ServerPlayer p) {
         p.setPortalCooldown(0);
-        Hexagens.PORTAL.stepOn(p.level(), landing, p.level().getBlockState(landing), p);
+        p.teleportTo(landing.getX()+.5,landing.getY()+1,landing.getZ()-.6);
     }
 
     void showSamples(ServerPlayer p) {

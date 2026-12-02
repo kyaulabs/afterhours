@@ -7,6 +7,7 @@ import zlib
 from pathlib import Path
 from suit import FINISHES
 import station
+import portal
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT/"resources/assets/hexagens"
@@ -112,12 +113,18 @@ def icon(key,index,module):
     light=["cyan","violet","amber","gold"][index//4%4] if module else ["violet","cyan","copper","cyan","amber","edge","violet","steel","cyan","copper"][index]
     def pixel(x,y):
         dx,dy=abs(x-7.5),abs(y-7.5)
+        if module:
+            if portal.hex_radius(x,y)>1:return (0,0,0,0)
+            if any(portal.hex_radius(x+sx,y+sy)>1 for sx,sy in ((-1,0),(1,0),(0,-1),(0,1))):
+                return color("copper",16-y*2)
+            if 5<=x<10 and 5<=y<10 and glyph[(y-5)*5+x-5]=="1":return color(light,10)
+            return color("steel",3-y)
         ring=max(dx/6.5,(dx+dy*.65)/8,dy/6.5)
-        if not module and index in (0,8):
+        if index in (0,8):
             ring=max(abs(x-8+(y-7)*.33)/3.5,dy/7)
         if ring>1:return (0,0,0,0)
         if ring>.85:return color("shadow")
-        if ring>.65:return color("copper" if module else light,12-y*2)
+        if ring>.65:return color(light,12-y*2)
         if 5<=x<10 and 5<=y<10 and glyph[(y-5)*5+x-5]=="1":return color(light,10)
         return color("steel",2-y)
     texture(ART/f"textures/item/{key}.png",16,16,pixel)
@@ -130,11 +137,9 @@ for name in ("hexcraft","starfield"):
             r=max(abs(x-8),abs(y-8)*.8+abs(x-8)*.55)
             if r>7 or abs(y-8)>6:return (0,0,0,0)
             return color("gold" if r>5 else "cyan" if r<2.7 else "steel")
-        if (x,y) in ((2,3),(3,3),(12,2),(14,8),(5,6),(7,2)):return color("amber" if x%2 else "cyan")
-        w=6-abs(x-8)
-        if w>0 and y>=8 and 14-y >= abs(x-8)*.9:return color("violet" if y==8 else "steel")
-        return (0,0,0,0)
+        return portal.badge(x,y)
     texture(chapters/(name+".png"),16,16,badge)
     def gray(x,y):
         r,g,b,a=badge(x,y);v=round(.3*r+.59*g+.11*b);return v,v,v,a
     texture(chapters/"locked"/(name+".png"),16,16,gray)
+portal.bake(ART,png)

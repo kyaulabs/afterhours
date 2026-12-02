@@ -61,6 +61,7 @@ import borer
 import station
 import bench
 import pixelgrid
+import portal
 
 m="bedrock_borer"
 machine_finishes={"borer_plate":"38394b","borer_brass":"d7a752","borer_rim":"666475",
@@ -117,10 +118,9 @@ for x in (3,11):
 for y in (6,8,10):box(m,"Cooling fin",(2,y,8),(14,y+.8,10),"edge")
 box(m,"Pilot light",(6,11,9.5),(10,12.5,10),"cyan")
 m="bore_portal"
-box(m,"Stone socket",(0,0,0),(16,15.45,16),"shadow")
-box(m,"Event horizon",(.9,15.45,.9),(15.1,15.8,15.1),"violet")
-for x,z,xx,zz in [(0,0,16,1),(0,15,16,16),(0,1,1,15),(15,1,16,15)]:
-    box(m,"Bore lip",(x,15.45,z),(xx,16,zz),"steel")
+groups[m]=bpy.data.collections.new(m)
+SCENE.collection.children.link(groups[m])
+portal.blender_preview(groups[m],locations[m][0],ASSETS/"textures/block/bore_wormhole.png")
 
 m="hex_charging_station"
 groups[m]=bpy.data.collections.new(m)

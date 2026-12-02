@@ -173,6 +173,7 @@ class JournalProbe {
                 String detail = screen.getNarrationMessage().getString();
                 if (!detail.contains("Age of the Void") || !detail.contains("Build the Bedrock Borer") || !detail.contains("Available"))
                     throw new IllegalStateException("J did not open the next available project");
+                capture(game, "starfield-unlocked");
                 openChapter(screen, "Atomic Age");
                 click(screen, "Fit the reactor controls");
                 capture(game, "atomic-complete");

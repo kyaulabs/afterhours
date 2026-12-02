@@ -1111,7 +1111,7 @@
         "id": "first_crossing",
         "title": "Step below bedrock",
         "story": "The stars are under your boots.",
-        "description": "Expose bottom-layer bedrock. Leave two blocks of headroom and clear the spaces east and west for the Borer’s feet. Give the auger 32 seconds, then step through to the Voidstone landing.",
+        "description": "Center the Borer on bottom-layer bedrock in a flat 3×3 floor. Leave two blocks of headroom. After 32 seconds, step inside the gold rim to reach the Voidstone landing.",
         "icon": "hexagens:survey_sight",
         "goal": {
           "travel": "hexagens:void"

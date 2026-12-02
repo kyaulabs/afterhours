@@ -20,7 +20,7 @@ public final class HexBenchMenu extends ChestMenu {
             Items.HOPPER, Items.POWERED_RAIL, Items.LODESTONE, Items.FEATHER, Items.ENDER_PEARL, Items.LEATHER, Items.ELYTRA);
 
     HexBenchMenu(int id, Inventory inventory, BlockPos primary) {
-        super(MenuType.GENERIC_9x6, id, inventory, new SimpleContainer(54), 6);
+        super(MenuType.GENERIC_9x5, id, inventory, new SimpleContainer(45), 5);
         this.primary = primary;
         this.inventory = inventory;
         fillDesigns();

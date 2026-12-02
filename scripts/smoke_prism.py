@@ -125,8 +125,8 @@ def run(args, tmp):
     defaults = dict(line.split(":", 1) for line in options.read_text().splitlines() if ":" in line)
     with options.open("a", encoding="utf-8") as settings:
         settings.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\ninactivityFpsLimit:"minimized"\n')
-    if args.hexagens_only and "-Dafterhours.showHexes=true" in (args.jvm_arg or []):
-        # The multimeter's first-run hint covers lower workbench tooltips.
+    if not args.menu_only:
+        # The multimeter's first-run hint obscures workbench and blueprint captures.
         meter_options = game / "config/redstone_multimeter/options.txt"
         with meter_options.open("a", encoding="utf-8") as settings:
             settings.write("\nhidden.tutorialStep=none\n")
@@ -211,7 +211,7 @@ def run(args, tmp):
                 raise ValueError(f"Missing workbench ingredient preview in {log}")
         if re.search(r"Failed to load palette image hexagens:|Missing texture(?:s| references)? in model hexagens:|Unable to load model[^\n]*hexagens:", result, re.I):
             raise ValueError(f"Missing Hexagens block textures in {log}")
-        for marker in ["AFTERHOURS_HEXAGENS_OK", "AFTERHOURS_BORER_OPEN elapsed_ticks=640",
+        for marker in ["AFTERHOURS_HEXAGENS_OK", "AFTERHOURS_BORER_OPEN elapsed_ticks=640", "AFTERHOURS_PORTAL_EDGE_OK",
                        "AFTERHOURS_VOID_ROCKS_OK", "AFTERHOURS_REFINED_VOIDSTONE_OK", "AFTERHOURS_CHARGING_STATION_OK",
                        "AFTERHOURS_POWER_UNITS_OK",
                        "Profile: HIGH", "Using shaderpack: " + selected,
@@ -258,7 +258,7 @@ def run(args, tmp):
                                                    "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench")
                 for angle in ("", "-turned")]
     for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "atomic-complete", "wood-complete", *previews):
+                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     shutil.copyfile(game / "screenshots/ore-lift.png", DIST / "ore-lift.png")
