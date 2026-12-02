@@ -28,7 +28,7 @@ def build_hexagens(root):
     def resource(name, data):
         entries[name + ".json"] = json.dumps(data, separators=(",", ":")).encode()
 
-    names = {}
+    names = {"entity.hexagens.void_angler": "Void Angler"}
     for name in [*ARMOR, *PARTS, *(key + "_hex" for key in HEXES), *BLOCKS]:
         block = name in BLOCKS
         names[("block" if block else "item") + ".hexagens." + name] = name.replace("_", " ").title()

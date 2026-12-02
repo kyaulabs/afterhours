@@ -62,6 +62,10 @@ public final class SessionClient implements ClientModInitializer {
         boolean owner=name.equals("HexTester");
         if(game.gui.screen()==null)mark("joined-"+name);
         if(!has("joined-"+name))return;
+        if (signals.endsWith("angler")) {
+            AnglerView.tick(game, name);
+            return;
+        }
         if(!listening){
             listening=true;
             game.getSoundManager().addListener((instance,event,distance)->{
