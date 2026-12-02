@@ -100,9 +100,15 @@ public final class HexSuit {
     }
     static void tick(ServerPlayer p) {
         boolean owns = p.entityTags().contains(FLIGHT);
-        if (piece(p,EquipmentSlot.LEGS).isEmpty()) HexAbilities.releaseBrace(p);
-        if (p.isCreative() || p.isSpectator()) { if (owns) p.removeTag(FLIGHT); return; }
+        if (p.isCreative() || p.isSpectator()) {
+            HexAbilities.releaseBrace(p);
+            HexVisuals.flight(p,!p.isSpectator() && enabled(p,Hex.VECTOR) && p.getAbilities().flying);
+            if (owns) p.removeTag(FLIGHT);
+            return;
+        }
+        HexAbilities.updateBrace(p);
         boolean flight = powered(p, Hex.VECTOR);
+        HexVisuals.flight(p,flight && p.getAbilities().flying);
         if (flight && !p.getAbilities().mayfly) {
             p.addTag(FLIGHT); p.getAbilities().mayfly = true; p.onUpdateAbilities();
         } else if (!flight && owns) {

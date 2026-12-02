@@ -20,6 +20,7 @@ public final class HexClient implements ClientModInitializer {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.hexagens."+key,code,KeyMapping.Category.GAMEPLAY));
     }
     @Override public void onInitializeClient() {
+        AttachmentMotion.register();
         MachinedModel.register();
         BorerDeploymentRenderer.register();
         VoidAnglerRenderer.register();

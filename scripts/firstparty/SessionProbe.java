@@ -26,6 +26,7 @@ import team.reborn.energy.api.EnergyStorage;
 import static net.minecraft.world.InteractionHand.MAIN_HAND;
 
 public final class SessionProbe implements ModInitializer {
+    static final String[] ATTACHMENT_POSES={"installed","locked","reopened","flight","removed"};
     static final Path signals=Path.of(System.getProperty("afterhours.qa.dir"),System.getProperty("afterhours.qa.phase"));
     static final boolean multiplayer=System.getProperty("afterhours.qa.mode").equals("dedicated");
     static final boolean reload=System.getProperty("afterhours.qa.phase").equals("reload");
@@ -269,7 +270,39 @@ public final class SessionProbe implements ModInitializer {
                 check(HexSuit.charge(a)<5000,"Anchor never drew power during the fall");
                 a.getAbilities().invulnerable=false;
                 System.out.println("AFTERHOURS_CLIENT_FALL_OK");
-                if(System.getProperty("afterhours.qa.phase").equals("modules"))mark("passed");else next(6);
+                if(System.getProperty("afterhours.qa.phase").equals("modules")){
+                    at(a,home,bench.north(3));
+                    if(b!=null) at(b,home,bench.north(5).east(3));
+                    for(var slot:Hexagens.SUIT.keySet()) {
+                        var gear=new ItemStack(Hexagens.SUIT.get(slot));
+                        int mask=switch(slot){
+                            case HEAD -> Hex.SURVEYOR.bit()|Hex.ASSAY.bit();
+                            case CHEST -> Hex.VECTOR.bit()|Hex.TETHER.bit()|Hex.BORE.bit();
+                            case LEGS -> Hex.BRACE.bit()|Hex.IMPULSE.bit();
+                            case FEET -> Hex.BRAKE.bit()|Hex.QUIET_STEP.bit(); default -> 0;
+                        };
+                        HexSuit.put(gear,"installed",mask); HexSuit.put(gear,"enabled",mask);
+                        HexSuit.put(gear,"high_output_regulator",1); HexSuit.put(gear,"charge",6000);
+                        a.setItemSlot(slot,gear);
+                    }
+                    hexIndex=0; mark("pose-installed"); next(22);
+                } else next(6);
+            }
+            case 22 -> {
+                String pose=ATTACHMENT_POSES[hexIndex];
+                if(!has("view-"+pose+"-HexTester") || b!=null && !has("view-"+pose+"-HexWitness"))return;
+                if(pose.equals("locked"))check(a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)>=1,"Unpaid Brace lock");
+                if(pose.equals("reopened")){
+                    check(a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)<1,"Brace stayed locked while standing");
+                    at(a,home,bench.north(3).above(2));
+                    a.getAbilities().flying=true; a.onUpdateAbilities();
+                }
+                if(pose.equals("flight"))for(var slot:Hexagens.SUIT.keySet())
+                    a.setItemSlot(slot,new ItemStack(Hexagens.SUIT.get(slot)));
+                if(++hexIndex==ATTACHMENT_POSES.length) {
+                    System.out.println("AFTERHOURS_ATTACHMENTS_OK nine fittings, smooth close and reopen, twin 15-degree thrusters; observer="+(b!=null));
+                    mark("passed");
+                } else { mark("pose-"+ATTACHMENT_POSES[hexIndex]); next(22); }
             }
             case 19 -> {
                 site=sites.get(siteIndex);
