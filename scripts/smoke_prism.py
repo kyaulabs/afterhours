@@ -10,11 +10,26 @@ import shutil
 import statistics
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 from build import DIST, PACK, ROOT, check_files
+
+
+@contextmanager
+def single_client():
+    import msvcrt
+
+    # Windows releases the byte-range lock even if the test process is interrupted.
+    with (DIST / "prism-client.lock").open("a+b") as guard:
+        guard.seek(0)
+        try:
+            msvcrt.locking(guard.fileno(), msvcrt.LK_NBLCK, 1)
+        except PermissionError:
+            raise SystemExit("An AfterHours smoke test is already running. Wait for its client to close.") from None
+        yield
 
 
 def cached_download(path, url, size, algorithm, digest):
@@ -139,7 +154,7 @@ def run(args, tmp):
         jar.write(ROOT / "scripts/smoke/camera_fixture.json", "assets/afterhours_local_qa/memories/test_track.json")
         jar.writestr("fabric.mod.json", json.dumps({
             "schemaVersion": 1, "id": "afterhours_local_qa", "version": "1.0.0",
-            "environment": "client", "entrypoints": {"client": ["MenuProbe" if args.menu_only else "WorldProbe"]},
+            "environment": "client", "entrypoints": {"client": ["HexagenProbe" if args.hexagens_only else "MenuProbe" if args.menu_only else "WorldProbe"]},
         }))
     width, height = args.size.split("x")
     launcher = configparser.ConfigParser(interpolation=None, strict=False)
@@ -160,7 +175,7 @@ def run(args, tmp):
         "--gameDir", game.as_posix(), "--assetsDir", (prism / "assets").as_posix(), "--assetIndex", assets,
         "--width", width, "--height", height, "--disableMultiplayer",
     ])
-    log = DIST / (f"menu-{args.size}.log" if args.menu_only else "smoke.log")
+    log = DIST / ("hexagens-smoke.log" if args.hexagens_only else f"menu-{args.size}.log" if args.menu_only else "smoke.log")
     run_log = tmp / "smoke.log"
     try:
         with run_log.open("wb") as output:
@@ -169,6 +184,8 @@ def run(args, tmp):
         result = run_log.read_text(encoding="utf-8", errors="replace")
     finally:
         run_log.replace(log)
+        for shot in (game / "screenshots").glob("hexagen-*.png"):
+            shutil.copyfile(shot, DIST / shot.name)
         if args.menu_only:
             for shot in (game / "screenshots").glob("menu-*.png"):
                 shutil.copyfile(shot, DIST / f"{shot.stem}-{args.size}.png")
@@ -180,6 +197,15 @@ def run(args, tmp):
     if pauses:
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
+    if args.hexagens_only:
+        for marker in ["AFTERHOURS_HEXAGENS_OK", "Profile: HIGH", "Using shaderpack: " + selected,
+                       *("AFTERHOURS_HEX_BENCH_OK " + face for face in ("north", "east", "south", "west"))]:
+            if marker not in result:
+                raise ValueError(f"Missing {marker!r} in {log}")
+        subprocess.run([jdk / "java.exe", "-cp", tmp, "VoidSkyProbe",
+                        game / "screenshots/hexagen-void.png", game / "screenshots/hexagen-void-turned.png"], check=True)
+        print("Bench placement, crafting, two-way bore, islands, suit power and Vector flight verified")
+        return
     if args.menu_only:
         for marker in ("AFTERHOURS_MENU_OK", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                        "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
@@ -213,10 +239,10 @@ def run(args, tmp):
             raise ValueError(f"Expected 20 {weather} samples at the configured resolution and distances. See {log}")
         print(f"{weather}: median {statistics.median(samples):g} FPS, range {min(samples)}-{max(samples)}")
     previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room",
-                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench")
+                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench")
                 for angle in ("", "-turned")]
     for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight", "echoes", "atomic-complete", "wood-complete", *previews):
+                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "atomic-complete", "wood-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     shutil.copyfile(game / "screenshots/ore-lift.png", DIST / "ore-lift.png")
@@ -231,11 +257,12 @@ if __name__ == "__main__":
     parser.add_argument("--download-missing", action="store_true", help="Cache missing, hash-verified pack files and Mojang runtime libraries under dist/")
     parser.add_argument("--size", default="1280x720", help="Framebuffer size, e.g. 3440x1440")
     parser.add_argument("--menu-only", action="store_true", help="Check the title controls and loading screens, then enter a fresh world")
+    parser.add_argument("--hexagens-only", action="store_true", help="Play the Hex Workbench, bore and suit progression in a disposable world")
     parser.add_argument("--jvm-arg", action="append", help="Override the instance JVM arguments for this test. Repeat per flag.")
     args = parser.parse_args()
     args.instance = args.instance.resolve(strict=True)
     if not re.fullmatch(r"[1-9]\d*x[1-9]\d*", args.size):
         parser.error("Expected WIDTHxHEIGHT")
     DIST.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="smoke-", dir=DIST) as directory:
+    with single_client(), tempfile.TemporaryDirectory(prefix="smoke-", dir=DIST) as directory:
         run(args, Path(directory).resolve())

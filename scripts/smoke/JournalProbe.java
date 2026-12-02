@@ -23,6 +23,7 @@ class JournalProbe {
             {"Village kitchen (optional)", "Serve the noon pot", "soup_stove"},
             {"Signal workshop (optional)", "Trace a lamp pulse", "pulse"},
             {"Echoes (optional)", "Put the plate to work", "dispatch_bench"},
+            {"Suit workshop (optional)", "Set the Hex Workbench", "hex_workbench"},
             {"Freight yard (optional)", "Sign for a live delivery", "power_siding"},
             {"Freight yard (optional)", "Count the copper home", "goods_shed"}
     };
@@ -76,7 +77,7 @@ class JournalProbe {
         if (!closed && visited > 0 && structure == 0) {
             String prior = chapters.get(visited - 1).getAsJsonObject().get("id").getAsString();
             if (java.util.Set.of("wood", "iron", "charcoal", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight", "echoes").contains(prior))
+                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield").contains(prior))
                 capture(game, prior);
         }
         if (visited < chapters.size()) {
@@ -170,8 +171,10 @@ class JournalProbe {
         } else if (reopened) {
             if (!capturedFinalPage) {
                 String detail = screen.getNarrationMessage().getString();
-                if (!detail.contains("Atomic Age") || !detail.contains("Fit the reactor controls") || !detail.contains("Complete"))
-                    throw new IllegalStateException("J did not return to the final age");
+                if (!detail.contains("Age of the Void") || !detail.contains("Build the Bedrock Borer") || !detail.contains("Available"))
+                    throw new IllegalStateException("J did not open the next available project");
+                openChapter(screen, "Atomic Age");
+                click(screen, "Fit the reactor controls");
                 capture(game, "atomic-complete");
                 openChapter(screen, "Wood Age");
                 capturedFinalPage = true;

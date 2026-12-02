@@ -152,6 +152,9 @@
     "rftoolsbase:machine_frame"
   ],
   "switchboard": [
+    "hexagens:hex_workbench", "hexagens:charging_rack", "hexagens:hex_cell", "hexagens:regulator",
+    "hexagens:parallax_visor", "hexagens:arc_mantle", "hexagens:fulcrum_greaves", "hexagens:lodestone_treads",
+    "hexagens:silk_lining", "hexagens:survey_sight", "hexagens:crossing_rig",
     "xnet:connector_blue",
     "xnet:connector_green",
     "xnet:connector_red",
@@ -260,6 +263,7 @@
     "alaindustrial:control_rod_drive"
   ],
   "reactor_controls": [
+    "hexagens:bedrock_borer", "hexagens:bore_collar",
     "xnet:*",
     "alaindustrial:teleporter",
     "alaindustrial:teleporter_remote",
@@ -295,5 +299,8 @@
     "storagedrawers:remote_group_upgrade",
     "storagedrawers:remote_group_upgrade_bound",
     "storagedrawers:conversion_upgrade"
+  ],
+  "first_crossing": [
+    "hexagens:high_capacity_cell","hexagens:high_output_regulator","hexagens:vein_follower"
   ]
 }

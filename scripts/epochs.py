@@ -37,6 +37,8 @@ def evidence(goal):
         raise ValueError(f"Invalid quest goal: {goal}")
     if kind == "obtain":
         return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": value}]}}
+    if kind == "travel":
+        return {"trigger": "minecraft:changed_dimension", "conditions": {"to": value}}
     if kind in ("meter_powered", "inspect_workshop"):
         return {"trigger": f"{NS}:{kind}", "conditions": {"blocks": value}}
     if kind in ("witnessed", "bound", "opened_folio"):
@@ -71,7 +73,7 @@ def compile_journal(chapters, gates):
     ])
     emit("advancement", ROOT, {"criteria": {"joined": {"trigger": "minecraft:tick"}},
          "display": {"icon": {"id": "minecraft:crafting_table"}, "title": "AfterHours Epochs",
-                     "description": "Take a village workshop from a wooden pick to an industrial reactor.",
+                     "description": "Take a workshop from its first wooden pick to the stars below bedrock.",
                      "background": "minecraft:gui/advancements/backgrounds/stone", "show_toast": False,
                      "announce_to_chat": False}, "rewards": {"function": f"{NS}:welcome"}})
     owners = {ROOT: "main"}
