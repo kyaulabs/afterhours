@@ -20,6 +20,7 @@ public final class HexClient implements ClientModInitializer {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.hexagens."+key,code,KeyMapping.Category.GAMEPLAY));
     }
     @Override public void onInitializeClient() {
+        MachinedModel.register();
         wheel=binding("wheel",InputConstants.KEY_V);
         var burst=binding("burst",InputConstants.KEY_B);
         var recall=binding("recall",InputConstants.UNKNOWN.getValue());

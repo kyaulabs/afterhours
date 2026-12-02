@@ -29,6 +29,10 @@ public final class HexagenProbe implements ClientModInitializer {
     private int ticks, clientTicks;
     private boolean started;
     private BlockPos bench, bed;
+    private BoreProbe bore;
+    private ChargeProbe charging;
+    private final HexGalleryProbe gallery=new HexGalleryProbe();
+    private int previousFov;
     private boolean firedWheel;
     private static final InteractionHand HAND=InteractionHand.MAIN_HAND;
 
@@ -40,6 +44,43 @@ public final class HexagenProbe implements ClientModInitializer {
                         WorldPresets::createNormalWorldDimensions,title);
             }
             try {
+                if(stage==28 && gallery.tick(game)) { game.player.closeContainer();stage=35; }
+                if(stage==36){PowerReadoutProbe.read(game);stage=29;}
+                if(stage==26){
+                    game.options.setCameraType(CameraType.FIRST_PERSON);
+                    game.options.fov().set(38);
+                    if(++clientTicks==60) capture(game,"charging-station");
+                }
+                if(stage==15 && game.player!=null && game.player.getBlockY()==bed.getY()+1) {
+                    if(clientTicks==0) {
+                        previousFov=game.options.fov().get();
+                        game.options.fov().set(42);
+                        if(!game.gui.hud.isHidden())game.gui.hud.toggle();
+                    }
+                    if(++clientTicks>60) {clientTicks=0;stage=16;}
+                } else if(stage==1 && ++clientTicks==100) {
+                    check(game.level.getBlockState(bed.above()).is(Hexagens.DRILL),"Client never saw the auger");
+                    capture(game,"borer");
+                } else if(stage==1 && clientTicks==195) {
+                    game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+                    game.options.fov().set(54);
+                } else if(stage==1 && clientTicks==230) {
+                    capture(game,"borer-scale");
+                } else if(stage==1 && clientTicks==265) {
+                    game.options.setCameraType(CameraType.FIRST_PERSON);
+                    game.options.fov().set(42);
+                } else if(stage==17 && ++clientTicks==60) {
+                    check(game.level.getBlockState(bed).is(Hexagens.PORTAL),"Client never saw the opening");
+                    capture(game,"bore-portal");game.options.fov().set(previousFov);clientTicks=0;stage=18;
+                } else if(stage==20 && ++clientTicks==65) {
+                    capture(game,"void-landing");clientTicks=0;stage=21;
+                } else if(stage==22 && ++clientTicks==80) {
+                    capture(game,"infinity-seam");clientTicks=0;stage=23;
+                } else if(stage==24 && ++clientTicks==70) {
+                    capture(game,"voidstone-samples");clientTicks=0;stage=25;
+                }
+                if((stage==15 || stage==16 || stage==1 || stage==17) && game.player!=null &&
+                        game.player.getBlockY()==bed.getY()+1 && (stage!=15 || clientTicks>35))bore.record(game);
                 if(stage==2 && game.level!=null && game.level.dimension().equals(Hexagens.VOID)) {
                     if(!game.gui.hud.isHidden())game.gui.hud.toggle();
                     if(++clientTicks==90) {
@@ -72,6 +113,10 @@ public final class HexagenProbe implements ClientModInitializer {
                     check(!game.gameRenderer.getAppliedPostEffects().contains(Hexagens.id("void_night")),
                             "Void sky carried into the Overworld");
                     capture(game,"workbench");clientTicks=0;
+                    stage=30;
+                } else if(stage==31 && ++clientTicks==40){
+                    capture(game,"workbench-back");clientTicks=0;stage=32;
+                } else if(stage==33 && ++clientTicks==20){
                     game.options.fov().set(48);
                     game.options.setCameraType(CameraType.THIRD_PERSON_FRONT);stage=8;
                 } else if(stage==8 && ++clientTicks==30) {
@@ -112,20 +157,31 @@ public final class HexagenProbe implements ClientModInitializer {
                     check(owned(p,"hexagens:tether_hex")==1,"Removal lost Hex");
                     make(p,Hex.VECTOR);check(owned(p,"hexagens:vector_hex")==0,"Premature Vector");
                     p.closeContainer();
+                    if(HexGalleryProbe.ENABLED){
+                        HexGalleryProbe.stock(p);open(p,w,bench);stage=28;
+                        System.out.println("AFTERHOURS_HEX_GALLERY_OPEN");
+                    } else stage=35;
+                } else if(stage==35){
+                    var w=p.level();
                     bed=new BlockPos(bench.getX(),w.getMinY()+2,bench.getZ());
-                    w.setBlockAndUpdate(bed,Blocks.BEDROCK.defaultBlockState());
-                    w.removeBlock(bed.above(),false);w.removeBlock(bed.above(2),false);
+                    bore=new BoreProbe(p,bed);
                     p.setItemInHand(HAND,stack("hexagens:bedrock_borer"));
                     check(!use(p,bed).consumesAction(),"Early Borer accepted");
                     grant(server,p,"afterhours_epochs:reactor_controls");
-                    check(use(p,bed).consumesAction() && p.getMainHandItem().isEmpty(),"Borer placement or consumption");
+                    clientTicks=0;stage=15;
+                } else if(stage==16) {
+                    check(p.gameMode.useItemOn(p,p.level(),p.getMainHandItem(),HAND,hit(bed)).consumesAction()
+                            && p.getMainHandItem().isEmpty(),"Borer placement or consumption");
+                    bore.placed(p);
                     stage=1;ticks=0;
-                } else if(stage==1 && ++ticks>=60) {
+                } else if(stage==1 && bore.open(p)) {
+                    clientTicks=0;stage=17;
+                } else if(stage==18) {
                     var w=p.level();check(w.getBlockState(bed).is(Hexagens.PORTAL),"Bore did not open");
                     Hexagens.PORTAL.stepOn(w,bed,w.getBlockState(bed),p);
                     check(p.level().dimension().equals(Hexagens.VOID),"Outbound portal");
                     var landing=p.blockPosition().below();
-                    check(p.level().getBlockState(landing.offset(-2,0,0)).is(Hexagens.ORE),"Starter ore missing");
+                    bore.checkLanding(p);
                     p.teleportTo(landing.getX()+2,landing.getY()+1,landing.getZ()+1);
                     var r=p.level().getChunkSource().randomState();
                     var island=VoidIslands.nearest(r,p.getBlockX(),p.getBlockZ());
@@ -134,11 +190,14 @@ public final class HexagenProbe implements ClientModInitializer {
                     check(top>30,"Island terrain missing");
                     p.setXRot(-35);stage=2;
                 } else if(stage==3) {
-                    var w=p.level();
-                    var landing=new BlockPos(bed.getX(),98,bed.getZ());
-                    p.setPortalCooldown(0);
-                    Hexagens.PORTAL.stepOn(w,landing,w.getBlockState(landing),p);
+                    bore.showLanding(p);clientTicks=0;stage=20;
+                } else if(stage==21) {
+                    bore.showIsland(p);clientTicks=0;stage=22;
+                } else if(stage==23) {
+                    bore.returnToPortal(p);
                     check(p.level()==server.overworld() && p.blockPosition().below().equals(bed),"Bore return");
+                    bore.showSamples(p);clientTicks=0;stage=24;
+                } else if(stage==25) {
                     p.teleportTo(bench.getX()+.5,bench.getY(),bench.getZ()+3.5);
                     open(p,p.level(),bench);make(p,Hex.VECTOR);
                     check(owned(p,"hexagens:vector_hex")==1,"Advanced design did not unlock");
@@ -161,17 +220,21 @@ public final class HexagenProbe implements ClientModInitializer {
                 } else if(stage==6 && ++ticks>=4){
                     check(!p.getAbilities().mayfly,"Vector flight leaked after unequipping");
                     for(var entry:Hexagens.SUIT.entrySet())p.setItemSlot(entry.getKey(),new ItemStack(entry.getValue()));
-                    var foot=bench.offset(1,0,-3);
                     for(int x=-3;x<=3;x++) for(int z=-4;z<=2;z++)
                         p.level().setBlockAndUpdate(bench.offset(x,-1,z),Blocks.POLISHED_DEEPSLATE.defaultBlockState());
                     p.level().removeBlock(bench.east(2),false);
                     p.level().removeBlock(bench.east(3),false);
-                    p.teleportTo(p.level(),foot.getX()+.8,foot.getY(),foot.getZ()+.8,java.util.Set.of(),38,14,true);
+                    benchView(p,false);
                     stage=10;
                     var game=Minecraft.getInstance();game.execute(()->{
                         if(!game.gui.hud.isHidden())game.gui.hud.toggle();
+                        game.options.setCameraType(CameraType.FIRST_PERSON);game.options.fov().set(43);
                         clientTicks=0;stage=7;
                     });
+                } else if(stage==30){
+                    benchView(p,true);clientTicks=0;stage=31;
+                } else if(stage==32){
+                    benchView(p,false);clientTicks=0;stage=33;
                 } else if(stage==11){
                     var dais=bench.above(8);
                     for(int x=-2;x<=2;x++)for(int z=-2;z<=2;z++)
@@ -179,10 +242,22 @@ public final class HexagenProbe implements ClientModInitializer {
                     p.teleportTo(p.level(),dais.getX()+.5,dais.getY(),dais.getZ()+.5,java.util.Set.of(),0,0,true);
                     stage=12;
                 } else if(stage==9){
+                    gameView(p);
+                    charging=new ChargeProbe(p,bench.east(9));clientTicks=0;stage=26;
+                } else if(stage==26 && charging.tick(p)){
+                    stage=36;
+                } else if(stage==29){
                     System.out.println("AFTERHOURS_HEXAGENS_OK");stage=-1;var game=Minecraft.getInstance();game.execute(game::stop);
                 }
             } catch(Throwable error){error.printStackTrace();stage=-1;var game=Minecraft.getInstance();game.execute(game::stop);}
         });
+    }
+    private void gameView(ServerPlayer p){p.teleportTo(bench.getX()+.5,bench.getY(),bench.getZ()+3.5);}
+    private void benchView(ServerPlayer p,boolean rear){
+        double z=bench.getZ()+(rear?3.7:-2.65);
+        var floor=BlockPos.containing(bench.getX()+.98,bench.getY()-1,z);
+        p.level().setBlockAndUpdate(floor,Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        BoreProbe.frame(p,bench.getX()+.98,bench.getY(),z,new Vec3(bench.getX(),bench.getY()+.73,bench.getZ()+.5));
     }
     private static void capture(Minecraft game,String scene){Screenshot.grab(game.gameDirectory,"hexagen-"+scene+".png",game.gameRenderer.mainRenderTarget(),1,c->System.out.println(c.getString()));}
     private static void check(boolean ok,String message){if(!ok)throw new IllegalStateException(message);}

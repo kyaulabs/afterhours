@@ -46,7 +46,7 @@ def photograph(slots,out,w,h,direction):
     bpy.ops.render.render(write_still=True)
 
 for slot,item in ITEMS.items():
-    photograph({slot}, root/("resources/assets/hexagens/textures/item/"+item+".png"),96,96,(2.8,7,2.3))
+    photograph({slot}, root/("resources/assets/hexagens/textures/item/"+item+".png"),32,32,(2.8,7,2.3))
 if "--" in sys.argv:
     output=Path(sys.argv[sys.argv.index("--")+1]).resolve()
     photograph(set(ITEMS),output,720,900,(2.3,7,1.6))

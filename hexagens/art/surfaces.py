@@ -6,6 +6,7 @@ import struct
 import zlib
 from pathlib import Path
 from suit import FINISHES
+import station
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT/"resources/assets/hexagens"
@@ -34,6 +35,15 @@ def texture(path,w,h,fn):
 for key in PALETTE:
     texture(ART/f"textures/block/{key}.png",16,16,
             lambda x,y:color(key,rng.randrange(-5,6)+(3 if y%7==1 else 0)))
+
+for key,base in {"plate":"38394b","brass":"d7a752","rim":"666475","silver":"aaa7b4","edge":"d4d2da",
+                 "bronze":"86603c","crystal":"267ee7","azure":"2850af","glass":"48baff","ice":"acffff"}.items():
+    grain=random.Random(key)
+    opacity={"crystal":220,"azure":218,"glass":222,"ice":237}.get(key,255)
+    toolmarks=[[grain.randrange(-9,10) for _ in range(8)] for _ in range(8)]
+    texture(ART/f"textures/block/borer_{key}.png",16,16,
+            lambda x,y:(*color(base,grain.randrange(-3,4)+
+                (toolmarks[y//2][x//2] if opacity==255 else round(3*math.sin(.7*y+.13*x))))[:3],opacity))
 def armor_metal(x,y):
     tile=x//64+(y//64)*4
     key=list(FINISHES)[tile]
@@ -49,12 +59,32 @@ def armor_metal(x,y):
     if key=="leather" and (u+v)%8==0:grain+=2
     return color(FINISHES[key],round(grain+wave*1.8))
 
-texture(ART/"textures/entity/equipment/humanoid/hexagen.png",256,256,armor_metal)
+for key,base in station.FINISHES.items():
+    grain=random.Random(key)
+    patches=[[grain.choice((-9,-5,0,4,8)) for _ in range(8)] for _ in range(8)]
+    def casting_pixel(x,y):
+        return color(base,patches[y//2][x//2]+grain.choice((-3,0,3)))
+    texture(ART/f"textures/block/{key}.png",16,16,casting_pixel)
+
+master=[[armor_metal(x,y) for x in range(256)] for y in range(256)]
+alloy=random.Random(765)
+def armor_texel(x,y):
+    shade=alloy.choice((-5,-3,0,0,2,4))
+    return (*[max(0,min(255,c+shade)) for c in master[2*y][2*x][:3]],255)
+texture(ART/"textures/entity/equipment/humanoid/hexagen.png",128,128,armor_texel)
 (ART/"textures/entity/equipment/humanoid_leggings/hexagen.png").write_bytes(
     (ART/"textures/entity/equipment/humanoid/hexagen.png").read_bytes())
+texture(ART/"textures/palettes/stone_values.png",256,1,lambda x,y:(x,x,x,255))
+def voidstone_tone(gray):
+    dark = max(5, round(gray * .51 - 32))
+    return dark, dark+1, dark+2, 255
+texture(ART/"textures/palettes/voidstone.png",256,1,lambda x,y:voidstone_tone(x))
+
 def ore(x,y):
     v=math.sin(x*.71+y*.4+math.cos(y*.9))
-    return color("violet" if x%3 else "cyan",rng.randrange(-14,15)) if v>.84 and (y+x//3)%7<4 else color("steel" if (y//3+x//6)%3 else "shadow",rng.randrange(-13,14))
+    if v>.84 and (y+x//3)%7<4:
+        return color("violet" if x%3 else "cyan",rng.randrange(-14,15))
+    return voidstone_tone((126 if (y//3+x//6)%3 else 113)+rng.randrange(-13,14))
 texture(ART/"textures/block/infinity_ore.png",16,16,ore)
 models=ART/"models/block"
 models.mkdir(exist_ok=True,parents=True)

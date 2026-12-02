@@ -9,7 +9,7 @@ from epoch_runtime import compile_runtime
 HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector".split()
 ARMOR = "parallax_visor arc_mantle fulcrum_greaves lodestone_treads".split()
 PARTS = "infinity_shard hex_cell regulator high_capacity_cell high_output_regulator silk_lining vein_follower bore_collar survey_sight crossing_rig".split()
-BLOCKS = ["hex_workbench", "infinity_ore", "charging_rack", "bedrock_borer", "bore_portal"]
+BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal"]
 
 
 def build_hexagens(root):
@@ -41,6 +41,14 @@ def build_hexagens(root):
     names.update({"key.hexagens.wheel": "Hold Hex Wheel", "key.hexagens.burst": "Fire active Hexes", "key.hexagens.recall": "Recall to bound rack"})
     resource("assets/hexagens/lang/en_us", names)
     for block in BLOCKS:
+        if block == "bedrock_borer":
+            parts = [{"apply": {"model": "hexagens:block/borer_frame"}}]
+            for turn in range(8):
+                steps = "|".join(str(step) for step in range(turn,160,8))
+                parts.append({"when": {"step": steps},
+                              "apply": {"model": "hexagens:block/borer_auger"+("_45" if turn%2 else ""), "y": (turn//2)*90}})
+            resource("assets/hexagens/blockstates/bedrock_borer", {"multipart": parts})
+            continue
         if block == "hex_workbench":
             variants = {f"extension={str(half).lower()},facing={facing}":
                         {"model": "hexagens:block/hex_workbench_" + ("extension" if half else "primary"), "y": angle}
@@ -48,12 +56,24 @@ def build_hexagens(root):
         else:
             variants = {"": {"model": "hexagens:block/" + block}}
         resource("assets/hexagens/blockstates/" + block, {"variants": variants})
-    for name in ("infinity_ore", "charging_rack", "hex_workbench"):
+    for name in ("infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench"):
         drop = "infinity_shard" if name == "infinity_ore" else name
         resource("data/hexagens/loot_table/blocks/" + name, {"type":"minecraft:block","pools":[{"rolls":1,"entries":[
                  {"type":"minecraft:item","name":"hexagens:"+drop}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]})
-    for tag,values in {"mineable/pickaxe": ["infinity_ore", "charging_rack","hex_workbench"], "needs_diamond_tool": ["infinity_ore"]}.items():
+    stone = ["infinity_ore", "voidstone", "refined_voidstone"]
+    for tag,values in {"mineable/pickaxe": [*stone, "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
         resource("data/minecraft/tags/block/"+tag, {"replace": False, "values":["hexagens:"+v for v in values]})
+
+    resource("data/hexagens/recipe/refined_voidstone", {"type":"minecraft:smelting","category":"blocks",
+             "ingredient":"hexagens:voidstone","result":{"id":"hexagens:refined_voidstone"},
+             "cookingtime":200,"experience":0.1})
+    resource("assets/minecraft/atlases/blocks", {"sources":[{
+        "type":"minecraft:paletted_permutations", "textures":["minecraft:block/stone","minecraft:block/smooth_stone"],
+        "palette_key":"hexagens:stone_values", "permutations":{"hexagens_dark":"hexagens:voidstone"}
+    }]})
+    for block, base in (("voidstone","stone"),("refined_voidstone","smooth_stone")):
+        resource("assets/hexagens/models/block/"+block, {"parent":"minecraft:block/cube_all",
+                 "textures":{"all":"minecraft:block/"+base+"_hexagens_dark"}})
 
     iron = "energizedpower:iron_plate"
     circuit = "techreborn:electronic_circuit"
@@ -65,6 +85,7 @@ def build_hexagens(root):
     recipes = {
         "hex_workbench": (["PWP","BCB","I I"], dict(P=iron,W="minecraft:crafting_table",B=brass,C=circuit,I="minecraft:iron_bars")),
         "charging_rack": (["C C","PRP","III"],dict(C=copper,P=iron,R=reg,I="minecraft:iron_bars")),
+        "hex_charging_station": (["C C","PRP"," I "],dict(C=copper,P=iron,R="hexagens:charging_rack",I=circuit)),
         "hex_cell": ([" C ","ARA"," C "],dict(C=copper,A="minecraft:amethyst_shard",R="minecraft:redstone_block")),
         "regulator": ([" B ","PCP"," B "],dict(B=brass,P=copper,C=circuit)),
         "high_capacity_cell": ([" H ","CSC"," H "],dict(H=cell,C=copper,S=shard)),

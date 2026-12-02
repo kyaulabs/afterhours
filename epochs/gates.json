@@ -152,7 +152,7 @@
     "rftoolsbase:machine_frame"
   ],
   "switchboard": [
-    "hexagens:hex_workbench", "hexagens:charging_rack", "hexagens:hex_cell", "hexagens:regulator",
+    "hexagens:hex_workbench", "hexagens:charging_rack", "hexagens:hex_charging_station", "hexagens:hex_cell", "hexagens:regulator",
     "hexagens:parallax_visor", "hexagens:arc_mantle", "hexagens:fulcrum_greaves", "hexagens:lodestone_treads",
     "hexagens:silk_lining", "hexagens:survey_sight", "hexagens:crossing_rig",
     "xnet:connector_blue",

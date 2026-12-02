@@ -28,9 +28,15 @@ public final class Hexagens implements ModInitializer {
     public static final Map<Hex,Item> MODULES = new EnumMap<>(Hex.class);
     public static final Map<String,Item> PARTS = new LinkedHashMap<>();
     public static final Block ORE = block("infinity_ore", p -> new Block(p.strength(6,12).requiresCorrectToolForDrops().lightLevel(s->4)));
+    public static final Block VOIDSTONE = block("voidstone", p -> new Block(p.strength(1.5f,6).requiresCorrectToolForDrops()));
+    public static final Block REFINED_VOIDSTONE = block("refined_voidstone", p -> new Block(p.strength(50,1200).requiresCorrectToolForDrops()));
     public static final Block PORTAL = block("bore_portal", p -> new BorePortal(p.strength(-1,3600000).noLootTable().lightLevel(s->10).pushReaction(PushReaction.IMMOVEABLE)));
-    public static final Block DRILL = block("bedrock_borer", p -> new BedrockBorer(p.strength(-1,3600000).noLootTable().noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
-    public static final Block RACK = block("charging_rack", p->new Block(p.strength(4).sound(SoundType.COPPER)));
+    public static final Block DRILL = block("bedrock_borer", p -> new BedrockBorer(p.strength(-1,3600000).noLootTable().noOcclusion().lightLevel(s -> 8).pushReaction(PushReaction.IMMOVEABLE)));
+    public static final Block RACK = block("charging_rack", p->new HexCharger(p.strength(4).sound(SoundType.COPPER),false));
+    public static final Block STATION = block("hex_charging_station", p->new HexCharger(p.strength(4).noOcclusion().sound(SoundType.COPPER),true));
+    static final net.minecraft.world.level.block.entity.BlockEntityType<HexCharger.Buffer> CHARGER =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,id("charger"),
+                    new net.minecraft.world.level.block.entity.BlockEntityType<>(HexCharger.Buffer::new,java.util.Set.of(RACK,STATION)));
     public static final Block BENCH = block("hex_workbench", p -> new HexWorkbench(p.strength(3.5f).sound(SoundType.COPPER)
             .noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
     private static Block block(String name, Function<BlockBehaviour.Properties, Block> create) {
@@ -62,8 +68,12 @@ public final class Hexagens implements ModInitializer {
         for (String name: new String[]{"infinity_shard","hex_cell","regulator","high_capacity_cell","high_output_regulator","silk_lining","vein_follower","bore_collar","survey_sight","crossing_rig"})
             PARTS.put(name,item(name,p-> name.equals("crossing_rig") || name.equals("survey_sight") ? new FieldTool(p.stacksTo(1),name) : new Item(p)));
         item("charging_rack",p->new BlockItem(RACK,p.useBlockDescriptionPrefix()));
+        item("hex_charging_station",p->new BlockItem(STATION,p.useBlockDescriptionPrefix()));
+        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity((buffer,side)->buffer.input,CHARGER);
         item("hex_workbench", p -> new HexWorkbench.Kit(BENCH, p.useBlockDescriptionPrefix()));
         item("infinity_ore",p->new BlockItem(ORE,p.useBlockDescriptionPrefix()));
+        item("voidstone",p->new BlockItem(VOIDSTONE,p.useBlockDescriptionPrefix()));
+        item("refined_voidstone",p->new BlockItem(REFINED_VOIDSTONE,p.useBlockDescriptionPrefix()));
         item("bedrock_borer",p->new BedrockBorer.Tool(p.stacksTo(1)));
         HexInput.register();
         HexAbilities.register();

@@ -1111,7 +1111,7 @@
         "id": "first_crossing",
         "title": "Step below bedrock",
         "story": "The stars are under your boots.",
-        "description": "Use the Borer on the exposed top of bottom-layer bedrock. Give the auger two clear blocks overhead. Step onto the opening. Walk off the far pad before returning.",
+        "description": "Expose bottom-layer bedrock. Leave two blocks of headroom and clear the spaces east and west for the Borer’s feet. Give the auger 32 seconds, then step through to the Voidstone landing.",
         "icon": "hexagens:survey_sight",
         "goal": {
           "travel": "hexagens:void"
@@ -1127,14 +1127,15 @@
         "id": "infinity_seam",
         "title": "Take an Infinity sample",
         "story": "Four colors of starlight fit inside the fracture.",
-        "description": "Break Infinity Ore on the landing with a diamond pick or better. Use the survey sight for an island bearing and the crossing rig for repeated thrusts.",
+        "description": "Sight an island and cross with the rig. A diamond pick harvests Voidstone and Infinity Ore. Smelt Voidstone for a block as tough as obsidian.",
         "icon": "hexagens:infinity_shard",
         "goal": {
           "obtain": "hexagens:infinity_shard"
         },
         "materials": {
           "minecraft:diamond_pickaxe": 1,
-          "hexagens:survey_sight": 1
+          "hexagens:survey_sight": 1,
+          "hexagens:crossing_rig": 1
         },
         "reward": {
           "item": "techreborn:electronic_circuit",
@@ -1234,7 +1235,7 @@
         "id": "charging_rack",
         "title": "Charge the suit",
         "story": "The copper contacts have polished spots where the gloves rest.",
-        "description": "Place a rack against a powered energy output and use it while wearing armor. Hold V for the Hex Wheel. Click Tether, release V, then aim at rock and press the burst key.",
+        "description": "Use a powered rack to charge worn armor. For hands-free charging, craft the rack into a Hex Charging Station, wire it from any side and stand on its brass contacts. Hold V to toggle Tether, then aim at rock and press the burst key.",
         "icon": "hexagens:charging_rack",
         "goal": {
           "craft": "hexagens:charging_rack"

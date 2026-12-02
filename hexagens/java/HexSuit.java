@@ -51,6 +51,32 @@ public final class HexSuit {
         var part = piece(p,h.slot);
         return !part.isEmpty() && (get(part,"installed") & get(part,"enabled") & h.bit()) != 0;
     }
+    static int room(ServerPlayer p) {
+        int space = 0;
+        for (var slot : Hexagens.SUIT.keySet()) {
+            var part = piece(p,slot);
+            if (!part.isEmpty()) space += Math.max(0,capacity(part)-get(part,"charge"));
+        }
+        return space;
+    }
+    static int recharge(ServerPlayer p, int budget) {
+        if (budget == 0) return 0;
+        var worn = new ArrayList<ItemStack>(4);
+        for (var slot : Hexagens.SUIT.keySet()) {
+            var part = piece(p,slot);
+            if (!part.isEmpty() && get(part,"charge")<capacity(part)) worn.add(part);
+        }
+        worn.sort(Comparator.comparingInt(s -> capacity(s)-get(s,"charge")));
+        int left = budget;
+        for (int i=0;i<worn.size();i++) {
+            var part = worn.get(i);
+            int old = get(part,"charge");
+            int transfer = Math.min(capacity(part)-old, Math.ceilDiv(left,worn.size()-i));
+            if (transfer>0) put(part,"charge",old+transfer);
+            left -= transfer;
+        }
+        return budget-left;
+    }
     public static int reserve(Player p) {
         var boots = piece(p,EquipmentSlot.FEET);
         return enabled(p, Hex.RECALL) && data(boots).contains("home") && get(boots,"release") == 0 ? RETURN_COST : 0;
@@ -105,7 +131,7 @@ public final class HexSuit {
             });
             Hexagens.say(p,"Recall bound to this charging rack."); return;
         }
-        int received = 0;
+        int received = p.level().getBlockEntity(rack) instanceof HexCharger.Buffer buffer ? buffer.deliver(p,room(p)) : 0;
         for (Direction side : Direction.values()) {
             var source = EnergyStorage.SIDED.find(p.level(),rack.relative(side),side.getOpposite());
             if (source == null || !source.supportsExtraction()) continue;

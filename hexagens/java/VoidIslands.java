@@ -29,12 +29,11 @@ public final class VoidIslands extends FlatLevelSource {
             int top=y+(int)Math.floor(2*Math.sin(dx*4+dz*3)+2*edge);
             return new int[]{top-(int)Math.ceil(Math.sqrt(edge)*depth),top};
         }
-        BlockState stone(int bx,int by,int bz,int bottom,int top) {
+        BlockState stone(int bx,int by,int bz) {
             long n = net.minecraft.util.Mth.getSeed(bx,by,bz)^seam;
             int vein = Math.floorMod(bx-x+2*(by-y)+(bz-z)/3,21);
             if(vein < 2 && Math.floorMod(n,5)!=0) return Hexagens.ORE.defaultBlockState();
-            return (by<=bottom+1 ? Blocks.CRYING_OBSIDIAN : by==top ? Blocks.SMOOTH_BASALT :
-                    Math.floorMod(n,11)<3 ? Blocks.TUFF : Blocks.DEEPSLATE).defaultBlockState();
+            return Hexagens.VOIDSTONE.defaultBlockState();
         }
     }
     public static Island island(RandomState state,int cx,int cz) {
@@ -63,7 +62,7 @@ public final class VoidIslands extends FlatLevelSource {
         for(int x=ox;x<ox+16;x++) for(int z=oz;z<oz+16;z++){
             var bounds=island.bounds(x,z); if(bounds==null) continue;
             for(int y=bounds[0];y<=bounds[1];y++){
-                var stone=island.stone(x,y,z,bounds[0],bounds[1]);
+                var stone=island.stone(x,y,z);
                 chunk.setBlockState(pos.set(x,y,z),stone);
                 surface.update(x&15,y,z&15,stone); floor.update(x&15,y,z&15,stone);
             }
@@ -76,7 +75,7 @@ public final class VoidIslands extends FlatLevelSource {
     @Override public NoiseColumn getBaseColumn(int x,int z,LevelHeightAccessor world,RandomState random) {
         var island=local(random,x,z);var bounds=island.bounds(x,z);
         var blocks=new BlockState[bounds==null?0:bounds[1]-world.getMinY()+1];Arrays.fill(blocks,Blocks.AIR.defaultBlockState());
-        if(bounds!=null)for(int y=bounds[0];y<=bounds[1];y++)blocks[y-world.getMinY()]=island.stone(x,y,z,bounds[0],bounds[1]);
+        if(bounds!=null)for(int y=bounds[0];y<=bounds[1];y++)blocks[y-world.getMinY()]=island.stone(x,y,z);
         return new NoiseColumn(world.getMinY(),blocks);
     }
 }

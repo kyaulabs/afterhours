@@ -23,8 +23,7 @@ public final class BorePortal extends Block {
             int depth=1+(17-r)/6;
             for(int d=0;d<depth;d++){
                 var at=p.offset(x,-d,z);
-                if(v.isEmptyBlock(at))v.setBlockAndUpdate(at,(d==0 && x==-2 && z>=0 && z<=1 ? Hexagens.ORE :
-                        d==0?Blocks.SMOOTH_BASALT:Blocks.DEEPSLATE).defaultBlockState());
+                if(v.isEmptyBlock(at))v.setBlockAndUpdate(at,Hexagens.VOIDSTONE.defaultBlockState());
             }
         }
         return v.setBlockAndUpdate(p,Hexagens.PORTAL.defaultBlockState());

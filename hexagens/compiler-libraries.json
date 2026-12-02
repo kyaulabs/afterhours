@@ -1,5 +1,21 @@
 [
   {
+    "file": "asm-9.10.1.jar",
+    "sha256": "ed825d10ab1399c8c0cb669e688cf0c8c82629b4c8399b58352b68e92ca10fcb",
+    "url": "https://maven.fabricmc.net/org/ow2/asm/asm/9.10.1/asm-9.10.1.jar"
+  },
+  {
+    "file": "asm-tree-9.10.1.jar",
+    "sha256": "3dfb0d5b6a106cd40b5b250e39935fbf2f927f4477546a5369a3ac609cf0506b",
+    "url": "https://maven.fabricmc.net/org/ow2/asm/asm-tree/9.10.1/asm-tree-9.10.1.jar"
+  },
+  {
+    "file": "fabric-model-loading-api-v1-8.1.2+54bb04825d.jar",
+    "sha256": "3503a103e4abe659783b68b870347d5d368241743906de752d74fce207a8948c",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar",
+    "member": "META-INF/jars/fabric-model-loading-api-v1-8.1.2+54bb04825d.jar"
+  },
+  {
     "file": "energy-5.0.0.jar",
     "sha256": "889afc438d3e4add5cfdac76517da7987a2c495e4731690a56f2c5dee775db59",
     "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/CbObKkCr/TechReborn-6.2.2.jar",

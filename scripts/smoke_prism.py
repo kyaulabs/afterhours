@@ -124,7 +124,7 @@ def run(args, tmp):
     options = game / "options.txt"
     defaults = dict(line.split(":", 1) for line in options.read_text().splitlines() if ":" in line)
     with options.open("a", encoding="utf-8") as settings:
-        settings.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ninactivityFpsLimit:"minimized"\n')
+        settings.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\ninactivityFpsLimit:"minimized"\n')
     prism = args.instance.parent.parent
     cp, assets, jdk = classpath(prism, args.instance, args.download_missing)
     probes = sorted((ROOT / "scripts/smoke").glob("*Probe.java"))
@@ -198,7 +198,12 @@ def run(args, tmp):
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
     selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
     if args.hexagens_only:
-        for marker in ["AFTERHOURS_HEXAGENS_OK", "Profile: HIGH", "Using shaderpack: " + selected,
+        if re.search(r"Failed to load palette image hexagens:|Missing texture(?:s| references)? in model hexagens:|Unable to load model[^\n]*hexagens:", result, re.I):
+            raise ValueError(f"Missing Hexagens block textures in {log}")
+        for marker in ["AFTERHOURS_HEXAGENS_OK", "AFTERHOURS_BORER_OPEN elapsed_ticks=640",
+                       "AFTERHOURS_VOID_ROCKS_OK", "AFTERHOURS_REFINED_VOIDSTONE_OK", "AFTERHOURS_CHARGING_STATION_OK",
+                       "AFTERHOURS_POWER_UNITS_OK",
+                       "Profile: HIGH", "Using shaderpack: " + selected,
                        *("AFTERHOURS_HEX_BENCH_OK " + face for face in ("north", "east", "south", "west"))]:
             if marker not in result:
                 raise ValueError(f"Missing {marker!r} in {log}")
