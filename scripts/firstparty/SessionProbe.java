@@ -216,8 +216,16 @@ public final class SessionProbe implements ModInitializer {
                 cutStarted=home.getGameTime(); mark("drill"); next(11);
             }
             case 11 -> {
-                if(!home.getBlockState(bed).is(Hexagens.PORTAL))return;
-                check(home.getGameTime()-cutStarted>=640,"Premature portal");
+                long age=home.getGameTime()-cutStarted;
+                if (age<720) {
+                    check(home.getBlockState(bed).is(Blocks.BEDROCK) && home.getBlockState(bed.above()).is(
+                            age<80 ? Hexagens.FOLDED_BORER : Hexagens.DRILL),"Unexpected Borer phase at "+age);
+                    return;
+                }
+                check(age==720 && home.getBlockState(bed).is(Hexagens.PORTAL),"Incorrect portal timing at "+age);
+                for (var viewer:b==null ? List.of(a) : List.of(a,b)) {
+                    check(has("unfold-"+viewer.getScoreboardName()),"Client missed the moving Borer: "+viewer.getScoreboardName());
+                }
                 if(!has("drill-HexTester") || b!=null && !has("drill-HexWitness"))throw new IllegalStateException("Borer missing from client");
                 check(has("motor-HexTester") && (b==null || has("motor-HexWitness")),"Missing positional auger motor");
                 at(a,home,bed.above()); next(12);

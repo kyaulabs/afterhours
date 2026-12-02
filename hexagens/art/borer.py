@@ -42,8 +42,9 @@ def build(part):
                   (hip,13.725,z+fore*1.85))
             # Separate hydraulic guides run on either side of the screw.
             gx=8+side*4.3
-            solid("Guide rod",gx,3.8,z,.68,6.2,.68,"borer_silver")
-            solid("Rod stop",gx,3.45,z,1.5,.8,1.5,"borer_brass")
+            # The inner stabilizers finish retracted into the sleeves for cutting.
+            solid("Guide rod",gx,8.8,z,.68,6.2,.68,"borer_silver")
+            solid("Rod stop",gx,8.45,z,1.5,.8,1.5,"borer_brass")
             solid("Hydraulic sleeve",gx,8.7,z,1.65,4.35,1.65,"copper")
             for yy in (8.7,11.95):
                 solid("Sleeve band",gx,yy,z,1.83,.45,1.83,"borer_bronze")

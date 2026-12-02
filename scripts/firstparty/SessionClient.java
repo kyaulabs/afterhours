@@ -204,8 +204,11 @@ public final class SessionClient implements ClientModInitializer {
             }
         }
         if(has("drill") && !has("drill-"+name)){
-            for(var at:BlockPos.betweenClosed(p.blockPosition().offset(-4,-2,-4),p.blockPosition().offset(4,2,4)))
+            for(var at:BlockPos.betweenClosed(p.blockPosition().offset(-4,-2,-4),p.blockPosition().offset(4,2,4))) {
+                if(game.level.getBlockEntity(at) instanceof DeployingBorer.Hinges hinges && hinges.animationTick(0)>12)
+                    mark("unfold-"+name);
                 if(game.level.getBlockState(at).is(Hexagens.DRILL)){mark("drill-"+name);break;}
+            }
         }
         if(has("drill") && owner && game.level.dimension().equals(Hexagens.VOID))mark("void-"+name);
         if(owner && has("void-"+name) && game.level.dimension().equals(Level.OVERWORLD))mark("back-"+name);

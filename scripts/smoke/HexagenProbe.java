@@ -57,18 +57,20 @@ public final class HexagenProbe implements ClientModInitializer {
                     if(clientTicks==0) {
                         previousFov=game.options.fov().get();
                         game.options.fov().set(42);
-                        if(!game.gui.hud.isHidden())game.gui.hud.toggle();
+                        if(game.gui.hud.isHidden()==BoreProbe.filming())game.gui.hud.toggle();
                     }
                     if(++clientTicks>60) {clientTicks=0;stage=16;}
                 } else if(stage==1 && ++clientTicks==100) {
                     check(game.level.getBlockState(bed.above()).is(Hexagens.DRILL),"Client never saw the auger");
                     capture(game,"borer");
-                } else if(stage==1 && clientTicks==195) {
+                } else if(stage==1 && clientTicks==3 && BoreProbe.filming() && !game.gui.hud.isHidden()) {
+                    game.gui.hud.toggle();
+                } else if(stage==1 && clientTicks==195 && !BoreProbe.filming()) {
                     game.options.setCameraType(CameraType.THIRD_PERSON_BACK);
                     game.options.fov().set(54);
                 } else if(stage==1 && clientTicks==230) {
                     capture(game,"borer-scale");
-                } else if(stage==1 && clientTicks==265) {
+                } else if(stage==1 && clientTicks==265 && !BoreProbe.filming()) {
                     game.options.setCameraType(CameraType.FIRST_PERSON);
                     game.options.fov().set(42);
                 } else if(stage==17 && ++clientTicks==60) {
@@ -196,9 +198,10 @@ public final class HexagenProbe implements ClientModInitializer {
                     check(p.gameMode.useItemOn(p,p.level(),p.getMainHandItem(),HAND,hit(bed)).consumesAction()
                             && p.getMainHandItem().isEmpty(),"Borer placement or consumption");
                     bore.placed(p);
+                    p.swing(HAND,net.minecraft.world.item.component.SwingAnimation.DEFAULT,true);
                     stage=1;ticks=0;
                 } else if(stage==1 && bore.open(p)) {
-                    BoreProbe.frame(p,bed.getX()+1.75,bed.getY()+1,bed.getZ()-3.6,Vec3.atCenterOf(bed).add(0,.57,0));
+                    if(!BoreProbe.filming()) BoreProbe.frame(p,bed.getX()+1.75,bed.getY()+1,bed.getZ()-3.6,Vec3.atCenterOf(bed).add(0,.57,0));
                     clientTicks=0;stage=17;
                 } else if(stage==18) {
                     var w=p.level();check(w.getBlockState(bed).is(Hexagens.PORTAL),"Bore did not open");

@@ -28,6 +28,7 @@ final class BoreProbe {
     private BlockPos landing;
     private final BlockPos furnace;
     private static final String FILM = System.getProperty("afterhours.boreFilmDir");
+    static boolean filming() { return FILM != null; }
     private long firstFrame, lastFrame;
 
     BoreProbe(ServerPlayer p, BlockPos bed) {
@@ -51,7 +52,10 @@ final class BoreProbe {
         var cook = (AbstractFurnaceBlockEntity) level.getBlockEntity(furnace);
         cook.setItem(0, new ItemStack(Hexagens.VOIDSTONE));
         cook.setItem(1, new ItemStack(Items.COAL));
-        frame(p, bed.getX()+1.49, bed.getY()+1, bed.getZ()-2.65, Vec3.atCenterOf(bed.above()).add(0,.27,0));
+        if (filming())
+            frame(p,bed.getX()+2.85,bed.getY()+1,bed.getZ()-2.75,Vec3.atCenterOf(bed.above()).add(0,.14,0));
+        else
+            frame(p,bed.getX()+1.49,bed.getY()+1,bed.getZ()-2.65,Vec3.atCenterOf(bed.above()).add(0,.27,0));
         clearCamera(p);
     }
 
@@ -64,12 +68,19 @@ final class BoreProbe {
         clearCamera(p);
         var w=p.level();
         long age=w.getGameTime()-placedAt;
-        if(age==180)
+        if(age==180 && !filming())
             frame(p,bed.getX()+2.0,bed.getY()+1,bed.getZ()+.55,
                     Vec3.atCenterOf(bed).add(-.2,1.35,7));
-        if(age==265)
+        if(age==265 && !filming())
             frame(p,bed.getX()+1.49,bed.getY()+1,bed.getZ()-2.65,Vec3.atCenterOf(bed.above()).add(0,.27,0));
-        if (age < 640) {
+        if (age < 80) {
+            var state=w.getBlockState(bed.above());
+            check(state.is(Hexagens.FOLDED_BORER) && w.getBlockState(bed).is(Blocks.BEDROCK)
+                    && state.getValue(net.kyaulabs.hexagens.DeployingBorer.STAGE)==age/4,"Deployment timing at "+age);
+            return false;
+        }
+        if (age==80) System.out.println("AFTERHOURS_BORER_CUT elapsed_ticks=80");
+        if (age < 720) {
             check(w.getBlockState(bed).is(Blocks.BEDROCK) && w.getBlockState(bed.above()).is(Hexagens.DRILL),
                     "Bedrock changed or the drill vanished early at tick "+age);
             return false;
@@ -239,18 +250,36 @@ final class BoreProbe {
     // Opt-in capture for a player who wants to watch the complete cut again.
     void record(Minecraft game) {
         if(FILM==null)return;
+        game.gui.toastManager().clear();
+        game.gui.hud.clearTitles();
+        game.gui.hud.getChat().clearMessages(false);
+        game.gui.hud.setOverlayMessage(net.minecraft.network.chat.Component.empty(),false);
         long now=System.nanoTime();
-        if(now-lastFrame<110_000_000L)return;
-        if(firstFrame==0)firstFrame=now;
+        if(now-lastFrame<38_000_000L)return;
+        if(firstFrame==0) {
+            firstFrame=now;
+            // The optional per-process OpenAL wave output has already started at the menu.
+            // Anchor its sample cursor to the first gameplay frame without capturing desktop audio.
+            String wave=System.getProperty("afterhours.boreAudio");
+            if(wave!=null && Files.isRegularFile(Path.of(wave))) {
+                try {
+                    Files.createDirectories(Path.of(FILM));
+                    Files.writeString(Path.of(FILM,"audio-start-bytes.txt"),Long.toString(Files.size(Path.of(wave))));
+                } catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
+            }
+        }
         lastFrame=now;
         Path file=Path.of(FILM).resolve(String.format(java.util.Locale.ROOT,"%010d.png",(now-firstFrame)/1_000_000L));
-        Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(), image->{
-            try(image; var small=new NativeImage(960,960*image.getHeight()/image.getWidth(),false)) {
-                image.resizeSubRectTo(0,0,image.getWidth(),image.getHeight(),small);
+        Screenshot.takeScreenshot(game.gameRenderer.mainRenderTarget(), image->net.minecraft.util.Util.ioPool().execute(()->{
+            try(image) {
                 Files.createDirectories(file.getParent());
-                small.writeToFile(file);
+                if (image.getWidth()==960) image.writeToFile(file);
+                else try(var small=new NativeImage(960,960*image.getHeight()/image.getWidth(),false)) {
+                    image.resizeSubRectTo(0,0,image.getWidth(),image.getHeight(),small);
+                    small.writeToFile(file);
+                }
             } catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
-        });
+        }));
     }
     private static void check(boolean ok,String reason){if(!ok)throw new IllegalStateException(reason);}
 }

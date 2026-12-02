@@ -53,13 +53,17 @@ public final class BedrockBorer extends Block {
                     Hexagens.say(p,"Fit the reactor controls before operating the Borer."); return InteractionResult.FAIL;
                 }
                 if(!BorePortal.canPair(s,bed)) { Hexagens.say(p,"The far side of this bore is obstructed."); return InteractionResult.FAIL; }
-                if(!s.setBlockAndUpdate(drill,Hexagens.DRILL.defaultBlockState()))return InteractionResult.FAIL;
+                if(!s.setBlockAndUpdate(drill,Hexagens.FOLDED_BORER.defaultBlockState()))return InteractionResult.FAIL;
                 ctx.getItemInHand().consume(1,p);
-                s.playSound(null,drill,SoundEvents.PISTON_EXTEND,SoundSource.BLOCKS,1,.6f);
-                s.scheduleTick(drill,Hexagens.DRILL,STEP_TICKS);
+                s.playSound(null,drill,SoundEvents.IRON_TRAPDOOR_CLOSE,SoundSource.BLOCKS,.85f,.65f);
+                s.scheduleTick(drill,Hexagens.FOLDED_BORER,DeployingBorer.INTERVAL);
             }
             return InteractionResult.SUCCESS;
         }
+    }
+    static void startCut(ServerLevel level, BlockPos pos) {
+        level.setBlockAndUpdate(pos, Hexagens.DRILL.defaultBlockState());
+        level.scheduleTick(pos, Hexagens.DRILL, STEP_TICKS);
     }
     @Override protected void tick(BlockState state,ServerLevel level,BlockPos pos,RandomSource random) {
         var bed=pos.below();
