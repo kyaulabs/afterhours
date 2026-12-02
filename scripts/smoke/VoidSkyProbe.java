@@ -4,17 +4,22 @@ import javax.imageio.ImageIO;
 /** Measure sky above the landing island in the two fixed smoke-test views. */
 public final class VoidSkyProbe {
     public static void main(String[] files) throws Exception {
-        boolean aboveHorizon = false, belowHorizon = false;
+        boolean aboveHorizon = false, belowHorizon = false, broadFace = false;
         for (String file : files) {
             var image = ImageIO.read(new File(file));
             int samples = 0, black = 0, violet = 0, bright = 0;
             int[] row = new int[image.getWidth()];
+            int[] verticalRun = new int[row.length], widestFace = new int[row.length];
             for (int y = 0; y < image.getHeight() * 0.73; y += 3) {
                 image.getRGB(0, y, row.length, 1, row, 0, row.length);
                 int ribbonRun = 0;
                 for (int x = 0; x < row.length; x += 3) {
                     int rgb = row[x] & 0xffffff;
                     int r = rgb >> 16, g = rgb >> 8 & 255, b = rgb & 255;
+                    if (b > r + 8 && r > g + 12 && b > 32) {
+                        verticalRun[x] += 3;
+                        widestFace[x] = Math.max(widestFace[x], verticalRun[x]);
+                    } else verticalRun[x] = 0;
                     samples++;
                     if (rgb == 0) black++;
                     if (b > r && r > g && b > 12) {
@@ -29,6 +34,10 @@ public final class VoidSkyProbe {
                     if (Math.max(r, Math.max(g, b)) > 140) bright++;
                 }
             }
+            int broadColumns = 0;
+            for (int x = 0; x < row.length; x += 3)
+                if (widestFace[x] > image.getHeight() * 0.030) broadColumns += 3;
+            broadFace |= broadColumns > row.length * 0.10;
             System.out.printf("%s: %.1f%% pure black, %.1f%% violet, %d bright star samples%n",
                     new File(file).getName(), 100.0 * black / samples, 100.0 * violet / samples, bright);
             if (black < samples * 0.84 || violet < samples * 0.001 || bright == 0)
@@ -36,5 +45,6 @@ public final class VoidSkyProbe {
         }
         if (!aboveHorizon || !belowHorizon)
             throw new IllegalStateException("Level views must show the aurora on both sides of the horizon");
+        if (!broadFace) throw new IllegalStateException("The luminous ribbon has collapsed to a thin line");
     }
 }
