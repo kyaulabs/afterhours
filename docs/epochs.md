@@ -22,6 +22,7 @@ Press **J** again or **Esc** to close. To change the shortcut, find **Open epoch
 | Automation | Put a Blue Craft transposer in the XNet controller. Place same-color connectors on the controller and a destination, then join them with cable. Build an Ala fluid tank and fit it to a Deep Resonance ore smelter. |
 | Industrial | Grow a crystal from molten ore. Assemble its generator, raise an Ala distillation column, then draw a bucket of heavy fuel oil. A cave crystal cannot earn the growing milestone. |
 | Atomic | Link the plant's networks with an XNet router. Press shielding plates for the containment wall, then fit the reactor controls. The Ala guide book covers constructing and operating the reactor room. |
+| Void | Build the Borer with two shielding collars and a reactor circuit. Drill the top of exposed bedrock within five blocks of the Overworld floor. Step onto the opening to cross. The same pad brings you home. |
 
 The six optional workshops follow the ten main ages on the tab strip, in the order their prerequisites open.
 
@@ -33,6 +34,21 @@ The six optional workshops follow the ten main ages on the tab strip, in the ord
 | Signal workshop | Transposer | Set the reward lamp beside a timer output. Aim at it and press **M**. The quest checks your subscribed Redstone Multimeter group for the lamp’s first power-on event. **Pause** freezes the timeline and **F7** opens the meter. |
 | Echoes | Transposer | Survey 25 ruins through a witness lens. Restore the ore lift to bring its dispatch circuit home. |
 | Freight yard | XNet switchboard | Use a Blue Craft timer and Energized Power plates to signal a copper rail crossing. Send out a battery wagon, then unload a chest minecart through a hopper and route its copper into the warehouse. |
+
+The optional **Suit workshop** opens at the XNet switchboard. A Hex Workbench kit unfolds sideways into the space on your right. Turn a quarter turn before placing to change its facing. Both ends work. Mining either end returns the kit. Open its journal node for a rotatable placement guide.
+
+At the bench, hover over a design to see its parts and their counts in your inventory. Left-click to make a Hex. Wear the matching armor and right-click the design to fit or remove it. Hold **V** for the Hex Wheel, click a socket to toggle it, then release **V**. Each piece has two utility sockets. Vector has its own socket at the center of the wheel. Amber means a circuit needs more power or output. You can rebind the wheel, burst and recall under Controls.
+
+| Piece | Starter Hexes | Infinity Hexes |
+| --- | --- | --- |
+| Parallax Visor | Threat marks enemies. Assay identifies the rock under your crosshair while crouching. Lowlight lights your view. | Surveyor gives you an island bearing while crouching. |
+| Arc Mantle | Aegis reduces incoming damage. Bore cuts matching rock across the mining face. Tether pulls you toward the face you aim at when you press the burst key. | Repulsor pushes enemies back on burst. Vector lets you double-jump into flight and hover. |
+| Fulcrum Greaves | Impulse raises your jump. Brace resists knockback when crouched. Hauler helps you carry twelve or more occupied inventory slots. | Cruise increases sprint speed. |
+| Lodestone Treads | Brake slows your descent. Quiet Step muffles sculk vibrations. | Crouch during a fall to engage Anchor. Bind Recall by crouch-using a charging rack while wearing the treads. |
+
+The charging rack draws from an adjacent energy output when you use it. Each piece starts with an empty 8,000 E cell. The suit draws from all worn pieces. At the bench, hold a piece in your main hand and click a component in the bottom row to install or remove it. A capacity cell triples storage. A regulator raises that piece’s output from four to nine, enough to run Vector alongside other chest Hexes. Silk Lining gives the bore’s extra cuts Silk Touch. Vein Follower makes those cuts follow connected blocks of the same type. Crouch while mining to cut just one block.
+
+Pack a crossing rig, survey sight and diamond pick for the first bore. Use the sight to read an island’s coordinates. Use the rig repeatedly in midair to cross the gap. The landing has a small Infinity seam for your first upgrades. Once Recall is fitted, bound and enabled, the wheel sets aside 600 E for the trip home. Click the reserve label to release that energy. The rack needs two clear blocks overhead for your return.
 
 ## Finding Echoes
 

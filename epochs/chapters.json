@@ -1079,5 +1079,176 @@
         "reward": {"item": "minecraft:glow_item_frame", "count": 4}
       }
     ]
+  },
+  {
+    "id": "starfield",
+    "title": "Age of the Void",
+    "track": "main",
+    "requires": "reactor_controls",
+    "quests": [
+      {
+        "id": "bedrock_bore",
+        "title": "Build the Bedrock Borer",
+        "story": "The mason left his last layer unmarked.",
+        "description": "Fit the auger, two bore collars and reactor drive. Bring a crossing rig, survey sight and diamond pick before you drill.",
+        "icon": "hexagens:bedrock_borer",
+        "goal": {
+          "craft": "hexagens:bedrock_borer"
+        },
+        "materials": {
+          "hexagens:bore_collar": 2,
+          "alaindustrial:reactor_circuit": 1,
+          "deepresonance:resonating_plate": 2,
+          "hexagens:regulator": 1,
+          "minecraft:netherite_pickaxe": 1
+        },
+        "reward": {
+          "item": "minecraft:torch",
+          "count": 8
+        }
+      },
+      {
+        "id": "first_crossing",
+        "title": "Step below bedrock",
+        "story": "The stars are under your boots.",
+        "description": "Use the Borer on the exposed top of bottom-layer bedrock. Give the auger two clear blocks overhead. Step onto the opening. Walk off the far pad before returning.",
+        "icon": "hexagens:survey_sight",
+        "goal": {
+          "travel": "hexagens:void"
+        },
+        "materials": {
+          "hexagens:bedrock_borer": 1
+        },
+        "reward": {
+          "experience": 30
+        }
+      },
+      {
+        "id": "infinity_seam",
+        "title": "Take an Infinity sample",
+        "story": "Four colors of starlight fit inside the fracture.",
+        "description": "Break Infinity Ore on the landing with a diamond pick or better. Use the survey sight for an island bearing and the crossing rig for repeated thrusts.",
+        "icon": "hexagens:infinity_shard",
+        "goal": {
+          "obtain": "hexagens:infinity_shard"
+        },
+        "materials": {
+          "minecraft:diamond_pickaxe": 1,
+          "hexagens:survey_sight": 1
+        },
+        "reward": {
+          "item": "techreborn:electronic_circuit",
+          "count": 2
+        }
+      },
+      {
+        "id": "vector_drive",
+        "title": "Wind the Vector drive",
+        "story": "For the first time the plumb line has nothing to say.",
+        "description": "Make the Vector Hex at the workbench. Fit it to an equipped Arc Mantle with right-click in the bench. Charge at the rack, enable it on the Hex Wheel and double-jump.",
+        "icon": "hexagens:vector_hex",
+        "goal": {
+          "obtain": "hexagens:vector_hex"
+        },
+        "materials": {
+          "hexagens:hex_cell": 1,
+          "techreborn:electronic_circuit": 1,
+          "minecraft:elytra": 1,
+          "hexagens:infinity_shard": 2
+        },
+        "reward": {
+          "experience": 75
+        }
+      }
+    ]
+  },
+  {
+    "id": "hexcraft",
+    "title": "Suit workshop",
+    "track": "side",
+    "requires": "switchboard",
+    "quests": [
+      {
+        "id": "hex_workbench",
+        "title": "Set the Hex Workbench",
+        "story": "One end carries a vise. The other still has room for your elbows.",
+        "description": "Craft one bench kit. Face any compass direction and place it with a free space on your right. Both ends open the same designs.",
+        "icon": "hexagens:hex_workbench",
+        "goal": {
+          "craft": "hexagens:hex_workbench"
+        },
+        "materials": {
+          "energizedpower:iron_plate": 2,
+          "minecraft:crafting_table": 1,
+          "redcraft:brass_ingot": 2,
+          "techreborn:electronic_circuit": 1,
+          "minecraft:iron_bars": 2
+        },
+        "reward": {
+          "item": "minecraft:amethyst_shard",
+          "count": 2
+        },
+        "structure": "hex_workbench"
+      },
+      {
+        "id": "arc_frame",
+        "title": "Fit the Arc Mantle",
+        "story": "The last rivet sits just clear of your shoulder.",
+        "description": "Build the mantle around a diamond chestplate. The visor, greaves and treads use the same frame with their matching diamond piece.",
+        "icon": "hexagens:arc_mantle",
+        "goal": {
+          "craft": "hexagens:arc_mantle"
+        },
+        "materials": {
+          "energizedpower:iron_plate": 2,
+          "redcraft:brass_ingot": 2,
+          "hexagens:regulator": 1,
+          "hexagens:hex_cell": 1,
+          "minecraft:diamond_chestplate": 1
+        },
+        "reward": {
+          "item": "minecraft:lead",
+          "count": 1
+        }
+      },
+      {
+        "id": "tether_hex",
+        "title": "Wind a tether",
+        "story": "There is a ladder somewhere in this shaft. This will do.",
+        "description": "At the bench left-click Tether to make it. Wear the mantle and right-click the design to fit it. Fit two utility Hexes per piece and remove them here the same way.",
+        "icon": "hexagens:tether_hex",
+        "goal": {
+          "obtain": "hexagens:tether_hex"
+        },
+        "materials": {
+          "hexagens:hex_cell": 1,
+          "techreborn:electronic_circuit": 1,
+          "minecraft:lead": 1
+        },
+        "reward": {
+          "item": "energizedpower:copper_plate",
+          "count": 2
+        }
+      },
+      {
+        "id": "charging_rack",
+        "title": "Charge the suit",
+        "story": "The copper contacts have polished spots where the gloves rest.",
+        "description": "Place a rack against a powered energy output and use it while wearing armor. Hold V for the Hex Wheel. Click Tether, release V, then aim at rock and press the burst key.",
+        "icon": "hexagens:charging_rack",
+        "goal": {
+          "craft": "hexagens:charging_rack"
+        },
+        "materials": {
+          "energizedpower:copper_plate": 2,
+          "energizedpower:iron_plate": 2,
+          "hexagens:regulator": 1,
+          "minecraft:iron_bars": 3
+        },
+        "reward": {
+          "experience": 20
+        }
+      }
+    ]
   }
 ]

@@ -1,0 +1,20 @@
+[
+  {
+    "file": "energy-5.0.0.jar",
+    "sha256": "889afc438d3e4add5cfdac76517da7987a2c495e4731690a56f2c5dee775db59",
+    "url": "https://cdn.modrinth.com/data/3eMENr4V/versions/CbObKkCr/TechReborn-6.2.2.jar",
+    "member": "META-INF/jars/energy-5.0.0.jar"
+  },
+  {
+    "file": "fabric-api-lookup-api-v1-2.0.25+3434d6d95d.jar",
+    "sha256": "ea40b52ec5557fe4a26b02727824858e5405447f2912573622701e9ca94f6871",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar",
+    "member": "META-INF/jars/fabric-api-lookup-api-v1-2.0.25+3434d6d95d.jar"
+  },
+  {
+    "file": "fabric-transfer-api-v1-8.0.28+c8357e785d.jar",
+    "sha256": "119ce68d9b438852acc5c001d731ad7b32c56f8d3b9793d49a5f63ccf82c04d1",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar",
+    "member": "META-INF/jars/fabric-transfer-api-v1-8.0.28+c8357e785d.jar"
+  }
+]

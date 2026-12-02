@@ -1,4 +1,13 @@
 {
+  "hex_workbench": {
+    "title": "The Hex Workbench",
+    "steps": [
+      {"title": "Clear the work area", "text": "Leave two spaces beside each other. Face the long edge of the bench. The second space is on your right.", "place": [
+        {"at":[1,0,0],"block":"hexagens:hex_workbench","state":{"facing":"north","extension":"false"}}]},
+      {"title": "Set the kit", "text": "One kit unfolds both halves. The vise and meter are accessible from either end. Turn before placing to face the bench east, south or west.", "place": [
+        {"at":[0,0,0],"block":"hexagens:hex_workbench","state":{"facing":"north","extension":"true"}}]}
+    ]
+  },
   "grinding": {
     "title": "The first grinding line",
     "steps": [

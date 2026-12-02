@@ -12,6 +12,7 @@ from zipfile import ZipFile, ZipInfo
 
 from epochs import build_epochs
 from relics import build_relics
+from hexagens import build_hexagens
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +91,10 @@ def build(tag, verify_downloads):
             relics.create_system = 3
             relics.external_attr = 0o100644 << 16
             archive.writestr(relics, build_relics(ROOT))
+            hexagens = ZipInfo("overrides/mods/afterhours-hexagens.jar")
+            hexagens.create_system = 3
+            hexagens.external_attr = 0o100644 << 16
+            archive.writestr(hexagens, build_hexagens(ROOT))
             for path in sources:
                 member = ZipInfo(path.relative_to(PACK).as_posix())
                 member.create_system = 3
@@ -104,7 +109,7 @@ def build(tag, verify_downloads):
         sidecar.write_text(f"{checksum}  {name}\n", encoding="ascii", newline="\n")
         output.replace(DIST / name)
         sidecar.replace(DIST / sidecar.name)
-    print(f"Built {name} with {len(downloads)} pinned downloads, {len(sources) - 1} overrides, AfterHours Epochs, and Echoes")
+    print(f"Built {name} with {len(downloads)} pinned downloads, {len(sources) - 1} overrides, AfterHours Epochs, Echoes, and Hexagens")
 
 
 if __name__ == "__main__":

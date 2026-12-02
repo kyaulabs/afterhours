@@ -1,0 +1,117 @@
+package net.kyaulabs.hexagens;
+
+import java.util.*;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.minecraft.core.*;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+import net.minecraft.resources.*;
+import net.minecraft.server.level.*;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.effect.*;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.*;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.*;
+
+final class HexAbilities {
+    private static final Set<UUID> mining = new HashSet<>();
+    private static final AttributeModifier BRACE = new AttributeModifier(Hexagens.id("brace"),1,AttributeModifier.Operation.ADD_VALUE);
+    private static final Map<ServerPlayer,Long> cooldown = new WeakHashMap<>();
+    static void register() {
+        PlayerBlockBreakEvents.AFTER.register((world, player, origin, state, entity) -> {
+            if (!(player instanceof ServerPlayer p) || p.isCreative() || entity != null || p.isShiftKeyDown()
+                    || !state.is(BlockTags.MINEABLE_WITH_PICKAXE) || !HexSuit.powered(p,Hex.BORE) || !mining.add(p.getUUID())) return;
+            try {
+                var chest = HexSuit.piece(p,Hex.BORE.slot);
+                boolean vein = HexSuit.get(chest,"vein_follower") != 0;
+                var normal = Direction.getApproximateNearest(p.getLookAngle()).getAxis();
+                var queue = new ArrayDeque<BlockPos>();
+                if (vein) for (var side : Direction.values()) queue.add(origin.relative(side));
+                else for (int a=-1;a<=1;a++) for (int b=-1;b<=1;b++) {
+                    queue.add(switch(normal) {case X -> origin.offset(0,a,b); case Y -> origin.offset(a,0,b); case Z -> origin.offset(a,b,0);});
+                }
+                var visited = new HashSet<BlockPos>(); visited.add(origin);
+                int remaining = vein ? 12 : 8;
+                while (remaining > 0 && !queue.isEmpty()) {
+                    var pos = queue.remove();
+                    if (!visited.add(pos) || !world.isLoaded(pos) || !world.mayInteract(p,pos)
+                            || !p.isWithinBlockInteractionRange(pos,1) || !world.getBlockState(pos).is(state.getBlock())
+                            || world.getBlockEntity(pos) != null || state.getDestroySpeed(world,pos) < 0
+                            || !p.hasCorrectToolForDrops(state) || p.getMainHandItem().isEmpty()) continue;
+                    if (!HexSuit.spend(p,12,false)) break;
+                    var tool = p.getMainHandItem();
+                    var saved = tool.get(DataComponents.ENCHANTMENTS);
+                    boolean silk = HexSuit.get(chest,"silk_lining") != 0;
+                    try {
+                        if (silk) tool.enchant(world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH),1);
+                        if (p.gameMode.destroyBlock(pos)) {
+                            remaining--;
+                            if (vein) for (var side : Direction.values()) queue.add(pos.relative(side));
+                        }
+                    } finally { if (silk) tool.set(DataComponents.ENCHANTMENTS,saved); }
+                }
+            } finally { mining.remove(p.getUUID()); }
+        });
+    }
+
+    static boolean active(ServerPlayer p, Hex h, int cost) {return HexSuit.powered(p,h) && HexSuit.spend(p,cost,false);}
+    static void releaseBrace(ServerPlayer p) {
+        var resist=p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if(resist!=null) resist.removeModifier(BRACE);
+    }
+    private static void effect(ServerPlayer p, net.minecraft.core.Holder<MobEffect> effect, int level, int duration) {
+        p.addEffect(new MobEffectInstance(effect,duration,level,false,false,false));
+    }
+    static void pulse(ServerPlayer p) {
+        if (active(p,Hex.LOWLIGHT,3)) effect(p,MobEffects.NIGHT_VISION,0,240);
+        if (active(p,Hex.AEGIS,12)) effect(p,MobEffects.RESISTANCE,0,25);
+        if (active(p,Hex.IMPULSE,4)) effect(p,MobEffects.JUMP_BOOST,1,25);
+        if (p.isSprinting() && active(p,Hex.CRUISE,8)) effect(p,MobEffects.SPEED,2,25);
+        if (HexSuit.powered(p,Hex.HAULER) && p.getInventory().getNonEquipmentItems().stream().filter(s->!s.isEmpty()).count() >= 12
+                && HexSuit.spend(p,4,false)) effect(p,MobEffects.SPEED,0,25);
+        if (p.getDeltaMovement().y < -.22 && active(p,Hex.BRAKE,4)) effect(p,MobEffects.SLOW_FALLING,0,28);
+        if (p.isShiftKeyDown() && p.getDeltaMovement().y < 0 && active(p,Hex.ANCHOR,6)) {
+            motion(p,new Vec3(0,0,0)); p.resetFallDistance();
+        }
+        if (HexSuit.powered(p,Hex.QUIET_STEP)) HexSuit.spend(p,2,false);
+        var resist = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        if (p.isShiftKeyDown() && active(p,Hex.BRACE,3)) resist.addOrUpdateTransientModifier(BRACE);
+        else resist.removeModifier(BRACE);
+        if (active(p,Hex.THREAT,8)) for (var mob : p.level().getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(16),m -> m instanceof Enemy))
+            mob.addEffect(new MobEffectInstance(MobEffects.GLOWING,25,0,false,false,false));
+        if (p.isShiftKeyDown() && p.tickCount % 60 == 0) {
+            if (p.level().dimension().equals(Hexagens.VOID) && active(p,Hex.SURVEYOR,6)) FieldTool.bearing(p);
+            else if (active(p,Hex.ASSAY,2) && p.pick(12,1,false) instanceof BlockHitResult hit && hit.getType()==HitResult.Type.BLOCK)
+                p.sendOverlayMessage(p.level().getBlockState(hit.getBlockPos()).getBlock().getName());
+        }
+    }
+
+    static void motion(ServerPlayer p, Vec3 delta) { p.setDeltaMovement(delta); p.connection.send(new ClientboundSetEntityMotionPacket(p)); }
+    static void trigger(ServerPlayer p, boolean recall) {
+        if (cooldown.getOrDefault(p,0L) > p.level().getGameTime()) return;
+        cooldown.put(p,p.level().getGameTime()+20);
+        if (recall) {
+            var boots = HexSuit.piece(p,Hex.RECALL.slot);
+            var data = HexSuit.data(boots);
+            if (!HexSuit.enabled(p,Hex.RECALL) || !data.contains("home")) return;
+            var key = Identifier.tryParse(data.getStringOr("dimension",""));
+            if (key == null) return;
+            var dest = p.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION,key));
+            var pos = BlockPos.of(data.getLongOr("home",0L));
+            if (dest == null || !dest.getWorldBorder().isWithinBounds(pos) || !dest.getBlockState(pos).is(Hexagens.RACK)
+                    || !dest.isEmptyBlock(pos.above()) || !dest.isEmptyBlock(pos.above(2))) {Hexagens.say(p,"The bound rack is missing or obstructed.");return;}
+            if (HexSuit.spend(p,HexSuit.RETURN_COST,true)) {
+                p.teleportTo(dest,pos.getX()+.5,pos.getY()+1,pos.getZ()+.5,Set.of(),p.getYRot(),p.getXRot(),true); p.resetFallDistance();
+            }
+        } else {
+            if (active(p,Hex.REPULSOR,80)) for (var mob : p.level().getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(6),m->m instanceof Enemy))
+                mob.push(mob.position().subtract(p.position()).normalize().scale(1.4).add(0,.3,0));
+            if (HexSuit.powered(p,Hex.TETHER) && p.pick(24,1,false) instanceof BlockHitResult hit && hit.getType()==HitResult.Type.BLOCK
+                    && HexSuit.spend(p,35,false)) motion(p,hit.getLocation().subtract(p.position()).normalize().scale(1.3));
+        }
+    }
+}

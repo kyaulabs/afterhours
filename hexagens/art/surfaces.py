@@ -1,0 +1,95 @@
+"""Pixel surfaces, circuit inlays and survey sky used by the Blender exports."""
+import json
+import math
+import random
+import struct
+import zlib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+ART = ROOT/"resources/assets/hexagens"
+PALETTE = {"steel":"344455", "edge":"687888", "shadow":"192430", "copper":"ad643b",
+           "gold":"e4aa4e", "amber":"ffca5b", "cyan":"66e3e9", "violet":"a188eb", "wood":"694631"}
+rng=random.Random(4322)
+
+
+def png(path,w,h,rows):
+    def chunk(name,data):
+        return struct.pack(">I",len(data))+name+data+struct.pack(">I",zlib.crc32(name+data))
+    path.parent.mkdir(parents=True,exist_ok=True)
+    path.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",w,h,8,6,0,0,0))+
+                     chunk(b"IDAT",zlib.compress(b"".join(b"\0"+bytes(row) for row in rows),9))+chunk(b"IEND",b""))
+
+
+def color(key,noise=0):
+    rgb=bytes.fromhex(PALETTE.get(key,key))
+    return tuple(max(0,min(255,v+noise)) for v in rgb)+(255,)
+
+
+def texture(path,w,h,fn):
+    png(path,w,h,([c for x in range(w) for c in fn(x,y)] for y in range(h)))
+
+
+for key in PALETTE:
+    texture(ART/f"textures/block/{key}.png",16,16,
+            lambda x,y:color(key,rng.randrange(-5,6)+(3 if y%7==1 else 0)))
+for layer in ("humanoid","humanoid_leggings"):
+    palette=list(PALETTE)
+    texture(ART/f"textures/entity/equipment/{layer}/hexagen.png",512,32,
+            lambda x,y:color(palette[min(x//48,len(palette)-1)],rng.randrange(-4,5)))
+def ore(x,y):
+    v=math.sin(x*.71+y*.4+math.cos(y*.9))
+    return color("violet" if x%3 else "cyan",rng.randrange(-14,15)) if v>.84 and (y+x//3)%7<4 else color("steel" if (y//3+x//6)%3 else "shadow",rng.randrange(-13,14))
+texture(ART/"textures/block/infinity_ore.png",16,16,ore)
+models=ART/"models/block"
+models.mkdir(exist_ok=True,parents=True)
+(models/"infinity_ore.json").write_text(json.dumps({"parent":"minecraft:block/cube_all","textures":{"all":"hexagens:block/infinity_ore"}})+"\n")
+
+size=512
+sky=[[list(color("070912",rng.randrange(-2,3))) for _ in range(size)] for _ in range(size)]
+for i in range(750):
+    x,y=rng.randrange(size),rng.randrange(size)
+    c=rng.choice(["a8ecff","bd9bff","ffd781","ffffff"])
+    sky[y][x]=color(c,-rng.randrange(0,64))
+    if i%15==0:
+        for dx,dy in ((1,0),(-1,0),(0,-1),(0,1)):
+            sky[(y+dy)%size][(x+dx)%size]=tuple(int(v*.42) for v in sky[y][x][:3])+(255,)
+png(ART/"textures/environment/starfield.png",size,size,([c for p in row for c in p] for row in sky))
+# A different 5x5 etched glyph for every circuit. Keep transparent space around the socket.
+glyphs=["0111010001101011000101110","0010010101011100010000100","0000100010001000100010000","0011001100111000111000111",
+        "1111110001100010101000100","1000101010001000101010001","0010011111001000111000100","0001100010001000100011000",
+        "0010001110110110010000100","1000110001111111000110001","0010011111011100010000100","0100010100010100010100010",
+        "0010001110001001010101110","1000101010001000010000100","0010001000111110100000100","0010001110011100101010001","0010001110111110101000100"]
+hexes="threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector".split()
+parts="infinity_shard hex_cell regulator high_capacity_cell high_output_regulator silk_lining vein_follower bore_collar survey_sight crossing_rig".split()
+def icon(key,index,module):
+    glyph=glyphs[index%len(glyphs)]
+    light=["cyan","violet","amber","gold"][index//4%4] if module else ["violet","cyan","copper","cyan","amber","edge","violet","steel","cyan","copper"][index]
+    def pixel(x,y):
+        dx,dy=abs(x-7.5),abs(y-7.5)
+        ring=max(dx/6.5,(dx+dy*.65)/8,dy/6.5)
+        if not module and index in (0,8):
+            ring=max(abs(x-8+(y-7)*.33)/3.5,dy/7)
+        if ring>1:return (0,0,0,0)
+        if ring>.85:return color("shadow")
+        if ring>.65:return color("copper" if module else light,12-y*2)
+        if 5<=x<10 and 5<=y<10 and glyph[(y-5)*5+x-5]=="1":return color(light,10)
+        return color("steel",2-y)
+    texture(ART/f"textures/item/{key}.png",16,16,pixel)
+for i,k in enumerate(hexes):icon(k+"_hex",i,True)
+for i,k in enumerate(parts):icon(k,i,False)
+chapters=ROOT.parent/"epochs/assets/afterhours_epochs/textures/gui/sprites/chapters"
+for name in ("hexcraft","starfield"):
+    def badge(x,y):
+        if name=="hexcraft":
+            r=max(abs(x-8),abs(y-8)*.8+abs(x-8)*.55)
+            if r>7 or abs(y-8)>6:return (0,0,0,0)
+            return color("gold" if r>5 else "cyan" if r<2.7 else "steel")
+        if (x,y) in ((2,3),(3,3),(12,2),(14,8),(5,6),(7,2)):return color("amber" if x%2 else "cyan")
+        w=6-abs(x-8)
+        if w>0 and y>=8 and 14-y >= abs(x-8)*.9:return color("violet" if y==8 else "steel")
+        return (0,0,0,0)
+    texture(chapters/(name+".png"),16,16,badge)
+    def gray(x,y):
+        r,g,b,a=badge(x,y);v=round(.3*r+.59*g+.11*b);return v,v,v,a
+    texture(chapters/"locked"/(name+".png"),16,16,gray)

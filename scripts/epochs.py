@@ -37,6 +37,8 @@ def evidence(goal):
         raise ValueError(f"Invalid quest goal: {goal}")
     if kind == "obtain":
         return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": value}]}}
+    if kind == "travel":
+        return {"trigger": "minecraft:changed_dimension", "conditions": {"to": value}}
     if kind in ("meter_powered", "inspect_workshop"):
         return {"trigger": f"{NS}:{kind}", "conditions": {"blocks": value}}
     if kind in ("witnessed", "bound", "opened_folio"):

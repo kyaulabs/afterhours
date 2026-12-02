@@ -17,8 +17,12 @@ The village grows alongside the workshop. Fit a Storage Drawers pantry, cut cabb
 
 ## Play
 
+**Hexagens** opens a suit workshop after the switchboard. Place one Hex Workbench kit with a clear space to your right. Turn before placing to orient it north, east, south, or west. Either end lets you make a Hex, fit it to equipped armor, or take it back out. All four armor pieces and starter Hexes use Overworld materials. Hold **V** to toggle installed Hexes and charge your suit at a rack next to a powered output.
+
+After fitting the reactor controls, take a Bedrock Borer, survey sight, crossing rig and diamond pick to the bottom of the Overworld. Each Borer opens one permanent passage. Beyond it, Infinity Ore unlocks advanced Hexes, including flight for the Arc Mantle.
+
 1. On the GitHub Releases page, open the AfterHours prerelease you want and download `AfterHours-<version>.mrpack` under **Assets**. The adjacent `.sha256` file contains its checksum. [AfterHours releases](https://github.com/kyaulabs/afterhours/releases)
-2. In Prism Launcher, choose **Add Instance → Import** and select the downloaded file. Prism asks whether you trust `mods/afterhours-epochs.jar`, the bundled quest journal. Development builds with Echoes also bundle `mods/afterhours-relics.jar`, which supplies the ruins, witness lens, and memories. For a pack from the AfterHours repository, confirm the prompt to install its bundled mods.
+2. In Prism Launcher, choose **Add Instance → Import** and select the downloaded file. Prism asks whether you trust the mods bundled in the archive. AfterHours builds its own quest journal (`afterhours-epochs.jar`), Echoes (`afterhours-relics.jar`) and Hexagens (`afterhours-hexagens.jar`). The bundled files depend on the pack version. For an archive from the AfterHours repository, confirm the prompt to install them.
 3. Use **Launch** with Java 25 while online the first time. Prism needs to resolve Minecraft’s runtime libraries, including LWJGL. Starting a fresh import with **Launch Offline** can fail before the title screen.
 4. In the `0.2.0-alpha.2` development build, press **J** to open the epoch journal. Pick an age tab, then a quest icon to see its materials, prerequisite, and reward. For machine placement, choose **View in 3D** to rotate the build and step through its assembly. In any version, **Quick Actions → Epoch journal** or `/trigger ah_journal` opens the journal. Each player keeps their own progress.
 
