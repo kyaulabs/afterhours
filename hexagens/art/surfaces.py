@@ -8,6 +8,7 @@ from pathlib import Path
 from suit import FINISHES
 import station
 import portal
+import hex_marks
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT/"resources/assets/hexagens"
@@ -101,15 +102,13 @@ for i in range(750):
         for dx,dy in ((1,0),(-1,0),(0,-1),(0,1)):
             sky[(y+dy)%size][(x+dx)%size]=tuple(int(v*.42) for v in sky[y][x][:3])+(255,)
 png(ART/"textures/environment/starfield.png",size,size,([c for p in row for c in p] for row in sky))
-# A different 5x5 etched glyph for every circuit. Keep transparent space around the socket.
-glyphs=["0111010001101011000101110","0010010101011100010000100","0000100010001000100010000","0011001100111000111000111",
+# Small circuit etchings on the power cells, regulators and suit upgrades.
+part_glyphs=["0111010001101011000101110","0010010101011100010000100","0000100010001000100010000","0011001100111000111000111",
         "1111110001100010101000100","1000101010001000101010001","0010011111001000111000100","0001100010001000100011000",
-        "0010001110110110010000100","1000110001111111000110001","0010011111011100010000100","0100010100010100010100010",
-        "0010001110001001010101110","1000101010001000010000100","0010001000111110100000100","0010001110011100101010001","0010001110111110101000100"]
-hexes="threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector".split()
+        "0010001110110110010000100","1000110001111111000110001"]
 parts="infinity_shard hex_cell regulator high_capacity_cell high_output_regulator silk_lining vein_follower bore_collar survey_sight crossing_rig".split()
 def icon(key,index,module):
-    glyph=glyphs[index%len(glyphs)]
+    mark=hex_marks.engraving(key.removesuffix("_hex")) if module else None
     light=["cyan","violet","amber","gold"][index//4%4] if module else ["violet","cyan","copper","cyan","amber","edge","violet","steel","cyan","copper"][index]
     def pixel(x,y):
         dx,dy=abs(x-7.5),abs(y-7.5)
@@ -117,7 +116,7 @@ def icon(key,index,module):
             if portal.hex_radius(x,y)>1:return (0,0,0,0)
             if any(portal.hex_radius(x+sx,y+sy)>1 for sx,sy in ((-1,0),(1,0),(0,-1),(0,1))):
                 return color("copper",16-y*2)
-            if 5<=x<10 and 5<=y<10 and glyph[(y-5)*5+x-5]=="1":return color(light,10)
+            if (x,y) in mark:return color(light,10)
             return color("steel",3-y)
         ring=max(dx/6.5,(dx+dy*.65)/8,dy/6.5)
         if index in (0,8):
@@ -125,10 +124,10 @@ def icon(key,index,module):
         if ring>1:return (0,0,0,0)
         if ring>.85:return color("shadow")
         if ring>.65:return color(light,12-y*2)
-        if 5<=x<10 and 5<=y<10 and glyph[(y-5)*5+x-5]=="1":return color(light,10)
+        if 5<=x<10 and 5<=y<10 and part_glyphs[index][(y-5)*5+x-5]=="1":return color(light,10)
         return color("steel",2-y)
     texture(ART/f"textures/item/{key}.png",16,16,pixel)
-for i,k in enumerate(hexes):icon(k+"_hex",i,True)
+for i,k in enumerate(hex_marks.MARKS):icon(k+"_hex",i,True)
 for i,k in enumerate(parts):
     if k!="infinity_shard":icon(k,i,False)
 # One long blue prism and a violet side crystal growing from its base.
