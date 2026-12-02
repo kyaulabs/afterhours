@@ -169,13 +169,16 @@ final class BoreProbe {
         for(var tool : java.util.List.of(new ItemStack(Items.IRON_PICKAXE),new ItemStack(Items.DIAMOND_PICKAXE),silk)) {
             p.level().setBlockAndUpdate(at,Hexagens.ORE.defaultBlockState());
             p.setItemInHand(InteractionHand.MAIN_HAND,tool);
-            check(p.gameMode.destroyBlock(at),"Failed to mine the ore sample");
+            check(p.hasCorrectToolForDrops(Hexagens.ORE.defaultBlockState())==!tool.is(Items.IRON_PICKAXE)
+                    && !p.preventsBlockDrops(),"Unexpected tool or game mode for the ore sample");
+            check(p.gameMode.destroyBlock(at) && p.level().isEmptyBlock(at),"Failed to mine the ore sample");
             var drops=p.level().getEntitiesOfClass(ItemEntity.class,new AABB(at).inflate(.35));
             if (tool.is(Items.IRON_PICKAXE)) check(drops.isEmpty(),"Iron pick yielded Infinity Ore loot");
             else {
                 var expected=tool==silk ? Hexagens.ORE.asItem() : crystal;
-                check(drops.size()==1 && drops.getFirst().getItem().is(expected) && drops.getFirst().getItem().getCount()==1,
-                        "Unexpected Infinity Ore drops with "+tool+": "+drops);
+                if (drops.size()!=1 || !drops.getFirst().getItem().is(expected) || drops.getFirst().getItem().getCount()!=1)
+                    throw new IllegalStateException("Unexpected Infinity Ore drops with "+tool+": "+drops+"; table yielded "
+                            +net.minecraft.world.level.block.Block.getDrops(Hexagens.ORE.defaultBlockState(),p.level(),at,null,p,tool));
                 var drop=drops.getFirst();
                 if (expected==crystal) {
                     drop.setPos(display.getX()+.5,display.getY()+.04,display.getZ()+.5);

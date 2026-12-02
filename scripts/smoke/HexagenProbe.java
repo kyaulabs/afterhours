@@ -227,6 +227,13 @@ public final class HexagenProbe implements ClientModInitializer {
                 } else if(stage==39) {
                     check(p.level()==server.overworld() && p.blockPosition().below().equals(bed),"Bore return");
                     System.out.println("AFTERHOURS_PORTAL_EDGE_OK gold rim safe, adjacent floor intact, travel both ways");
+                    ticks=0;stage=42;
+                } else if(stage==42) {
+                    // A dimension change can expose blocks before the destination starts tracking item entities.
+                    if (!p.level().areEntitiesActuallyLoadedAndTicking(net.minecraft.world.level.ChunkPos.containing(bed))) {
+                        check(++ticks<200,"Return chamber did not start ticking entities");
+                        return;
+                    }
                     bore.showSamples(p);clientTicks=0;stage=24;
                 } else if(stage==40) {
                     bore.showCrystal(p);clientTicks=0;stage=41;
