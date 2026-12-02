@@ -23,6 +23,10 @@ public interface InfinityPower extends SimpleEnergyItem {
         return Math.clamp(Math.round(13f*energy/capacity),1,12);
     }
     default void showCharge(ItemStack stack,Consumer<Component> lines){
-        lines.accept(Hex.amount(getStoredEnergy(stack)+" / "+getEnergyCapacity(stack)+" E"));
+        long stored=getStoredEnergy(stack), capacity=getEnergyCapacity(stack);
+        long percent=stored*100/capacity;
+        String charge=String.format(java.util.Locale.ROOT,"%,d / %,d E",stored,capacity);
+        String fraction=stored>0 && percent==0 ? "<1%" : percent+"%";
+        lines.accept(Component.translatable("tooltip.hexagens.charge",Hex.amount(charge),fraction).withStyle(ChatFormatting.GRAY));
     }
 }

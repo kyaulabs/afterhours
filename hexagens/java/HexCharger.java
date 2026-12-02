@@ -82,7 +82,7 @@ final class HexCharger extends Block implements EntityBlock {
             }
         }
 
-        void chargeTool(ServerPlayer player, net.minecraft.world.item.ItemStack stack) {
+        void chargeTool(ItemStack stack) {
             var tool=(InfinityPower)stack.getItem();
             long stored=tool.getStoredEnergy(stack);
             long transfer=Math.min(input.amount,tool.getEnergyCapacity(stack)-stored);
@@ -91,7 +91,6 @@ final class HexCharger extends Block implements EntityBlock {
                 input.amount-=transfer;
                 setChanged();
             }
-            Hexagens.say(player,stack.getHoverName().getString()+"  "+tool.getStoredEnergy(stack)+" / "+tool.getEnergyCapacity(stack)+" E");
         }
         int deliver(ServerPlayer wearer, int limit) {
             int used = HexSuit.recharge(wearer,(int)Math.min(input.amount,limit));

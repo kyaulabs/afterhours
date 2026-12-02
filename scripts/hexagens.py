@@ -64,6 +64,7 @@ def build_hexagens(root):
                   "lore.hexagens.infinity_bow":"The arrow lands. A heartbeat later, thunder.",
                   "key.hexagens.counterweight":"Phase Cutter wheel / energize sword",
                   "tooltip.hexagens.counterweight.mode":"%s mode",
+                  "tooltip.hexagens.charge":"Charge  %s  (%s)",
                   "tooltip.hexagens.infinity_pickaxe":"Follows a vein · %s per extra ore",
                   "tooltip.hexagens.infinity_axe":"Fells connected logs · %s per extra log",
                   "tooltip.hexagens.infinity_shovel":"Cuts three across · %s per extra block",
