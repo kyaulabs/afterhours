@@ -16,7 +16,12 @@ public interface InfinityPower extends SimpleEnergyItem {
     @Override default long getEnergyCapacity(ItemStack stack){return 64000;}
     @Override default long getEnergyMaxInput(ItemStack stack){return 512;}
     @Override default long getEnergyMaxOutput(ItemStack stack){return 0;}
-    default int bar(ItemStack stack){return Math.round(13f*getStoredEnergy(stack)/getEnergyCapacity(stack));}
+    default int bar(ItemStack stack){
+        long energy=getStoredEnergy(stack), capacity=getEnergyCapacity(stack);
+        if (energy<=0) return 0;
+        if (energy>=capacity) return 13;
+        return Math.clamp(Math.round(13f*energy/capacity),1,12);
+    }
     default void showCharge(ItemStack stack,Consumer<Component> lines){
         lines.accept(Hex.amount(getStoredEnergy(stack)+" / "+getEnergyCapacity(stack)+" E"));
     }

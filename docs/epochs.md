@@ -48,6 +48,8 @@ Point at a Hex to read its effect and power draw. Cyan numbers show E per use or
 
 Use a powered rack for a manual charge. For a walk-on charger, fit a rack with two copper plates, two iron plates and an electronic circuit. Wire the Hex Charging Station from any side and stand on the brass treads. It buffers 32,000 E and shares up to 128 E/t among the Hexagen pieces people are wearing. Spare armor in a backpack stays at its current charge. Keep a separate rack if you use Recall.
 
+The cyan bar on each Hexagen or Infinity item shows its own charge. Hover over the icon to read the exact E remaining. Armor spends 1 E per point of wear, drawing from the struck piece first. When the worn suit and its usable reserve run dry, the armor stops protecting you. Recharge the same piece to use it again. Its sockets and enchantments stay fitted.
+
 Machine readouts use E for stored energy and E/t for transfer or generation. The Fabric builds of Tech Reborn, Energized Power, Ala Industrial, XNet and Deep Resonance exchange whole energy units at 1:1 through compatible ports. Cable losses, voltage tiers and machine limits still apply. A rate of 20 E per second averages 1 E/t.
 
 Each suit piece starts with an empty 8,000 E cell. The suit draws from all worn pieces. At the bench, hold a piece in your main hand and click a component in the bottom row to install or remove it. A capacity cell triples storage. A regulator raises that piece’s output from four to nine, enough to run Vector alongside other chest Hexes. Silk Lining gives the bore’s extra cuts Silk Touch. Vein Follower makes those cuts follow connected blocks of the same type. Crouch while mining to cut just one block.
@@ -64,6 +66,8 @@ One Infinity Crystal yields two Infinity Dust in a Tech Reborn grinder. An alloy
 
 Fit an Infinitum Ingot, two crystals and a Hex Cell to a netherite tool or sword, or to an ordinary bow. Use the tool on a powered charging rack to fill its 64,000 E cell. Hold crouch when you need a single precise cut.
 
+Ordinary wear costs 1 E per durability point the action would have used. An empty tool or weapon stays in your hand. Recharge it at the rack before mining, attacking or firing again.
+
 | Equipment | Powered effect |
 | --- | --- |
 | Infinity Pickaxe | Follows up to seven more blocks of the same ore vein within reach. Each extra block costs 32 E. |
@@ -71,8 +75,8 @@ Fit an Infinitum Ingot, two crystals and a Hex Cell to a netherite tool or sword
 | Infinity Shovel | Widens a cut one block to either side at 32 E per extra block. |
 | Infinity Hoe | Tills up to two more blocks ahead of you at 32 E each. |
 | Echoes of the Infinite | A full standing hit deals 40 damage. Tap **Y** to reach 60 for 4 E/t. The blade takes the larger bonus from a plunge or a head-on charge. Tap again or stow it to switch off. Right-click raises your shield. |
-| Arc of the Infinite | An electrified composite bow. At full draw and close range, an ordinary arrow hits for 36 damage before criticals. An 80 E charge doubles the hit and marks the target for ten seconds. Arrows lose speed over distance. |
-| Phase Cutter | Combine the four finished harvesting tools, two Infinitum Ingots and a High Output Regulator. The pick and axe share one end. The other carries the spade and folds out into a hoe. Hold **Y** and release over a mode to light its edge. Every mode harvests at netherite speed. A charged, matching edge cuts six times faster for 24 E. |
+| Arc of the Infinite | With at least 80 E stored, the bow spends 80 E on an arc shot that marks its target for ten seconds. At 1–79 E it fires a standard arrow for 1 E. At full draw and close range the shots deal 72 and 36 damage respectively, before criticals. |
+| Phase Cutter | Combine the four finished harvesting tools, two Infinitum Ingots and a High Output Regulator. The pick and axe share one end. The other carries the spade and folds out into a hoe. Hold **Y** and release over a mode to light its edge. A normal cut costs 1 E and runs at netherite speed. A matching edge cuts six times faster when it has 24 E to spend. |
 
 Use an Infinity Battery on a floor charging station to dock it. The station charges worn armor first, then sends any of its remaining 128 E/t to the battery. Take the battery back with an empty hand. At 256,000 E it becomes a reserve for worn Hexagens. Carry it in your inventory or offhand. The suit draws its own cells first, then uses the reserve until empty.
 

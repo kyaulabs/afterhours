@@ -22,7 +22,7 @@ import techreborn.component.TRDataComponentTypes;
 final class OmegaProbe {
     private static final List<String> SAMPLES=List.of("nano","ala","sword","energized","mace drop","omega drop",
             "infinity_pickaxe","infinity_axe","infinity_shovel","infinity_hoe","counterweight",
-            "seven-star crossbow","Power V bow","empty Infinity bow","charged Infinity bow","spectral Infinity bow");
+            "seven-star crossbow","Power V bow","1 E Infinity bow","charged Infinity bow","spectral Infinity bow");
     private final Map<String,Float> hits=new LinkedHashMap<>();
     private final ItemStack active;
     private int next,ticks;
@@ -88,6 +88,8 @@ final class OmegaProbe {
             weapon.enchant(w.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.POWER),5);
         }else if(sample.equals("charged Infinity bow") || sample.equals("spectral Infinity bow")){
             ((InfinityPower)weapon.getItem()).setStoredEnergy(weapon,80);
+        }else if(weapon.getItem() instanceof EnergyGear gear && !InfinitySword.energized(weapon)){
+            gear.setStoredEnergy(weapon,sample.equals("1 E Infinity bow")?1:1000);
         }
         p.setItemInHand(InteractionHand.MAIN_HAND,weapon);
         // Remove leftover arrows so that BowItem chooses the intended ammunition.
@@ -140,7 +142,7 @@ final class OmegaProbe {
             for(var id:List.of("infinity_pickaxe","infinity_axe","infinity_shovel","infinity_hoe","counterweight"))
                 check(hits.get(id)>rival,"Infinity tool below pack tier: "+id);
             check(hits.get("mace drop")>100 && hits.get("omega drop")>hits.get("mace drop"),"Drop comparison: "+hits);
-            check(hits.get("empty Infinity bow")>Math.max(hits.get("Power V bow"),hits.get("seven-star crossbow")) && hits.get("charged Infinity bow")>hits.get("empty Infinity bow")
+            check(hits.get("1 E Infinity bow")>Math.max(hits.get("Power V bow"),hits.get("seven-star crossbow")) && hits.get("charged Infinity bow")>hits.get("1 E Infinity bow")
                     && hits.get("charged Infinity bow").equals(hits.get("spectral Infinity bow")),"Bow comparison: "+hits);
             System.out.println("AFTERHOURS_OMEGA_OK "+hits);
             return true;

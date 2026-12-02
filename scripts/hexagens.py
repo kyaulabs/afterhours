@@ -69,7 +69,7 @@ def build_hexagens(root):
                   "tooltip.hexagens.infinity_shovel":"Cuts three across · %s per extra block",
                   "tooltip.hexagens.infinity_hoe":"Tills three in a row · %s per extra block",
                   "tooltip.hexagens.infinity_sword":"%s · Energize for 1.5× damage · %s",
-                  "tooltip.hexagens.infinity_bow":"Marks targets for 10s · %s per arrow",
+                  "tooltip.hexagens.infinity_bow":"Arrow · %s   Arc shot · %s",
                   "tooltip.hexagens.reserve_ready":"Ready to power worn Hexagens",
                   "tooltip.hexagens.reserve_fill":"Fill at a charging station to arm the reserve"})
     names.update({"key.hexagens.wheel": "Hold Hex Wheel", "key.hexagens.burst": "Fire active Hexes", "key.hexagens.recall": "Recall to bound rack"})

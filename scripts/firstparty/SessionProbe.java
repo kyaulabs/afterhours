@@ -118,6 +118,13 @@ public final class SessionProbe implements ModInitializer {
             case 1 -> {
                 if(!has("journal-HexTester") || b!=null && !has("journal-HexWitness"))return;
                 System.out.println("AFTERHOURS_SESSION_EPOCHS_OK");
+                EquipmentPowerTrial.run(a,bench);
+                if(b!=null)check(HexSuit.charge(b)==0,"Bystander received suit energy");
+                mark("charge-bars");next(21);
+            }
+            case 21 -> {
+                if(!has("charge-bars-seen"))return;
+                EquipmentPowerTrial.empty(a);
                 CalibrationTrial.run(a,bench);
                 next(2);
             }

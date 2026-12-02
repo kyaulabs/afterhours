@@ -4,21 +4,20 @@ import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Unit;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.*;
 
-public final class InfinitySword extends Item implements InfinityPower {
+public final class InfinitySword extends Item implements EnergyGear {
     private static final int DRAW = 4;
     private static final int STANDING_DAMAGE = 40;
     private static final AttributeModifier EDGE = new AttributeModifier(Hexagens.id("energized_edge"), .5, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 
     InfinitySword(Properties p) {
-        super(p.sword(ToolMaterial.NETHERITE,STANDING_DAMAGE-1-ToolMaterial.NETHERITE.attackDamageBonus(),0)
-                .component(DataComponents.UNBREAKABLE,Unit.INSTANCE).component(DataComponents.LORE,InfinityPower.lore("infinity_sword")));
+        super(EnergyGear.cell(p.sword(ToolMaterial.NETHERITE,STANDING_DAMAGE-1-ToolMaterial.NETHERITE.attackDamageBonus(),0))
+                .component(DataComponents.LORE,InfinityPower.lore("infinity_sword")));
     }
     public static boolean energized(ItemStack stack) {
         return Hexagens.id("infinity_sword_lit").equals(stack.get(DataComponents.ITEM_MODEL));

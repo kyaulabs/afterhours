@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import shutil
 import socket
 import subprocess
 import tempfile
@@ -155,7 +156,7 @@ def run(instance, tmp, dedicated, atlas, modules_only):
                     "-cp", cp, "net.fabricmc.loader.impl.launch.knot.KnotClient", "--username", name,
                     "--uuid", f"0000000000004000800000000000000{i+1}", "--accessToken", "0", "--version", deps["minecraft"],
                     "--gameDir", game.as_posix(), "--assetsDir", (prism / "assets").as_posix(), "--assetIndex", assets,
-                    "--width", "720", "--height", "405"], log)
+                    "--width", "960" if i == 0 else "720", "--height", "540" if i == 0 else "405"], log)
             wait_for(lambda: (signals / "passed").is_file(), processes, 1500 if atlas else 510, signals)
             for name in players:
                 if processes[name].wait(40):
@@ -165,6 +166,10 @@ def run(instance, tmp, dedicated, atlas, modules_only):
                 proc.stdin.flush()
                 if proc.wait(60):
                     raise RuntimeError("Dedicated server did not save and stop cleanly")
+        if phase != "reload":
+            for view in ("inventory", "hotbar"):
+                shutil.copyfile(games[players[0]] / "screenshots" / f"energy-bars-{view}.png",
+                                DIST / f"energy-bars-{mode}-{view}.png")
         print(f"Passed {mode} {phase}", flush=True)
 
 
