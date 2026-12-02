@@ -1,0 +1,28 @@
+import java.io.File;
+import javax.imageio.ImageIO;
+
+/** Measure sky above the landing island in the two fixed smoke-test views. */
+public final class VoidSkyProbe {
+    public static void main(String[] files) throws Exception {
+        for (String file : files) {
+            var image = ImageIO.read(new File(file));
+            int samples = 0, black = 0, violet = 0, bright = 0;
+            int[] row = new int[image.getWidth()];
+            for (int y = 0; y < image.getHeight() * 0.73; y += 3) {
+                image.getRGB(0, y, row.length, 1, row, 0, row.length);
+                for (int x = 0; x < row.length; x += 3) {
+                    int rgb = row[x] & 0xffffff;
+                    int r = rgb >> 16, g = rgb >> 8 & 255, b = rgb & 255;
+                    samples++;
+                    if (rgb == 0) black++;
+                    if (b > r && r > g && b > 12) violet++;
+                    if (Math.max(r, Math.max(g, b)) > 140) bright++;
+                }
+            }
+            System.out.printf("%s: %.1f%% pure black, %.1f%% violet, %d bright star samples%n",
+                    new File(file).getName(), 100.0 * black / samples, 100.0 * violet / samples, bright);
+            if (black < samples * 0.84 || violet < samples * 0.001 || bright == 0)
+                throw new IllegalStateException("Expected a black sky with a visible aurora and stars in " + file);
+        }
+    }
+}

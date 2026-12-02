@@ -41,12 +41,13 @@ def armor_metal(x,y):
     wave=math.sin(u*.20+math.sin(v*.17))*math.cos(v*.26-u*.11)
     if tile>=12:
         return color(FINISHES[key],round(9*wave)+(6 if (u+v)%19<3 else 0))
-    grain=rng.randrange(-5,6)+round(wave*7)
+    grain=rng.randrange(-5,6)*.24
     if key in ("blued","plate","rim","copper") and wave>.70 and rng.random()<.54:
-        return color(FINISHES["carbon"],rng.randrange(-8,6)//2)
-    if (3*u+v)//9%23==3 and 0<(u+v)%21<5:grain+=19
-    if key=="leather" and (u+v)%8==0:grain+=7
-    return color(FINISHES[key],grain)
+        grain+=rng.randrange(-8,6)*.17
+    # A few fine rubs on exposed edges. Broad plates retain their satin finish.
+    if key in ("rim","brass","steel") and (3*u+v)%103==17 and (u+v)%21<3:grain+=4
+    if key=="leather" and (u+v)%8==0:grain+=2
+    return color(FINISHES[key],round(grain+wave*1.8))
 
 texture(ART/"textures/entity/equipment/humanoid/hexagen.png",256,256,armor_metal)
 (ART/"textures/entity/equipment/humanoid_leggings/hexagen.png").write_bytes(
@@ -60,7 +61,7 @@ models.mkdir(exist_ok=True,parents=True)
 (models/"infinity_ore.json").write_text(json.dumps({"parent":"minecraft:block/cube_all","textures":{"all":"hexagens:block/infinity_ore"}})+"\n")
 
 size=512
-sky=[[list(color("070912",rng.randrange(-2,3))) for _ in range(size)] for _ in range(size)]
+sky=[[color("000000") for _ in range(size)] for _ in range(size)]
 for i in range(750):
     x,y=rng.randrange(size),rng.randrange(size)
     c=rng.choice(["a8ecff","bd9bff","ffd781","ffffff"])

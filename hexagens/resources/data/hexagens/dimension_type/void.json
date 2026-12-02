@@ -29,9 +29,9 @@
       "destroy_on_use": true
     },
     "minecraft:visual/ambient_light_color": "#7e89ac",
-    "minecraft:visual/fog_color": "#181318",
+    "minecraft:visual/fog_color": "#000000",
     "minecraft:visual/sky_color": "#000000",
-    "minecraft:visual/sky_light_color": "#ac60cd",
+    "minecraft:visual/sky_light_color": "#9198a8",
     "minecraft:visual/sky_light_factor": 0.0
   },
   "coordinate_scale": 1.0,

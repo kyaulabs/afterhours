@@ -202,6 +202,8 @@ def run(args, tmp):
                        *("AFTERHOURS_HEX_BENCH_OK " + face for face in ("north", "east", "south", "west"))]:
             if marker not in result:
                 raise ValueError(f"Missing {marker!r} in {log}")
+        subprocess.run([jdk / "java.exe", "-cp", tmp, "VoidSkyProbe",
+                        game / "screenshots/hexagen-void.png", game / "screenshots/hexagen-void-turned.png"], check=True)
         print("Bench placement, crafting, two-way bore, islands, suit power and Vector flight verified")
         return
     if args.menu_only:

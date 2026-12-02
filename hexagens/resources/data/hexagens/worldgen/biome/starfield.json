@@ -16,7 +16,7 @@
       },
       "modifier": "overlay"
     },
-    "minecraft:visual/sky_color": "#010108"
+    "minecraft:visual/sky_color": "#000000"
   },
   "carvers": [],
   "downfall": 0.5,
