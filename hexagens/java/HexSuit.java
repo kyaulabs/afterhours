@@ -38,6 +38,11 @@ public final class HexSuit {
         var part = piece(p,h.slot);
         return !part.isEmpty() && (get(part,"installed") & get(part,"enabled") & h.bit()) != 0;
     }
+    public static boolean paidInterval(Player p, Hex hex) {
+        if (!enabled(p,hex)) return false;
+        long remaining = data(piece(p,hex.slot)).getLongOr(hex.key()+"_until",0L) - p.level().getGameTime();
+        return remaining > 0 && remaining <= 20;
+    }
     static int room(ServerPlayer p) {
         int space = 0;
         for (var slot : Hexagens.SUIT.keySet()) {

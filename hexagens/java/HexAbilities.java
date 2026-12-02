@@ -10,6 +10,7 @@ import net.minecraft.resources.*;
 import net.minecraft.server.level.*;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.*;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.entity.monster.Enemy;
@@ -75,21 +76,26 @@ final class HexAbilities {
         if (p.isSprinting() && active(p,Hex.CRUISE)) effect(p,MobEffects.SPEED,2,25);
         if (HexSuit.powered(p,Hex.HAULER) && p.getInventory().getNonEquipmentItems().stream().filter(s->!s.isEmpty()).count() >= 12
                 && HexSuit.spend(p,Hex.HAULER.energy,false)) effect(p,MobEffects.SPEED,0,25);
-        if (p.getDeltaMovement().y < -.22 && active(p,Hex.BRAKE)) effect(p,MobEffects.SLOW_FALLING,0,28);
-        if (p.isShiftKeyDown() && p.getDeltaMovement().y < 0 && active(p,Hex.ANCHOR)) {
+        double falling = p.getKnownMovement().y;
+        if (!p.onGround() && falling < -.22 && active(p,Hex.BRAKE)) effect(p,MobEffects.SLOW_FALLING,0,28);
+        if (!p.onGround() && p.isShiftKeyDown() && falling < 0 && active(p,Hex.ANCHOR)) {
             motion(p,new Vec3(0,0,0)); p.resetFallDistance();
         }
-        if (HexSuit.powered(p,Hex.QUIET_STEP)) HexSuit.spend(p,Hex.QUIET_STEP.energy,false);
+        payInterval(p,Hex.QUIET_STEP);
         var resist = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if (p.isShiftKeyDown() && active(p,Hex.BRACE)) resist.addOrUpdateTransientModifier(BRACE);
         else resist.removeModifier(BRACE);
-        if (active(p,Hex.THREAT)) for (var mob : p.level().getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(16),m -> m instanceof Enemy))
-            mob.addEffect(new MobEffectInstance(MobEffects.GLOWING,25,0,false,false,false));
+        payInterval(p,Hex.THREAT);
         if (p.isShiftKeyDown() && p.tickCount % 60 == 0) {
             if (p.level().dimension().equals(Hexagens.VOID) && active(p,Hex.SURVEYOR)) FieldTool.bearing(p);
             else if (active(p,Hex.ASSAY) && p.pick(12,1,false) instanceof BlockHitResult hit && hit.getType()==HitResult.Type.BLOCK)
                 p.sendOverlayMessage(p.level().getBlockState(hit.getBlockPos()).getBlock().getName());
         }
+    }
+
+    private static void payInterval(ServerPlayer player, Hex hex) {
+        if (active(player,hex)) CustomData.update(DataComponents.CUSTOM_DATA,HexSuit.piece(player,hex.slot),
+                tag -> tag.putLong(hex.key()+"_until",player.level().getGameTime()+20));
     }
 
     static void motion(ServerPlayer p, Vec3 delta) { p.setDeltaMovement(delta); p.connection.send(new ClientboundSetEntityMotionPacket(p)); }

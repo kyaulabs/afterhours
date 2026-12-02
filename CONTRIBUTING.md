@@ -10,6 +10,15 @@ Start from `develop`. Use a conventional commit type, your username, six random 
 4. For gameplay or rendering changes, run `python scripts/smoke_prism.py "<Prism instance directory>" --download-missing --size 3440x1440` on the reference PC. The Windows runner uses the instance's cached jars and Prism Java 25 JDK. It opens a temporary single-player world, samples the spawn in clear weather and rain, then closes the game. Results and startup diagnostics are in `dist/smoke.log`. To check a different display, pass its resolution.
 5. Open a PR into `develop` with the supplied template. Record the build result, the settings the game actually loaded, and the outcome of the affected gameplay check.
 
+For changes to Epochs, Echoes or Hexagens, run the first-party survival checks against the built archive and a cached Prism instance:
+
+```powershell
+python scripts/smoke_firstparty.py D:/Apps/PrismLauncher/instances/26.3
+python scripts/smoke_firstparty.py D:/Apps/PrismLauncher/instances/26.3 --dedicated --accept-eula
+```
+
+Use `--accept-eula` only if you accept the [Minecraft EULA](https://www.minecraft.net/eula). The dedicated check starts a server on loopback, whitelists two disposable players and restarts the server to check their saved progress. Add `--atlas` to play every Echo and check who receives the legendary reward. Logs remain in `dist/firstparty-*.log` after the temporary worlds close.
+
 ## Cut a release
 
 Use `release/X.Y.Z` for the tested `develop` commit. Set `versionId` in `pack/modrinth.index.json` to the matching version. On `release/0.2.0`, for example, `0.2.0-alpha.1` publishes as a prerelease and `0.2.0` publishes as stable. Beta and release candidate versions also publish as prereleases. Each promotion needs a fresh version. Open a PR into `main` as `kyaulabs-bot`, finish the test plan, have `kyau` approve, and merge as `kyaulabs-bot`.

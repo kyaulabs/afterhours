@@ -11,6 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class QuietStepMixin {
     @Inject(method="dampensVibrations",at=@At("HEAD"),cancellable=true)
     private void hexagens$quietStep(CallbackInfoReturnable<Boolean> result) {
-        if((Object)this instanceof Player p && HexSuit.powered(p,Hex.QUIET_STEP)) result.setReturnValue(true);
+        if((Object)this instanceof Player p && HexSuit.paidInterval(p,Hex.QUIET_STEP)) result.setReturnValue(true);
     }
 }

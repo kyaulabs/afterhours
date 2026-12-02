@@ -23,7 +23,7 @@ def build_hexagens(root):
     for path in (source / "resources").rglob("*"):
         if path.is_file():
             data = path.read_bytes()
-            entries[path.relative_to(source / "resources").as_posix()] = data.replace(b"\r\n", b"\n") if path.suffix in {".json", ".fsh"} else data
+            entries[path.relative_to(source / "resources").as_posix()] = data.replace(b"\r\n", b"\n") if path.suffix in {".json", ".mcmeta", ".fsh"} else data
 
     def resource(name, data):
         entries[name + ".json"] = json.dumps(data, separators=(",", ":")).encode()
@@ -43,6 +43,7 @@ def build_hexagens(root):
             resource("assets/hexagens/models/item/" + name, {"parent": "minecraft:item/generated",
                      "textures": {"layer0": layer}})
     names["item.hexagens.bedrock_borer"] = "Bedrock Borer"
+    names["subtitles.hexagens.bedrock_borer.motor"] = "Bedrock Borer rumbles"
     names["item.hexagens.infinity_shard"] = "Infinity Crystal"
     for name in INFINITY:
         names["item.hexagens."+name] = name.replace("_"," ").title()
