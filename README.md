@@ -19,6 +19,8 @@ The village grows alongside the workshop. Fit a Storage Drawers pantry, cut cabb
 
 After fitting the reactor controls, take a Bedrock Borer, survey sight, crossing rig and diamond pick to the bottom of the Overworld. Each Borer opens one permanent passage. Beyond it, Infinity Ore unlocks advanced Hexes, including flight for the Arc Mantle.
 
+Bring a crystal back to the grinder and alloy its dust with tungstensteel. Infinitum goes into tools, weapons and a spare battery for your suit. Combine the four harvesting tools into **Counterweight**. Hold **Y** to choose its working head, or tap **Y** while wielding the Infinity Sword to energize its edge. [Infinitum forge](docs/epochs.md#infinitum-forge)
+
 1. On the GitHub Releases page, open the AfterHours prerelease you want and download `AfterHours-<version>.mrpack` under **Assets**. The adjacent `.sha256` file contains its checksum. [AfterHours releases](https://github.com/kyaulabs/afterhours/releases)
 2. In Prism Launcher, choose **Add Instance → Import** and select the downloaded file. Prism asks whether you trust the mods bundled in the archive. AfterHours builds its own quest journal (`afterhours-epochs.jar`), Echoes (`afterhours-relics.jar`) and Hexagens (`afterhours-hexagens.jar`). The bundled files depend on the pack version. For an archive from the AfterHours repository, confirm the prompt to install them.
 3. Use **Launch** with Java 25 while online the first time. Prism needs to resolve Minecraft’s runtime libraries, including LWJGL. Starting a fresh import with **Launch Offline** can fail before the title screen.

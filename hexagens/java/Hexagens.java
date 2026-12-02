@@ -41,6 +41,9 @@ public final class Hexagens implements ModInitializer {
                     new net.minecraft.world.level.block.entity.BlockEntityType<>(HexCharger.Buffer::new,java.util.Set.of(RACK,STATION)));
     public static final Block BENCH = block("hex_workbench", p -> new HexWorkbench(p.strength(3.5f).sound(SoundType.COPPER)
             .noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
+    public static final Counterweight COUNTERWEIGHT = (Counterweight)item("counterweight", Counterweight::new);
+    public static final InfinityBattery BATTERY=(InfinityBattery)item("infinity_battery",InfinityBattery::new);
+    public static final InfinitySword SWORD=(InfinitySword)item("infinity_sword",InfinitySword::new);
     private static Block block(String name, Function<BlockBehaviour.Properties, Block> create) {
         var key = ResourceKey.create(Registries.BLOCK, id(name));
         return Registry.register(BuiltInRegistries.BLOCK, key, create.apply(BlockBehaviour.Properties.of().setId(key)));
@@ -67,7 +70,7 @@ public final class Hexagens implements ModInitializer {
             SUIT.put(type.getSlot(),item(names[i], p->new Item(p.humanoidArmor(material,type))));
         }
         for (var hex: Hex.values()) MODULES.put(hex,item(hex.key()+"_hex",p->new Item(p.stacksTo(1).component(DataComponents.LORE,hex.tooltip()))));
-        for (String name: new String[]{"infinity_shard","hex_cell","regulator","high_capacity_cell","high_output_regulator","silk_lining","vein_follower","bore_collar","survey_sight","crossing_rig"})
+        for (String name: new String[]{"infinity_shard","infinity_dust","infinitum_ingot","hex_cell","regulator","high_capacity_cell","high_output_regulator","silk_lining","vein_follower","bore_collar","survey_sight","crossing_rig"})
             PARTS.put(name,item(name,p-> {
                 String effect = switch (name) {
                     case "high_output_regulator" -> "Lets one armor piece power more Hexes at once.";
@@ -93,6 +96,8 @@ public final class Hexagens implements ModInitializer {
         item("refined_voidstone",p->new BlockItem(REFINED_VOIDSTONE,p.useBlockDescriptionPrefix()));
         item("bedrock_borer",p->new BedrockBorer.Tool(p.stacksTo(1)));
         HexInput.register();
+        CounterweightInput.register();
+        InfinityTool.register();
         HexAbilities.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for(var player:server.getPlayerList().getPlayers()) {
@@ -102,9 +107,20 @@ public final class Hexagens implements ModInitializer {
         });
         UseBlockCallback.EVENT.register((player,level,hand,hit)-> {
             if (player.isSpectator()) return InteractionResult.PASS;
+            var state=level.getBlockState(hit.getBlockPos());
+            if (state.is(STATION) && (player.getItemInHand(hand).is(BATTERY)
+                    || (state.getValue(HexCharger.DOCKED) && player.getItemInHand(hand).isEmpty()))) {
+                if (player instanceof ServerPlayer p && level.mayInteract(p,hit.getBlockPos())
+                        && level.getBlockEntity(hit.getBlockPos()) instanceof HexCharger.Buffer buffer) buffer.useSlot(p,hand);
+                return InteractionResult.SUCCESS;
+            }
             if(level.getBlockState(hit.getBlockPos()).is(RACK)){
-                if(player instanceof ServerPlayer p && level.mayInteract(p,hit.getBlockPos()))
-                    HexSuit.service(p,hand,hit.getBlockPos());
+                if(player instanceof ServerPlayer p && level.mayInteract(p,hit.getBlockPos())) {
+                    var held=p.getItemInHand(hand);
+                    if (held.getItem() instanceof InfinityPower && !held.is(BATTERY) && level.getBlockEntity(hit.getBlockPos()) instanceof HexCharger.Buffer buffer)
+                        buffer.chargeTool(p,held);
+                    else HexSuit.service(p,hand,hit.getBlockPos());
+                }
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;

@@ -211,11 +211,11 @@ def run(args, tmp):
                 raise ValueError(f"Incomplete Hex workbench gallery in {log}")
             if not (game/"screenshots/hexagen-bench-ingredients.png").is_file():
                 raise ValueError(f"Missing workbench ingredient preview in {log}")
-        if re.search(r"Failed to load palette image hexagens:|Missing texture(?:s| references)? in model hexagens:|Unable to load model[^\n]*hexagens:", result, re.I):
+        if re.search(r"Failed to load palette image hexagens:|Missing texture(?:s| references)? in model hexagens:|Unable to load model[^\n]*hexagens:|Rejecting block model hexagens:", result, re.I):
             raise ValueError(f"Missing Hexagens block textures in {log}")
         for marker in ["AFTERHOURS_HEXAGENS_OK", "AFTERHOURS_BORER_OPEN elapsed_ticks=640", "AFTERHOURS_PORTAL_EDGE_OK",
                        "AFTERHOURS_VOID_ROCKS_OK", "AFTERHOURS_REFINED_VOIDSTONE_OK", "AFTERHOURS_INFINITY_CRYSTAL_OK", "AFTERHOURS_CHARGING_STATION_OK",
-                       "AFTERHOURS_POWER_UNITS_OK",
+                       "AFTERHOURS_POWER_UNITS_OK", "AFTERHOURS_INFINITY_OK", "AFTERHOURS_ORE_MESH_OK",
                        "Profile: HIGH", "Using shaderpack: " + selected,
                        *("AFTERHOURS_HEX_BENCH_OK " + face for face in ("north", "east", "south", "west"))]:
             if marker not in result:

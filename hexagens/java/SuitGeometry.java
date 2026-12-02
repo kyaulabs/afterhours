@@ -39,11 +39,18 @@ public final class SuitGeometry {
                 var glass=new ArrayList<ModelPart.Polygon>();
                 for(var element:group.getAsJsonArray(entry.getKey())){
                     var shell=gson.fromJson(element,Shell.class);
+                    var low=new Vector3f(Float.POSITIVE_INFINITY);
+                    var high=new Vector3f(Float.NEGATIVE_INFINITY);
+                    for (var point:shell.p()) {
+                        var vertex=new Vector3f(point);
+                        low.min(vertex); high.max(vertex);
+                    }
+                    var center=low.add(high).mul(.5f);
                     for(var face:shell.f()){
                         var polygon=face.getAsJsonArray();
                         int material=polygon.get(0).getAsInt();
                         var indices=gson.fromJson(polygon.get(1),int[].class);
-                        appendFace(material>=12 ? glass : metal,shell,indices,material);
+                        appendFace(material>=12 ? glass : metal,shell,indices,material,center);
                     }
                 }
                 if(!metal.isEmpty())cubes.add(new PlateMesh(metal,false));
@@ -58,7 +65,7 @@ public final class SuitGeometry {
         return new HumanoidModel<>(new ModelPart(List.of(),children));
     }
 
-    private static void appendFace(List<ModelPart.Polygon> dest,Shell shell,int[] corners,int material) {
+    private static void appendFace(List<ModelPart.Polygon> dest,Shell shell,int[] corners,int material,Vector3f center) {
         var positions=shell.p();
         var a=new Vector3f(positions[corners[0]]);
         var b=new Vector3f(positions[corners[1]]).sub(a);
@@ -66,12 +73,13 @@ public final class SuitGeometry {
         var normal=b.cross(c).normalize();
         int axis=normal.maxComponent(); // Drop the normal axis for planar UVs.
         var vertices=new ModelPart.Vertex[corners.length];
-        int ox=(material%4)*32, oy=(material/4)*32;
+        int ox=(material%4)*48, oy=(material/4)*48;
         for(int i=0;i<corners.length;i++){
             float[] v=positions[corners[i]];
-            float tx=ox+16+(axis==0 ? v[2] : v[0]), ty=oy+16+(axis==1 ? v[2] : v[1]);
-            vertices[i]=new ModelPart.Vertex(v[0],v[1],v[2],Math.clamp(tx,ox+.5f,ox+31.5f)/128,
-                    Math.clamp(ty,oy+.5f,oy+31.5f)/128);
+            float tx=ox+24+3*(axis==0 ? v[2]-center.z : v[0]-center.x);
+            float ty=oy+24+3*(axis==1 ? v[2]-center.z : v[1]-center.y);
+            vertices[i]=new ModelPart.Vertex(v[0],v[1],v[2],Math.clamp(tx,ox+.5f,ox+47.5f)/192,
+                    Math.clamp(ty,oy+.5f,oy+47.5f)/192);
         }
         if(corners.length==4){dest.add(new ModelPart.Polygon(vertices,normal));return;}
         // The entity pipeline takes quads. A repeated vertex represents a triangle in an end cap.

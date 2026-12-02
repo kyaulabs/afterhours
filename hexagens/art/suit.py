@@ -3,7 +3,7 @@ import hashlib
 import json
 import math
 
-# Sixteen 32-pixel atlas tiles. The last four carry light through the glass.
+# Sixteen 48-pixel atlas tiles. The last four carry light through the glass.
 FINISHES = {
     "blued":"343446", "plate":"434457", "rim":"646371", "gasket":"292632",
     "leather":"4d3832", "copper":"aa6748", "bronze":"846039", "brass":"c5964b",
@@ -201,7 +201,7 @@ def build(root):
         collections[slot]=game_parts
         for bone,shells in bones.items():
             solids=[(shell["p"],[(ids,material) for material,ids in shell["f"]]) for shell in shells]
-            verts,faces=pixelgrid.indexed(pixelgrid.bake(solids))
+            verts,faces=pixelgrid.indexed(pixelgrid.bake(solids, step=1/3))
             bones[bone]=[{"p":verts,"f":faces,"uv":0}]
             bx,by=PIVOTS[bone]
             mesh=bpy.data.meshes.new("Pixel plates "+bone)
@@ -212,14 +212,15 @@ def build(root):
             game_parts.objects.link(obj)
             for mat in materials.values():mesh.materials.append(mat)
             uv=mesh.uv_layers.new(name="Game texels")
+            center=[(min(p[i] for p in verts)+max(p[i] for p in verts))/2 for i in range(3)]
             for poly,(mat,ids) in zip(mesh.polygons,faces):
                 poly.material_index=mat
                 a,b,c=[Vector(verts[i]) for i in ids[:3]]
                 n=(b-a).cross(c-a);axis=max(range(3),key=lambda i:abs(n[i]))
                 for loop,i in zip(poly.loop_indices,ids):
-                    x,y,z=verts[i]
-                    u=max(.5,min(31.5,16+(z if axis==0 else x)))
-                    v=max(.5,min(31.5,16+(z if axis==1 else y)))
-                    uv.data[loop].uv=((mat%4*32+u)/128,1-(mat//4*32+v)/128)
+                    x,y,z=[p-mid for p,mid in zip(verts[i],center)]
+                    u=max(.5,min(47.5,24+3*(z if axis==0 else x)))
+                    v=max(.5,min(47.5,24+3*(z if axis==1 else y)))
+                    uv.data[loop].uv=((mat%4*48+u)/192,1-(mat//4*48+v)/192)
     (root/"resources/hexagen_geometry.json").write_text(json.dumps(geometry,separators=(",",":"))+"\n",newline="\n")
     return collections

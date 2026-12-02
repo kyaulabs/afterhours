@@ -32,7 +32,7 @@ public final class HexSuit {
     public static int charge(Player p) {
         int total = 0;
         for (var slot : Hexagens.SUIT.keySet()) total += get(piece(p,slot),"charge");
-        return total;
+        return total + InfinityBattery.available(p);
     }
     public static boolean enabled(Player p, Hex h) {
         var part = piece(p,h.slot);
@@ -78,6 +78,7 @@ public final class HexSuit {
             energy -= used;
             if (energy == 0) break;
         }
+        if (energy>0) InfinityBattery.supply(p,energy);
         return true;
     }
     public static boolean powered(Player p, Hex hex) {

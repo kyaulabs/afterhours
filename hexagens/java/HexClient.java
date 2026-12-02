@@ -23,9 +23,16 @@ public final class HexClient implements ClientModInitializer {
         MachinedModel.register();
         HexBenchPanel.register();
         wheel=binding("wheel",InputConstants.KEY_V);
+        var toolWheel=binding("counterweight",InputConstants.KEY_Y);
         var burst=binding("burst",InputConstants.KEY_B);
         var recall=binding("recall",InputConstants.UNKNOWN.getValue());
         ClientTickEvents.END_CLIENT_TICK.register(game -> {
+            while (toolWheel.consumeClick()) if (game.player!=null && game.gui.screen()==null) {
+                int slot=game.player.getInventory().getSelectedSlot();
+                var held=game.player.getMainHandItem();
+                if (held.is(Hexagens.COUNTERWEIGHT)) game.gui.setScreen(new CounterweightWheel(slot,toolWheel));
+                else if (held.is(Hexagens.SWORD)) ClientPlayNetworking.send(new CounterweightInput(slot,CounterweightInput.SWORD_TOGGLE));
+            }
             while (wheel.consumeClick()) if(game.player!=null && game.gui.screen()==null
                     && Hexagens.SUIT.keySet().stream().anyMatch(s->!HexSuit.piece(game.player,s).isEmpty())) game.gui.setScreen(new Wheel());
             while(burst.consumeClick()) if(game.player!=null && game.gui.screen()==null) send(HexInput.BURST);
@@ -88,6 +95,7 @@ public final class HexClient implements ClientModInitializer {
                 if(hex!=null)g.item(Hexagens.MODULES.get(hex).getDefaultInstance(),x-8,y-8);
             }
             int cap=slots.stream().map(s->HexSuit.piece(p,s)).filter(s->!s.isEmpty()).mapToInt(HexSuit::capacity).sum();
+            cap+=InfinityBattery.readyCapacity(p);
             int bottom=cy+radius+18, charge=HexSuit.charge(p);
             g.fill(cx-50,bottom,cx+50,bottom+3,0xff44505b);
             g.fill(cx-50,bottom,cx-50+100*charge/Math.max(1,cap),bottom+3,0xff57c7c6);
