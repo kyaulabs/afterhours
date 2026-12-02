@@ -125,6 +125,11 @@ def run(args, tmp):
     defaults = dict(line.split(":", 1) for line in options.read_text().splitlines() if ":" in line)
     with options.open("a", encoding="utf-8") as settings:
         settings.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\ninactivityFpsLimit:"minimized"\n')
+    if args.hexagens_only and "-Dafterhours.showHexes=true" in (args.jvm_arg or []):
+        # The multimeter's first-run hint covers lower workbench tooltips.
+        meter_options = game / "config/redstone_multimeter/options.txt"
+        with meter_options.open("a", encoding="utf-8") as settings:
+            settings.write("\nhidden.tutorialStep=none\n")
     prism = args.instance.parent.parent
     cp, assets, jdk = classpath(prism, args.instance, args.download_missing)
     probes = sorted((ROOT / "scripts/smoke").glob("*Probe.java"))
