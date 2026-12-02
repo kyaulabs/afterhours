@@ -1125,9 +1125,9 @@
       },
       {
         "id": "infinity_seam",
-        "title": "Take an Infinity sample",
+        "title": "Harvest an Infinity Crystal",
         "story": "Four colors of starlight fit inside the fracture.",
-        "description": "Sight an island and cross with the rig. A diamond pick harvests Voidstone and Infinity Ore. Smelt Voidstone for a block as tough as obsidian.",
+        "description": "Cross to an island and mine Infinity Ore with a diamond pick to free a crystal. Silk Touch keeps the ore intact. Smelt its host stone for a block as tough as obsidian.",
         "icon": "hexagens:infinity_shard",
         "goal": {
           "obtain": "hexagens:infinity_shard"

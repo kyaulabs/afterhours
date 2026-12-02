@@ -35,9 +35,12 @@ def build_hexagens(root):
                  ("block/" if block else "item/") + name)
         resource("assets/hexagens/items/" + name, {"model": {"type": "minecraft:model", "model": "hexagens:" + model}})
         if not block and name not in ARMOR:
+            sprite = "hexagens:item/" + name
+            layer = {"sprite": sprite, "force_translucent": True} if name == "infinity_shard" else sprite
             resource("assets/hexagens/models/item/" + name, {"parent": "minecraft:item/generated",
-                     "textures": {"layer0": "hexagens:item/" + name}})
+                     "textures": {"layer0": layer}})
     names["item.hexagens.bedrock_borer"] = "Bedrock Borer"
+    names["item.hexagens.infinity_shard"] = "Infinity Crystal"
     names.update({"key.hexagens.wheel": "Hold Hex Wheel", "key.hexagens.burst": "Fire active Hexes", "key.hexagens.recall": "Recall to bound rack"})
     resource("assets/hexagens/lang/en_us", names)
     for block in BLOCKS:
@@ -56,10 +59,16 @@ def build_hexagens(root):
         else:
             variants = {"": {"model": "hexagens:block/" + block}}
         resource("assets/hexagens/blockstates/" + block, {"variants": variants})
-    for name in ("infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench"):
-        drop = "infinity_shard" if name == "infinity_ore" else name
+    resource("data/hexagens/loot_table/blocks/infinity_ore", {
+        "type": "minecraft:block",
+        "pools": [{"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": "hexagens:infinity_ore"},
+            {"type": "minecraft:item", "name": "hexagens:infinity_shard", "modifier": {"type": "minecraft:explosion_decay"}}
+        ]}]}]
+    })
+    for name in ("voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench"):
         resource("data/hexagens/loot_table/blocks/" + name, {"type":"minecraft:block","pools":[{"rolls":1,"entries":[
-                 {"type":"minecraft:item","name":"hexagens:"+drop}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]})
+                 {"type":"minecraft:item","name":"hexagens:"+name}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]})
     stone = ["infinity_ore", "voidstone", "refined_voidstone"]
     for tag,values in {"mineable/pickaxe": [*stone, "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
         resource("data/minecraft/tags/block/"+tag, {"replace": False, "values":["hexagens:"+v for v in values]})

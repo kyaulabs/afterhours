@@ -77,7 +77,11 @@ public final class HexagenProbe implements ClientModInitializer {
                 } else if(stage==22 && ++clientTicks==80) {
                     capture(game,"infinity-seam");clientTicks=0;stage=23;
                 } else if(stage==24 && ++clientTicks==70) {
-                    capture(game,"voidstone-samples");clientTicks=0;stage=25;
+                    capture(game,"voidstone-samples");clientTicks=0;stage=40;
+                } else if(stage==41 && ++clientTicks==1) {
+                    game.options.fov().set(26);
+                } else if(stage==41 && clientTicks==48) {
+                    capture(game,"infinity-crystal");game.options.fov().set(previousFov);clientTicks=0;stage=25;
                 }
                 if((stage==15 || stage==16 || stage==1 || stage==17) && game.player!=null &&
                         game.player.getBlockY()==bed.getY()+1 && (stage!=15 || clientTicks>35))bore.record(game);
@@ -224,6 +228,8 @@ public final class HexagenProbe implements ClientModInitializer {
                     check(p.level()==server.overworld() && p.blockPosition().below().equals(bed),"Bore return");
                     System.out.println("AFTERHOURS_PORTAL_EDGE_OK gold rim safe, adjacent floor intact, travel both ways");
                     bore.showSamples(p);clientTicks=0;stage=24;
+                } else if(stage==40) {
+                    bore.showCrystal(p);clientTicks=0;stage=41;
                 } else if(stage==25) {
                     p.teleportTo(bench.getX()+.5,bench.getY(),bench.getZ()+3.5);
                     open(p,p.level(),bench);make(p,Hex.VECTOR);

@@ -70,6 +70,7 @@ public class WorldProbe implements ClientModInitializer {
                 if (journal.visit(game)) {
                     journalSeen = true;
                     System.out.println("AFTERHOURS_JOURNAL_OK");
+                    if (Boolean.getBoolean("afterhours.journalOnly")) { game.stop(); return; }
                 }
             } catch (RuntimeException e) {
                 e.printStackTrace();

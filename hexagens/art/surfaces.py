@@ -129,7 +129,31 @@ def icon(key,index,module):
         return color("steel",2-y)
     texture(ART/f"textures/item/{key}.png",16,16,pixel)
 for i,k in enumerate(hexes):icon(k+"_hex",i,True)
-for i,k in enumerate(parts):icon(k,i,False)
+for i,k in enumerate(parts):
+    if k!="infinity_shard":icon(k,i,False)
+# One long blue prism and a violet side crystal growing from its base.
+crystal_cut=(
+    "..........h.....",
+    ".........hlb....",
+    "........hlbv....",
+    "........lbbp....",
+    ".......hlbtv....",
+    "...t...lbbpv....",
+    "...lpt.lbtpv....",
+    "...bpptlbtpv....",
+    "...vbptbbpvv....",
+    "....vpbbtpv..t..",
+    "....vptbtpv.tpv.",
+    ".....vbtpvvppv..",
+    ".....btppvppv...",
+    ".....dppvvvd....",
+    "......vvvd......",
+    ".......d........",
+)
+crystal_facets={".":(0,0,0,0),"h":(209,238,255,245),"l":(110,191,255,200),"b":(57,115,232,169),
+                "t":(158,151,255,139),"p":(147,90,218,181),"v":(78,61,158,205),"d":(42,39,89,226)}
+assert len(crystal_cut)==16 and all(len(row)==16 for row in crystal_cut)
+texture(ART/"textures/item/infinity_shard.png",16,16,lambda x,y:crystal_facets[crystal_cut[y][x]])
 chapters=ROOT.parent/"epochs/assets/afterhours_epochs/textures/gui/sprites/chapters"
 for name in ("hexcraft","starfield"):
     def badge(x,y):

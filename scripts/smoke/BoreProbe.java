@@ -11,6 +11,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -150,9 +155,41 @@ final class BoreProbe {
         }
         check(Hexagens.REFINED_VOIDSTONE.defaultBlockState().getDestroySpeed(w,pos)==Blocks.OBSIDIAN.defaultBlockState().getDestroySpeed(w,pos)
                 && Hexagens.REFINED_VOIDSTONE.getExplosionResistance()==Blocks.OBSIDIAN.getExplosionResistance(),"Obsidian strength mismatch");
+        checkOreDrops(p,bed.offset(-2,1,1),pos.east().above());
         // From the south, east is on the player's right.
         frame(p,pos.getX()+.7,bed.getY()+1,pos.getZ()+3.9,Vec3.atCenterOf(pos));
         System.out.println("AFTERHOURS_REFINED_VOIDSTONE_OK furnace, harvest tiers and obsidian strength");
+    }
+
+    private static void checkOreDrops(ServerPlayer p, BlockPos at, BlockPos display) {
+        var previous=p.getMainHandItem().copy();
+        var silk=new ItemStack(Items.DIAMOND_PICKAXE);
+        silk.enchant(p.level().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH),1);
+        var crystal=Hexagens.PARTS.get("infinity_shard");
+        for(var tool : java.util.List.of(new ItemStack(Items.IRON_PICKAXE),new ItemStack(Items.DIAMOND_PICKAXE),silk)) {
+            p.level().setBlockAndUpdate(at,Hexagens.ORE.defaultBlockState());
+            p.setItemInHand(InteractionHand.MAIN_HAND,tool);
+            check(p.gameMode.destroyBlock(at),"Failed to mine the ore sample");
+            var drops=p.level().getEntitiesOfClass(ItemEntity.class,new AABB(at).inflate(.35));
+            if (tool.is(Items.IRON_PICKAXE)) check(drops.isEmpty(),"Iron pick yielded Infinity Ore loot");
+            else {
+                var expected=tool==silk ? Hexagens.ORE.asItem() : crystal;
+                check(drops.size()==1 && drops.getFirst().getItem().is(expected) && drops.getFirst().getItem().getCount()==1,
+                        "Unexpected Infinity Ore drops with "+tool+": "+drops);
+                var drop=drops.getFirst();
+                if (expected==crystal) {
+                    drop.setPos(display.getX()+.5,display.getY()+.04,display.getZ()+.5);
+                    drop.setDeltaMovement(Vec3.ZERO);
+                    drop.setPickUpDelay(600);
+                } else drop.discard();
+            }
+        }
+        p.setItemInHand(InteractionHand.MAIN_HAND,previous);
+        System.out.println("AFTERHOURS_INFINITY_CRYSTAL_OK iron=empty diamond=crystal silk=ore");
+    }
+
+    void showCrystal(ServerPlayer p) {
+        frame(p,bed.getX()+2,bed.getY()+1,bed.getZ()+4.15,new Vec3(bed.getX()+1.5,bed.getY()+2.26,bed.getZ()+2.5));
     }
 
     static void frame(ServerPlayer p,double x,double y,double z,Vec3 target) {
