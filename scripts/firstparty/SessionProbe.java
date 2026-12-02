@@ -44,6 +44,7 @@ public final class SessionProbe implements ModInitializer {
     private int stage, hexIndex, ticks;
     private boolean failed;
     private HexTrial trial;
+    private AnglerTrial angler;
     private BlockPos bench, anchor, bed, station;
     private ServerLevel home;
     private long cutStarted;
@@ -71,6 +72,11 @@ public final class SessionProbe implements ModInitializer {
         var a=server.getPlayerList().getPlayerByName("HexTester");
         var b=server.getPlayerList().getPlayerByName("HexWitness");
         if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness")))return;
+        if (signals.endsWith("angler")) {
+            if (angler == null) angler = new AnglerTrial();
+            angler.tick(server, a, b);
+            return;
+        }
         if(++ticks==1800) throw new IllegalStateException("Timed out in stage "+stage+", Hex "+hexIndex);
         if (reload) {
             check(Hexagens.has(a,WORKBENCH) && !Hexagens.has(b,WORKBENCH),"Quest ownership after restart");

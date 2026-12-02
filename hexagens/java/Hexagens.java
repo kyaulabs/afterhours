@@ -59,6 +59,7 @@ public final class Hexagens implements ModInitializer {
     public static void say(ServerPlayer p, String text) { p.sendOverlayMessage(Component.literal(text)); }
 
     @Override public void onInitialize() {
+        VoidAngler.register();
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("archipelago"), VoidIslands.CODEC);
         var diamond = ArmorMaterials.DIAMOND;
         var material = new ArmorMaterial(diamond.durability(), diamond.defense(), diamond.enchantmentValue(), diamond.equipSound(),

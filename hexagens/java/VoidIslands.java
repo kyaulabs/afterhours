@@ -20,6 +20,10 @@ public final class VoidIslands extends FlatLevelSource {
             .xmap(VoidIslands::new, VoidIslands::settings);
     static final int CELL = 2048;
     public VoidIslands(FlatLevelGeneratorSettings settings) { super(settings); }
+    @Override public ChunkGeneratorStructureState createState(HolderLookup<net.minecraft.world.level.levelgen.structure.StructureSet> sets,
+            RandomState random, long seed) {
+        return ChunkGeneratorStructureState.createForFlat(random, seed, getOrigin(random), getBiomeSource(), java.util.stream.Stream.empty());
+    }
     @Override protected MapCodec<? extends ChunkGenerator> codec() { return CODEC; }
     public record Island(int x,int y,int z,int rx,int rz,int depth,long seam) {
         int[] bounds(int bx,int bz) {

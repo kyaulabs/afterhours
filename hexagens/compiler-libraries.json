@@ -1,5 +1,11 @@
 [
   {
+    "file": "fabric-object-builder-api-v1-24.1.14+e2f63d3e5d.jar",
+    "sha256": "7e0ee04edd6f7fd116fa3bb1ec8a25647846bb1ef09325f1b0085f4543e10785",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar",
+    "member": "META-INF/jars/fabric-object-builder-api-v1-24.1.14+e2f63d3e5d.jar"
+  },
+  {
     "file": "fabric-screen-api-v1-5.2.5+48607d035d.jar",
     "sha256": "0dc06d34f42bcf888f3f60b9c258372541645a863eaf3cf93679576dd0a16a6d",
     "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar",
