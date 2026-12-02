@@ -7,7 +7,7 @@ import math
 FINISHES = {
     "blued":"343446", "plate":"434457", "rim":"646371", "gasket":"292632",
     "leather":"4d3832", "copper":"aa6748", "bronze":"846039", "brass":"c5964b",
-    "gold":"e4b65d", "steel":"898793", "oxide":"654735", "dark":"1c202b",
+    "gold":"e4b65d", "steel":"898793", "carbon":"141619", "dark":"1c202b",
     "cyan":"56e7f1", "violet":"c775fb", "ember":"ffab21", "hot":"ffdc71",
 }
 PIVOTS={"head":(0,0),"body":(0,0),"left_arm":(5,2),"right_arm":(-5,2),"left_leg":(1.9,12),"right_leg":(-1.9,12)}
@@ -120,14 +120,17 @@ def build(root):
         shell(slot,bone,"Temple strap",(side*4.20,-4.25,0),(.62,1.15,8.65),"gasket")
         shell(slot,bone,"Strap clasp",(side*4.52,-4.25,.7),(.5,1.58,1.15),"brass")
         stud(slot,bone,"Clasp rivet",(side*4.82,-4.25,.7),.23,.17,"bronze",axis="side")
-    shell(slot,bone,"Visor bridge",(0,-4.15,-4.44),(8.55,1.68,.9),"blued")
-    for side,material,cy,size in ((-1,"cyan",-4.0,2.05),(1,"violet",-5.02,1.63)):
-        cx=side*2.15
-        shell(slot,bone,"Optic housing",(cx,cy,-4.9),(size+.55,size+.45,1.0),"brass" if side==1 else "plate",.25)
+    eye_height=-3.75
+    size=1.96
+    shell(slot,bone,"Visor bridge",(0,eye_height,-4.44),(8.55,1.68,.9),"blued")
+    for side,material in ((-1,"cyan"),(1,"violet")):
+        cx,cy=side*2,eye_height
+        shell(slot,bone,"Optic mounting rim",(cx,cy,-4.76),(size+.72,size+.60,.68),"bronze",.27)
+        shell(slot,bone,"Optic housing",(cx,cy,-4.9),(size+.55,size+.45,1.0),"plate",.25)
         shell(slot,bone,"Optic gasket",(cx,cy,-5.41),(size+.05,size+.02,.26),"gasket")
         shell(slot,bone,"Raised glass lens",(cx,cy,-5.58),(size-.38,size-.42,.28),material,.13,.08)
-        shell(slot,bone,"Lens glint",(cx-.32,cy-.45,-5.73),(.38,.22,.09),"hot" if side==1 else "cyan",.04,.025)
-        stud(slot,bone,"Bridge fastener",(side*3.7,-4.2,-4.94),.19,.14,"steel")
+        shell(slot,bone,"Lens glint",(cx+side*.32,cy-.45,-5.73),(.38,.22,.09),material,.04,.025)
+        stud(slot,bone,"Bridge fastener",(side*3.7,cy,-4.94),.19,.14,"steel")
 
     slot="chest";b="body"
     shell(slot,b,"Flak vest",(0,5.55,0),(8.36,9.55,4.55),"gasket",.65,.2,-.07)

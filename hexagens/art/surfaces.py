@@ -43,7 +43,7 @@ def armor_metal(x,y):
         return color(FINISHES[key],round(9*wave)+(6 if (u+v)%19<3 else 0))
     grain=rng.randrange(-5,6)+round(wave*7)
     if key in ("blued","plate","rim","copper") and wave>.70 and rng.random()<.54:
-        return color("775542" if key!="copper" else "69756c",rng.randrange(-8,6))
+        return color(FINISHES["carbon"],rng.randrange(-8,6)//2)
     if (3*u+v)//9%23==3 and 0<(u+v)%21<5:grain+=19
     if key=="leather" and (u+v)%8==0:grain+=7
     return color(FINISHES[key],grain)

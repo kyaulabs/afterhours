@@ -10,11 +10,26 @@ import shutil
 import statistics
 import subprocess
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 from build import DIST, PACK, ROOT, check_files
+
+
+@contextmanager
+def single_client():
+    import msvcrt
+
+    # Windows releases the byte-range lock even if the test process is interrupted.
+    with (DIST / "prism-client.lock").open("a+b") as guard:
+        guard.seek(0)
+        try:
+            msvcrt.locking(guard.fileno(), msvcrt.LK_NBLCK, 1)
+        except PermissionError:
+            raise SystemExit("An AfterHours smoke test is already running. Wait for its client to close.") from None
+        yield
 
 
 def cached_download(path, url, size, algorithm, digest):
@@ -247,5 +262,5 @@ if __name__ == "__main__":
     if not re.fullmatch(r"[1-9]\d*x[1-9]\d*", args.size):
         parser.error("Expected WIDTHxHEIGHT")
     DIST.mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="smoke-", dir=DIST) as directory:
+    with single_client(), tempfile.TemporaryDirectory(prefix="smoke-", dir=DIST) as directory:
         run(args, Path(directory).resolve())

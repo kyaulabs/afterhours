@@ -72,17 +72,14 @@ public final class HexagenProbe implements ClientModInitializer {
                     capture(game,"suit-detail");stage=11;
                 } else if(stage==12 && game.player.getY()>=bench.getY()+7) {
                     // Photograph the worn armor at eye level without the third-person collision zoom.
-                    var feet=game.player.position();
-                    var camera=new net.minecraft.world.entity.decoration.ArmorStand(game.level,feet.x+1.9,feet.y,feet.z+4.1);
-                    camera.snapTo(feet.x+1.9,feet.y+1.42-camera.getEyeHeight(),feet.z+4.1);
-                    camera.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,feet.add(0,.98,0));
-                    camera.setOldPosAndRot();
-                    game.options.setCameraType(CameraType.FIRST_PERSON);
-                    game.options.fov().set(32);
-                    game.setCameraEntity(camera);
+                    photoCamera(game,1.9,1.42,4.1,.98,32);
                     clientTicks=0;stage=13;
                 } else if(stage==13 && ++clientTicks==45) {
-                    capture(game,"suit");game.setCameraEntity(game.player);stage=9;
+                    capture(game,"suit");
+                    photoCamera(game,0,1.67,2.4,1.67,21);
+                    clientTicks=0;stage=14;
+                } else if(stage==14 && ++clientTicks==25) {
+                    capture(game,"visor");game.setCameraEntity(game.player);stage=9;
                 }
             } catch(Throwable error){error.printStackTrace();stage=-1;game.stop();}
         });
@@ -183,6 +180,19 @@ public final class HexagenProbe implements ClientModInitializer {
         });
     }
     private static void capture(Minecraft game,String scene){Screenshot.grab(game.gameDirectory,"hexagen-"+scene+".png",game.gameRenderer.mainRenderTarget(),1,c->System.out.println(c.getString()));}
+    private static void photoCamera(Minecraft game,double x,double eyeHeight,double z,double targetHeight,int fov){
+        var feet=game.player.position();
+        var camera=new net.minecraft.world.entity.decoration.ArmorStand(game.level,feet.x+x,feet.y,feet.z+z);
+        // FirstPerson extracts the camera entity even when it is outside the level's entity list.
+        camera.setId(Integer.MAX_VALUE);
+        camera.setInvisible(true);
+        camera.snapTo(feet.x+x,feet.y+eyeHeight-camera.getEyeHeight(),feet.z+z);
+        camera.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,feet.add(0,targetHeight,0));
+        camera.setOldPosAndRot();
+        game.options.setCameraType(CameraType.FIRST_PERSON);
+        game.options.fov().set(fov);
+        game.setCameraEntity(camera);
+    }
     private static void check(boolean ok,String message){if(!ok)throw new IllegalStateException(message);}
     private static ItemStack stack(String key){return BuiltInRegistries.ITEM.getOptional(Identifier.parse(key)).orElseThrow().getDefaultInstance();}
     private static void grant(MinecraftServer server,ServerPlayer p,String key){server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"advancement grant "+p.getScoreboardName()+" only "+key);}
