@@ -21,6 +21,7 @@ final class HuntTrial {
     private final EnumSet<HuntMove> seen=EnumSet.noneOf(HuntMove.class);
     private int phase,index,ticks;
     private HuntBoss boss;
+    private final CrucibleTrial crucible = new CrucibleTrial();
     private HexBenchMenu bench;
     private static int count(ServerPlayer p,Item item){return p.getInventory().getNonEquipmentItems().stream().filter(s->s.is(item)).mapToInt(ItemStack::getCount).sum();}
     private void make(ServerPlayer p,VoidHunt h){
@@ -61,9 +62,15 @@ final class HuntTrial {
                 if(witness!=null){witness.setGameMode(GameType.SURVIVAL);witness.setPermanentlyInvulnerable(false);grant(witness,"afterhours_epochs:vector_drive");at(witness,l,FLOOR.above().east(11).south(7));}
                 for(var entry:h.ingredients().entrySet())p.addItem(new ItemStack(entry.getKey(),entry.getValue()));
                 make(p,h);check(count(p,h.summonItem)==0,"Early summon design");
+                CrucibleTrial.checkLockedFuel(l,p);
                 grant(p,"afterhours_epochs:vector_drive");
                 for(var entry:VoidHunt.WYRM.ingredients().entrySet())p.addItem(new ItemStack(entry.getKey(),entry.getValue()));
                 make(p,VoidHunt.WYRM);check(count(p,VoidHunt.WYRM.summonItem)==0,"Caller allowed borrowed trophies");
+                for (var part : WyrmheartCrucible.materials().entrySet())
+                    p.addItem(new ItemStack(part.getKey(),part.getValue()));
+                bench.clicked(WyrmheartCrucible.BENCH_SLOT,0,ContainerInput.PICKUP,p);
+                check(count(p,Hexagens.CRUCIBLE.asItem())==0 && count(p,VoidHunt.WYRM.prize)==1,
+                        "Borrowed Heart bypassed the Wyrm hunt");
                 p.getInventory().clearContent();p.closeContainer();
                 phase++;
             }
@@ -160,11 +167,14 @@ final class HuntTrial {
                 System.out.println("AFTERHOURS_HUNT_OK "+h.id+" "+seen);
                 phase++;ticks=0;
             }
+            case 5 -> {
+                if (crucible.tick(l, p, witness, FLOOR)) mark("passed");
+            }
             case 3 -> {
                 if(ticks<25)return;
                 if(index==3){
                     if(witness!=null)check(has("witness-recipe"),"Second client missed the End Game journal");
-                    mark("passed");return;
+                    phase=5;ticks=0;return;
                 }
                 index++;phase=1;ticks=0;
             }

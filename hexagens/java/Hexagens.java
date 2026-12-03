@@ -44,6 +44,12 @@ public final class Hexagens implements ModInitializer {
     static final net.minecraft.world.level.block.entity.BlockEntityType<HexCharger.Buffer> CHARGER =
             Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,id("charger"),
                     new net.minecraft.world.level.block.entity.BlockEntityType<>(HexCharger.Buffer::new,java.util.Set.of(RACK,STATION)));
+    public static final Block CRUCIBLE = block("wyrmheart_crucible", p -> new WyrmheartCrucible(p.strength(5, 12)
+            .noOcclusion().requiresCorrectToolForDrops().sound(SoundType.COPPER).pushReaction(PushReaction.IMMOVEABLE)
+            .lightLevel(s -> s.getValue(WyrmheartCrucible.ACTIVE) ? 10 : 4)));
+    static final net.minecraft.world.level.block.entity.BlockEntityType<WyrmheartCrucible.Chamber> CHAMBER =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("wyrmheart_crucible"),
+                    new net.minecraft.world.level.block.entity.BlockEntityType<>(WyrmheartCrucible.Chamber::new, java.util.Set.of(CRUCIBLE)));
     public static final Block BENCH = block("hex_workbench", p -> new HexWorkbench(p.strength(3.5f).sound(SoundType.COPPER)
             .noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
     public static final Counterweight COUNTERWEIGHT = (Counterweight)item("counterweight", Counterweight::new);
@@ -93,11 +99,20 @@ public final class Hexagens implements ModInitializer {
                 } else if (effect != null) {
                     p.component(DataComponents.LORE, new ItemLore(java.util.List.of(Hex.line(effect))));
                 }
+                if (name.equals("infinity_shard")) return new InfinityCrystal(p);
                 return name.equals("crossing_rig") || name.equals("survey_sight") ? new FieldTool(p.stacksTo(1),name) : new Item(p);
             }));
         item("charging_rack",p->new BlockItem(RACK,p.useBlockDescriptionPrefix()));
         item("hex_charging_station",p->new BlockItem(STATION,p.useBlockDescriptionPrefix()));
         team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity((buffer,side)->buffer.input,CHARGER);
+        item("wyrmheart_crucible", p -> new BlockItem(CRUCIBLE, p.useBlockDescriptionPrefix()) {
+            @Override public InteractionResult place(net.minecraft.world.item.context.BlockPlaceContext ctx) {
+                if (ctx.getPlayer() instanceof ServerPlayer player && !WyrmheartCrucible.unlocked(player)) return InteractionResult.FAIL;
+                return super.place(ctx);
+            }
+        });
+        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity(
+                (chamber, side) -> chamber.input, CHAMBER);
         item("hex_workbench", p -> new HexWorkbench.Kit(BENCH, p.useBlockDescriptionPrefix()));
         item("infinity_ore",p->new BlockItem(ORE,p.useBlockDescriptionPrefix()));
         item("voidstone",p->new BlockItem(VOIDSTONE,p.useBlockDescriptionPrefix()));

@@ -41,7 +41,7 @@ final class HexBenchPanel {
         int index = -1;
         if (dx >= 0 && dx < 162 && dy >= 0 && dy < 54) {
             int slot = (dy/18)*9 + dx/18;
-            if (VoidHunt.atSlot(slot) != null || slot < Hex.values().length || slot >= 18 && slot < 18 + HexSuit.upgrades.size()) index = slot;
+            if (slot == WyrmheartCrucible.BENCH_SLOT || VoidHunt.atSlot(slot) != null || slot < Hex.values().length || slot >= 18 && slot < 18 + HexSuit.upgrades.size()) index = slot;
         }
         if (index != hovered) {
             hovered = index;
@@ -50,11 +50,14 @@ final class HexBenchPanel {
         // Crossing another row on the way to an ingredient should keep the chosen recipe in view.
         if (index >= 0 && index != selected && System.nanoTime()-hoverSince >= 180_000_000L) {
             selected = index;
-            ingredients = index < Hex.values().length ? HexBenchMenu.materials(Hex.values()[index]) : VoidHunt.atSlot(index) != null ? VoidHunt.atSlot(index).ingredients() : Map.of();
+            if (index == WyrmheartCrucible.BENCH_SLOT) ingredients = WyrmheartCrucible.materials();
+            else if (index < Hex.values().length) ingredients = HexBenchMenu.materials(Hex.values()[index]);
+            else if (VoidHunt.atSlot(index) != null) ingredients = VoidHunt.atSlot(index).ingredients();
+            else ingredients = Map.of();
         }
         int x = left+7, y = top+70;
         g.fill(x,y,x+162,y+38,0xffc6c6c6);
-        if (selected >= 18 && VoidHunt.atSlot(selected) == null) {
+        if (selected >= 18 && selected < 18 + HexSuit.upgrades.size()) {
             String part = HexSuit.upgrades.get(selected-18);
             boolean head = part.equals("silk_lining") || part.equals("vein_follower");
             g.text(game.font,"Fits",x+1,y+8,0xff404040,false);
@@ -69,8 +72,9 @@ final class HexBenchPanel {
             return;
         }
         var hunt = VoidHunt.atSlot(selected);
-        var hex = hunt == null ? Hex.values()[selected] : null;
-        g.item((hunt == null ? Hexagens.MODULES.get(hex) : hunt.summonItem).getDefaultInstance(),x+1,y);
+        var hex = selected < Hex.values().length ? Hex.values()[selected] : null;
+        Item result = hex != null ? Hexagens.MODULES.get(hex) : hunt != null ? hunt.summonItem : Hexagens.CRUCIBLE.asItem();
+        g.item(result.getDefaultInstance(),x+1,y);
         g.text(game.font,"Ingredients",x+21,y+4,0xff404040,false);
         int ix = x+1;
         var inv = game.player.getInventory();
@@ -87,7 +91,7 @@ final class HexBenchPanel {
                         Component.literal(enough ? "Have "+have+" · Need "+need : "Missing "+(need-have)+" · Have "+have)),mx,my);
             ix += 32;
         }
-        if (hunt != null) return;
+        if (hex == null) return;
         int ax=x+140;
         g.text(game.font,"Fits",ax,y+4,0xff404040,false);
         var target=Hexagens.SUIT.get(hex.slot).getDefaultInstance();

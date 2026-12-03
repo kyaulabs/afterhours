@@ -1392,6 +1392,9 @@
       "minecraft:nautilus_shell": "Fish in open water for a Nautilus Shell. It comes from the treasure catch.",
       "hexagens:infinity_dust": "Grind 1 Infinity Crystal in a Tech Reborn Grinder for 2 dust.",
       "hexagens:angler_lure": "Draw a Void Angler over an island before you kill it. It drops one cyan lure from beneath its jaw.",
+      "hexagens:wyrm_heart": "Deal damage to the Void Wyrm and stay within 96 blocks when it falls. Each hunter who does so earns a Heart.",
+      "hexagens:regulator": "Craft a Regulator with 2 brass ingots, 2 Energized Power copper plates and 1 Tech Reborn electronic circuit.",
+      "deepresonance:energy_collector": "Place one Energy Collector on top of the Generator Parts. Fit a Generator Controller against the parts and give it a redstone signal.",
       "hexagens:hollow_scute": "Defeat Old Flint with the Fault Hammer summon. Land a hit and stay within 96 blocks when it falls.",
       "hexagens:forked_tine": "Defeat the Rift Hart with the Tine Whistle summon. Land a hit and stay within 96 blocks when it falls.",
       "hexagens:infinity_pearl": "Defeat Evercoil with the Seam Bait summon. Land a hit and stay within 96 blocks when it falls."
@@ -1512,6 +1515,49 @@
         },
         "reward": {
           "experience": 350
+        }
+      },
+      {
+        "id": "crystal_current",
+        "after": [
+          "vector_drive"
+        ],
+        "title": "Mount an Infinity Crystal",
+        "story": "Two lamps shine where the old crystal lit one.",
+        "description": "Crouch-use a whole Infinity Crystal on a clear side of a Deep Resonance Energy Collector. Its generator can draw 512 E/t from the crystal, twice the output of a perfect grown crystal.",
+        "icon": "hexagens:infinity_shard",
+        "goal": {
+          "discharge": "deepresonance:energy_collector"
+        },
+        "materials": {
+          "deepresonance:energy_collector": 1,
+          "hexagens:infinity_shard": 1
+        },
+        "reward": {
+          "experience": 100
+        }
+      },
+      {
+        "id": "wyrmheart_crucible",
+        "after": [
+          "hunt_void_wyrm"
+        ],
+        "title": "Set the Heart beating",
+        "story": "A streak of violet crosses the stone. The Heart answers with another.",
+        "description": "Build the Wyrmheart Crucible at the Hex Workbench. In The Void, set raw Voidstone against a side. Each ore costs 8,640,000,000 E. At 120,000 E/t it takes one hour. A smaller supply takes longer. Use an empty hand to check progress.",
+        "icon": "hexagens:wyrmheart_crucible",
+        "goal": {
+          "bench_assemble": "hexagens:wyrmheart_crucible"
+        },
+        "materials": {
+          "hexagens:wyrm_heart": 1,
+          "hexagens:infinity_shard": 1,
+          "hexagens:infinitum_ingot": 4,
+          "hexagens:regulator": 1
+        },
+        "reward": {
+          "item": "hexagens:voidstone",
+          "count": 4
         }
       }
     ]

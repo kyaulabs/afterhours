@@ -59,6 +59,7 @@ public final class HexBenchMenu extends ChestMenu {
 
     private void fillDesigns() {
         for (var hex : Hex.values()) getContainer().setItem(hex.ordinal(), Hexagens.MODULES.get(hex).getDefaultInstance());
+        getContainer().setItem(WyrmheartCrucible.BENCH_SLOT, Hexagens.CRUCIBLE.asItem().getDefaultInstance());
         for (var hunt : VoidHunt.values()) getContainer().setItem(VoidHunt.FIRST_SLOT+hunt.ordinal(),hunt.summonItem.getDefaultInstance());
         for (int i = 0; i < HexSuit.upgrades.size(); i++)
             getContainer().setItem(18 + i, Hexagens.PARTS.get(HexSuit.upgrades.get(i)).getDefaultInstance());
@@ -82,11 +83,13 @@ public final class HexBenchMenu extends ChestMenu {
                 }
             } else if (slot >= 18 && slot < 18 + HexSuit.upgrades.size()) {
                 calibrate(p, HexSuit.upgrades.get(slot - 18));
-            } else if (hunt != null && button == 0 && hunt.unlocked(p)) {
-                var needs=hunt.ingredients();
+            } else if (button == 0 && (hunt != null && hunt.unlocked(p)
+                    || slot == WyrmheartCrucible.BENCH_SLOT && WyrmheartCrucible.unlocked(p))) {
+                var needs = hunt == null ? WyrmheartCrucible.materials() : hunt.ingredients();
                 if(needs.entrySet().stream().allMatch(e->count(e.getKey())>=e.getValue())) {
                     needs.forEach(this::consume);
-                    give(p,hunt.summonItem);
+                    give(p, hunt == null ? Hexagens.CRUCIBLE.asItem() : hunt.summonItem);
+                    if (hunt == null) VoidHunt.record(p, "wyrmheart_crucible");
                     if(hunt==VoidHunt.WYRM)VoidHunt.record(p,"assemble_caller");
                 } else Hexagens.say(p,"You are missing a workbench ingredient.");
             }

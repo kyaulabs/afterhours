@@ -4,6 +4,7 @@ import json
 from zipfile import ZipFile, ZipInfo
 
 from epoch_runtime import compile_runtime
+from wyrmheart_model import crucible_model
 
 
 HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector life_support".split()
@@ -13,7 +14,7 @@ PARTS += ["infinity_dust", "infinitum_ingot", "angler_lure"]
 PARTS += "fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart".split()
 TOOLS = ["pickaxe", "axe", "shovel", "hoe"]
 INFINITY = ["infinity_" + kind for kind in [*TOOLS, "sword", "bow", "battery"]] + ["counterweight"]
-BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal"]
+BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal", "wyrmheart_crucible"]
 
 
 def build_hexagens(root):
@@ -97,7 +98,15 @@ def build_hexagens(root):
                   "tooltip.hexagens.reserve_fill":"Fill at a charging station to arm the reserve"})
     names.update({"key.hexagens.wheel": "Hold Hex Wheel", "key.hexagens.burst": "Fire active Hexes", "key.hexagens.recall": "Recall to bound rack"})
     resource("assets/hexagens/lang/en_us", names)
+    for active in (False, True):
+        suffix = "_lit" if active else ""
+        resource("assets/hexagens/models/block/wyrmheart_crucible"+suffix, crucible_model(active))
     for block in BLOCKS:
+        if block == "wyrmheart_crucible":
+            resource("assets/hexagens/blockstates/"+block, {"variants": {
+                "active=false": {"model":"hexagens:block/wyrmheart_crucible"},
+                "active=true": {"model":"hexagens:block/wyrmheart_crucible_lit"}}})
+            continue
         if block == "hex_charging_station":
             resource("assets/hexagens/blockstates/"+block, {"multipart":[{"apply":{"model":"hexagens:block/"+block}},
                      {"when":{"docked":"true"},"apply":{"model":"hexagens:block/docked_battery"}}]})
@@ -124,11 +133,11 @@ def build_hexagens(root):
             {"type": "minecraft:item", "name": "hexagens:infinity_shard", "modifier": {"type": "minecraft:explosion_decay"}}
         ]}]}]
     })
-    for name in ("voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench"):
+    for name in ("voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench", "wyrmheart_crucible"):
         resource("data/hexagens/loot_table/blocks/" + name, {"type":"minecraft:block","pools":[{"rolls":1,"entries":[
                  {"type":"minecraft:item","name":"hexagens:"+name}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]})
     stone = ["infinity_ore", "voidstone", "refined_voidstone"]
-    for tag,values in {"mineable/pickaxe": [*stone, "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
+    for tag,values in {"mineable/pickaxe": [*stone, "wyrmheart_crucible", "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
         resource("data/minecraft/tags/block/"+tag, {"replace": False, "values":["hexagens:"+v for v in values]})
 
     resource("data/hexagens/recipe/refined_voidstone", {"type":"minecraft:smelting","category":"blocks",

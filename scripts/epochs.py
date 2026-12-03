@@ -35,8 +35,8 @@ def evidence(goal):
     targets = value if kind == "craft_any" else [value]
     if not isinstance(targets, list) or not targets or not all(RESOURCE.fullmatch(v) for v in targets):
         raise ValueError(f"Invalid quest goal: {goal}")
-    if kind in ("hunt", "bench_assemble"):
-        return {"trigger": "minecraft:impossible"}  # The server credits participating hunters on death.
+    if kind in ("hunt", "bench_assemble", "discharge"):
+        return {"trigger": "minecraft:impossible"}  # Server-side gameplay records this evidence.
     if kind == "obtain":
         return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": value}]}}
     if kind == "travel":
@@ -182,7 +182,7 @@ def compile_journal(chapters, gates):
                         body.append(message("✓ " + q["title"], "green"))
                     elif all(states[parent] for parent in parents):
                         body.extend([message("→ " + q["title"], "gold"), message(q["description"])])
-                        if "summon" in q:
+                        if chapter.get("materialSources") and q["materials"].keys() <= chapter["materialSources"].keys():
                             for item, count in q["materials"].items():
                                 body.append({"type": "minecraft:item", "item": {"id": item, "count": count},
                                              "description": {"contents": chapter["materialSources"][item], "width": 270}})

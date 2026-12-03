@@ -64,6 +64,12 @@ For longer trips, combine a Hex Cell, a Tech Reborn Electronic Circuit and a Tur
 
 After your first iron pick, fit a hopper into an iron grate to discard surplus items. The generator unlocks an energy sink that uses a Tech Reborn battery and circuit. At the switchboard, an Ala tank and two copper plates convert an item can into a fluid drain. Combine one of each can with a blue XNet connector for the freight yard’s universal outlet. Filter the inlet. Its screen can return recently discarded items. [Trash Cans](https://modrinth.com/mod/trash-cans/version/WMwupD6j)
 
+## Wyrmheart Crucible
+
+After winding the Vector drive, crouch-use a whole Infinity Crystal on a clear side of a Deep Resonance Energy Collector. The mounted crystal holds a nominal 2 billion E and delivers 512 E/t through the generator, twice the rating of a perfect industrial crystal. A powered Generator Controller and a Generator Part beneath the collector complete the plant.
+
+Defeat the Void Wyrm, then fit its Heart, one Infinity Crystal, four Infinitum Ingots and a Regulator together at the Hex Workbench. Place the Crucible in The Void with raw Voidstone touching a horizontal face. Each ore costs **8,640,000,000 E**. At **120,000 E/t**, one block takes an hour. The Heart pulses while it works. An empty hand shows the E already invested. Leave the stone in place when shutting off the power.
+
 ## Infinitum forge
 
 One Infinity Crystal yields two Infinity Dust in a Tech Reborn grinder. An alloy smelter combines one dust with one tungstensteel ingot to cast one Infinitum Ingot. The journal opens this workshop after you harvest your first crystal.

@@ -5,7 +5,7 @@ import net.minecraft.world.phys.Vec3;
 import static net.kyaulabs.hexagens.SessionProbe.*;
 
 final class HuntView {
-    private static int benchTicks;
+    private static int benchTicks, viewTicks;
     static void tick(Minecraft game,String name) {
         if (name.equals("HexWitness") && has("bench-evercoil") && !has("witness-recipe") && game.gui.screen() == null) {
             var journal = new net.kyaulabs.afterhours.client.EpochJournalScreen(null, "end_game");
@@ -35,6 +35,23 @@ final class HuntView {
                 game.gameMode.handleContainerInput(menu.containerId,index,0,net.minecraft.world.inventory.ContainerInput.PICKUP,game.player);
                 mark("crafted-"+hunt.id);benchTicks=0;return;
             }
+        }
+        if (has("crucible-view") && !has("crucible-view-"+name) && game.gui.screen() == null) {
+            var pos = CrucibleTrial.POS;
+            var state = game.level.getBlockState(pos);
+            if (!state.is(Hexagens.CRUCIBLE) || !state.getValue(WyrmheartCrucible.ACTIVE)
+                    || !game.level.getBlockState(pos.above()).isAir()) return;
+            var look = new Vec3(pos.getX()+.5,pos.getY()+.58,pos.getZ()+.5).subtract(game.player.getEyePosition());
+            game.player.setYRot((float)Math.toDegrees(Math.atan2(-look.x,look.z)));
+            game.player.setXRot((float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance())));
+            game.gui.toastManager().clear();
+            game.gui.hud.clearTitles();
+            if (!game.gui.hud.isHidden()) game.gui.hud.toggle();
+            if (++viewTicks > 18) {
+                Screenshot.grab(game.gameDirectory,"hunt-wyrmheart-crucible.png",game.gameRenderer.mainRenderTarget(),1,c->{});
+                mark("crucible-view-"+name);
+            }
+            return;
         }
         if(!game.level.dimension().equals(Hexagens.VOID) || game.gui.screen()!=null)return;
         var p=game.player;
