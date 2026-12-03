@@ -1544,7 +1544,7 @@
         ],
         "title": "Set the Heart beating",
         "story": "A streak of violet crosses the stone. The Heart answers with another.",
-        "description": "Build the Wyrmheart Crucible at the Hex Workbench. In The Void, set raw Voidstone against a side. Each ore costs 8,640,000,000 E. At 120,000 E/t it takes one hour. A smaller supply takes longer. Use an empty hand to check progress.",
+        "description": "Build the Wyrmheart Crucible at the Hex Workbench. Leave two blocks of height in The Void and place raw Voidstone against the side of its base. Each ore costs 8,640,000,000 E. At 120,000 E/t it takes one hour. A smaller supply takes longer. Use an empty hand to check progress.",
         "icon": "hexagens:wyrmheart_crucible",
         "goal": {
           "bench_assemble": "hexagens:wyrmheart_crucible"

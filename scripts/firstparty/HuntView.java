@@ -42,8 +42,9 @@ final class HuntView {
             var pos = CrucibleTrial.POS;
             var state = game.level.getBlockState(pos);
             if (!state.is(Hexagens.CRUCIBLE) || (!angled && !state.getValue(WyrmheartCrucible.ACTIVE))
-                    || !game.level.getBlockState(pos.above()).isAir()) return;
-            var look = new Vec3(pos.getX()+.5,pos.getY()+.58,pos.getZ()+.5).subtract(game.player.getEyePosition());
+                    || !WyrmheartCrucible.isHalf(game.level.getBlockState(pos.above()),true)
+                    || game.level.getBlockState(pos.above()).getValue(WyrmheartCrucible.ACTIVE)!=state.getValue(WyrmheartCrucible.ACTIVE)) return;
+            var look = new Vec3(pos.getX()+.5,pos.getY()+1.02,pos.getZ()+.5).subtract(game.player.getEyePosition());
             game.player.setYRot((float)Math.toDegrees(Math.atan2(-look.x,look.z)));
             game.player.setXRot((float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance())));
             game.gui.toastManager().clear();

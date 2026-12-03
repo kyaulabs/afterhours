@@ -17,10 +17,12 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 # A texel is one Minecraft pixel. Small, connected flecks leave the large cut faces legible.
 PIGMENTS = {
-    "heart_shadow": ("wyrmheart_shadow", (83, 35, 141)),
-    "heart_royal": ("wyrmheart_royal", (134, 57, 196)),
-    "heart_violet": ("wyrmheart_facet", (174, 85, 239)),
+    "heart_shadow": ("wyrmheart_shadow", (76, 31, 143)),
+    "heart_royal": ("wyrmheart_royal", (120, 52, 195)),
+    "heart_violet": ("wyrmheart_facet", (163, 78, 240)),
     "heart_glint": ("wyrmheart_glint", (213, 152, 255)),
+    "cyan": ("wyrmheart_fissure", (57, 218, 255)),
+    "heart_cleft": ("wyrmheart_cleft", (80, 111, 230)),
     "horn": ("wyrmheart_horn", (75, 65, 87)),
 }
 METALS = {"pad_gasket": "211f27", "pad_lower": "292a34", "pad_cast": "41414b",
@@ -100,7 +102,7 @@ def piece(group, name, faces):
         face.material_index = keys.index(key)
     bm = bmesh.new()
     bm.from_mesh(mesh)
-    # Shared seam intersections can differ by a float ULP on adjoining planes.
+    # Weld coincident corners from adjoining cuts.
     bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=2e-6)
     assert all(e.is_manifold for e in bm.edges), name
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -211,60 +213,95 @@ for i,x in enumerate((4.4,5.6,6.8,8,9.2,10.4,11.6)):
     length = 7.2 - abs(i-3)*.75
     box(P,"Crown cooling vane %d"%i,(x,8),.67,length,15.24,15.8,.19,"pad_cast" if i!=3 else "pad_copper")
 
-# A two-lobed outline surrounds two offset ridges. Each side has a different cut and visible depth.
-outline = [(8,5.05),(6.55,6.12),(5.25,7.07),(4.65,8.55),(4.8,9.6),(5.5,10.35),
-    (6.55,10.62),(7.4,10.1),(8.05,9.56),(8.97,10.42),(10.05,10.82),(11.05,10.25),
-    (11.55,9.15),(11.35,7.8),(10.55,6.8),(9.1,5.78)]
-rim = [Vector((x,y,8+.22*math.sin(i*1.57))) for i,(x,y) in enumerate(outline)]
+# Half-pixel carving grid (32 cells per block). Each course is read from crown to
+# tip. The digits give the depth on either side of the waist and the amethyst
+# shade on the broad face. The gaps cut the cleft between the two lobes.
+courses = (
+    (2, "121....121",     "121....121"),
+    (1, "12332..233321",  "11221..122211"),
+    (0, "12344323454421", "01233101233210"),
+    (0, "23455434566532", "01223210123321"),
+    (0, "34566545677643", "10012101123210"),
+    (0, "34566666776643", "01220110122101"),
+    (0, "23456677766532", "01232101111010"),
+    (1, "2345666666542",  "0112011122100"),
+    (2, "234556665432",   "001001122110"),
+    (3, "2345555432",     "0100112210"),
+    (4, "12344432",       "00101221"),
+    (5, "123321",         "011221"),
+    (6, "122",            "121"),
+    (7, "1",              "2"),
+)
+palette = ("heart_shadow", "heart_royal", "heart_violet", "heart_glint")
+crystal = {}
+for row,(start,depths,shades) in enumerate(courses):
+    assert len(depths)==len(shades), (depths,shades)
+    y = len(courses)-1-row
+    for x,(depth,shade) in enumerate(zip(depths,shades),start):
+        if depth==".":
+            continue
+        front = int(depth)
+        # The deeper crown ridge changes shoulders on the reverse face.
+        back = max(1, front + (1 if x<6 and y>6 else -1 if x>8 and y>6 else 0))
+        for z in range(-back,front):
+            crystal[x,y,z] = int(shade)
+
+# Trace the break through the entire solid. Thus the cyan cells on each side
+# meet the same fracture at the rim, including the short vertical jog halfway up.
+crack = (3,3,4,5,5,5,7,7,8,8,8,9,9,10)
+def mineral(x,y,z,normal,shade):
+    seam = crack[x] - int(z < -2) + int(z >= 4 and x >= 10)
+    if y==seam or (x==6 and y==seam-1):
+        return "cyan"
+    if ((x in (3,7,11) and y==seam-1) or (x==9 and y==seam+1)):
+        return "heart_cleft"
+    if normal[1]<0 or (normal[0]>0 and z<3):
+        shade = max(0,shade-1)
+    return palette[shade]
+
+# Skin the union once. Sharing the relaxed corners gives the ridges little
+# bevels while leaving the color boundaries cut on whole square pixels.
+directions = (
+    ((0,0,1), ((0,0,1),(1,0,1),(1,1,1),(0,1,1))),
+    ((0,0,-1),((1,0,0),(0,0,0),(0,1,0),(1,1,0))),
+    ((1,0,0), ((1,0,1),(1,0,0),(1,1,0),(1,1,1))),
+    ((-1,0,0),((0,0,0),(0,0,1),(0,1,1),(0,1,0))),
+    ((0,1,0), ((0,1,1),(1,1,1),(1,1,0),(0,1,0))),
+    ((0,-1,0),((0,0,0),(1,0,0),(1,0,1),(0,0,1))),
+)
+patches = []
+neighbors = {}
+for (x,y,z),shade in crystal.items():
+    for normal,corners in directions:
+        dx,dy,dz = normal
+        if (x+dx,y+dy,z+dz) in crystal:
+            continue
+        ring = [(x+i,y+j,z+k) for i,j,k in corners]
+        for a,b in zip(ring,ring[1:]+ring[:1]):
+            neighbors.setdefault(a,set()).add(b)
+            neighbors.setdefault(b,set()).add(a)
+        patches.append((mineral(x,y,z,normal,shade),ring,normal))
+
+positions = {}
+for grid,adjacent in neighbors.items():
+    point = Vector(grid)
+    center = sum((Vector(v) for v in sorted(adjacent)),Vector((0,0,0))) / len(adjacent)
+    x,y,z = point.lerp(center,.50)
+    # Scale the grid to fit the existing horn roots, jaws, and suspended tip.
+    positions[grid] = (4.5+.5*x, 5.04+.415*y, 8+.48*z)
+
 heart_faces = []
-palette = ["heart_shadow","heart_royal","heart_violet","heart_glint"]
-
-def seam(v):
-    x,y,z = v
-    return y - (8.05+.45*(x-8)+.16*(z-8)+.24*math.sin(1.4*x+.6*z))
-
-def clip(poly, threshold, sign):
-    result = []
-    for i,(a,da) in enumerate(poly):
-        b,db = poly[(i+1)%len(poly)]
-        if sign*(da-threshold)>=0:
-            result.append((a,da))
-        if (da<threshold)!=(db<threshold):
-            result.append((a.lerp(b,(threshold-da)/(db-da)),threshold))
-    return result
-
-def facet(a,b,c,shade):
-    tri = [(p,seam(p)) for p in (a,b,c)]
-    for key,poly in ((palette[shade],clip(tri,-.095,-1)),("pad_lamp",clip(clip(tri,-.095,1),.095,-1)),
-                     (palette[shade],clip(tri,.095,1))):
-        if len(poly)>=3:
-            heart_faces.append((key,[v for v,d in poly]))
-
-for side in (1,-1):
-    shoulder = [Vector((8+(v.x-8)*.66,8.38+(v.y-8.38)*.70,
-                 8+side*(2+.41*math.sin(i*1.7+side)))) for i,v in enumerate(rim)]
-    # The central table is a folded, seven-sided cut. Its long planes run across the
-    # crystal rather than all radiating from the same vertex.
-    stations = (0,3,5,8,10,12,14)
-    table = [Vector((x if side==1 else x+.15,y,8+side*z)) for x,y,z in (
-        (7.83,7.09,2.79),(6.45,8.20,2.77),(7.05,9.23,2.85),(8.08,8.88,3.41),
-        (9.34,9.46,2.85),(9.69,8.47,2.77),(8.8,7.45,3.12))]
-    for i in range(len(rim)):
-        k = (i+1)%len(rim)
-        # Strong broad highlights live on upper left planes, with a darker lower/right flank.
-        grade = (1,1,2,2,3,2,3,1,0,2,3,1,2,0,1,0)[i]
-        facet(rim[i],rim[k],shoulder[i],max(0,grade-1))
-        facet(rim[k],shoulder[k],shoulder[i],grade)
-    for n,start in enumerate(stations):
-        k = (n+1)%len(table)
-        stop = stations[k] or len(rim)
-        mid = (start+stop+1)//2
-        for j in range(start,stop):
-            point = table[n] if j<mid else table[k]
-            facet(shoulder[j],shoulder[(j+1)%len(rim)],point,(1,2,1,3,1,2,2,1,2,2,3,1,2,1,1,2)[j])
-        facet(table[n],shoulder[mid%len(rim)],table[k],(1,2,1,2,3,1,2)[n])
-    for a,b,c,shade in ((0,1,6,1),(1,3,6,2),(1,2,3,3),(3,5,6,1),(3,4,5,2)):
-        facet(table[a],table[b],table[c],shade)
+for paint,ring,normal in patches:
+    corners = [positions[v] for v in ring]
+    x,y,z = ring[0]
+    if normal[2] and paint in palette[1:] and (2*x+y+z)%5==0:
+        # A broken corner catches a second tone within a few of the crystal pixels.
+        if (x//3+y//3)%2:
+            corners = corners[1:]+corners[:1]
+        a,b,c,d = corners
+        heart_faces.extend(((paint,[a,b,c]),(palette[palette.index(paint)-1],[a,c,d])))
+    else:
+        heart_faces.append((paint,corners))
 piece("Wyrm Heart","Cleft amethyst core",heart_faces)
 
 for side in (-1,1):
@@ -323,19 +360,42 @@ def bake(path,facets,extra):
         model["textures"]["glass"] = "hexagens:block/crucible_glass"
     path.write_text(json.dumps(model,separators=(",",":"))+"\n",encoding="utf-8")
 
-housing = collect(["Wyrm Heart",P,W,S])
-assert all(0 <= c <= 16 for _,poly in housing for v in poly for c in v)
-bake(ASSETS/"models/block/wyrmheart_crucible.json",housing,{"elements":elements})
 heart = collect(["Wyrm Heart"])
 for _,poly in heart:
     for v in poly:
         v[:] = [round(8+1.75*(num-mid),4) for num,mid in zip(v,(8,8.8,8))]
 bake(ASSETS/"models/item/wyrm_heart_held.json",heart,{})
+# The separate trophy keeps its hand scale. Fit the chamber specimen between the
+# induction jaws and the crown, with square crystal pixels seen through the glass.
+def housing_height(y):
+    if y<=4.25:
+        return y*7.75/4.25
+    if y<=12.9:
+        return 7.75+(y-4.25)*(26.6-7.75)/(12.9-4.25)
+    return 26.6+(y-12.9)*(32-26.6)/(15.8-12.9)
+
+for group in groups.values():
+    for obj in group.objects:
+        for v in obj.data.vertices:
+            if group==groups["Wyrm Heart"]:
+                v.co.x *= 1.25
+                v.co.y *= 1.25
+                v.co.z = (16.75+(16*v.co.z-8.8)*1.5)/16
+            else:
+                v.co.z = housing_height(v.co.z*16)/16
+        obj.data.update()
+for pane in elements:
+    for key in ("from","to"):
+        pane[key][1] = round(housing_height(pane[key][1]),4)
+housing = collect(["Wyrm Heart",P,W,S])
+assert all(0<=x<=16 and 0<=y<=32 and 0<=z<=16 for _,poly in housing for x,y,z in poly)
+assert max(y for _,poly in housing for x,y,z in poly)==32
+bake(ASSETS/"models/block/wyrmheart_crucible.json",housing,{"elements":elements})
 for screen in bpy.data.screens:
     for area in screen.areas:
         if area.type=="VIEW_3D":
             area.spaces.active.shading.color_type="MATERIAL"
-            area.spaces.active.region_3d.view_distance=2.4
-            area.spaces.active.region_3d.view_location=(0,0,.5)
+            area.spaces.active.region_3d.view_distance=3.8
+            area.spaces.active.region_3d.view_location=(0,0,1)
 bpy.ops.wm.save_as_mainfile(filepath=str(ART/"wyrmheart_crucible.blend"),compress=True)
 print(f"Verified {len(housing)} housing and Heart faces, {len(heart)} trophy faces, four panes")

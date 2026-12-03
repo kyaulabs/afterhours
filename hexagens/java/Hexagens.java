@@ -105,14 +105,11 @@ public final class Hexagens implements ModInitializer {
         item("charging_rack",p->new BlockItem(RACK,p.useBlockDescriptionPrefix()));
         item("hex_charging_station",p->new BlockItem(STATION,p.useBlockDescriptionPrefix()));
         team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity((buffer,side)->buffer.input,CHARGER);
-        item("wyrmheart_crucible", p -> new BlockItem(CRUCIBLE, p.useBlockDescriptionPrefix()) {
-            @Override public InteractionResult place(net.minecraft.world.item.context.BlockPlaceContext ctx) {
-                if (ctx.getPlayer() instanceof ServerPlayer player && !WyrmheartCrucible.unlocked(player)) return InteractionResult.FAIL;
-                return super.place(ctx);
-            }
-        });
-        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity(
-                (chamber, side) -> chamber.input, CHAMBER);
+        item("wyrmheart_crucible", p -> new WyrmheartCrucible.Kit(CRUCIBLE,p.useBlockDescriptionPrefix()));
+        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlocks((level,pos,state,entity,side) -> {
+            var base = state.getValue(WyrmheartCrucible.UPPER) ? level.getBlockEntity(pos.below()) : entity;
+            return base instanceof WyrmheartCrucible.Chamber chamber ? chamber.input : null;
+        }, CRUCIBLE);
         item("hex_workbench", p -> new HexWorkbench.Kit(BENCH, p.useBlockDescriptionPrefix()));
         item("infinity_ore",p->new BlockItem(ORE,p.useBlockDescriptionPrefix()));
         item("voidstone",p->new BlockItem(VOIDSTONE,p.useBlockDescriptionPrefix()));

@@ -3,6 +3,7 @@ import io
 import json
 from zipfile import ZipFile, ZipInfo
 
+from crucible_model import crucible_models
 from epoch_runtime import compile_runtime
 
 
@@ -98,9 +99,8 @@ def build_hexagens(root):
     names.update({"key.hexagens.wheel": "Hold Hex Wheel", "key.hexagens.burst": "Fire active Hexes", "key.hexagens.recall": "Recall to bound rack"})
     resource("assets/hexagens/lang/en_us", names)
     crucible = "assets/hexagens/models/block/wyrmheart_crucible"
-    lit = json.loads(entries[crucible + ".json"])
-    lit["textures"]["heart_violet"] = "hexagens:block/wyrmheart_pulse"
-    resource(crucible + "_lit", lit)
+    for suffix, model in crucible_models(json.loads(entries[crucible + ".json"])):
+        resource(crucible + suffix,model)
     resource("assets/hexagens/items/wyrm_heart", {"model": {
         "type": "minecraft:select", "property": "minecraft:display_context",
         "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "hexagens:item/wyrm_heart"}}],
@@ -108,8 +108,9 @@ def build_hexagens(root):
     for block in BLOCKS:
         if block == "wyrmheart_crucible":
             resource("assets/hexagens/blockstates/"+block, {"variants": {
-                "active=false": {"model":"hexagens:block/wyrmheart_crucible"},
-                "active=true": {"model":"hexagens:block/wyrmheart_crucible_lit"}}})
+                f"active={str(active).lower()},upper={str(upper).lower()}": {
+                    "model":"hexagens:block/wyrmheart_crucible_" + ("upper" if upper else "lower") + ("_lit" if active else "")}
+                for upper in (False,True) for active in (False,True)}})
             continue
         if block == "hex_charging_station":
             resource("assets/hexagens/blockstates/"+block, {"multipart":[{"apply":{"model":"hexagens:block/"+block}},

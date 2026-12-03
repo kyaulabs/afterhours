@@ -11,6 +11,8 @@ import net.minecraft.server.level.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.*;
@@ -47,6 +49,35 @@ final class CrucibleTrial {
         level.setBlockAndUpdate(COLLECTOR,Blocks.AIR.defaultBlockState());
     }
 
+    private static void checkRemovalAndUpgrade(ServerLevel level, ServerPlayer player) {
+        at(player,level,POS.south(2));
+        for (var struck : java.util.List.of(POS.above(),POS)) {
+            player.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(Items.DIAMOND_PICKAXE));
+            check(player.gameMode.destroyBlock(struck) && level.isEmptyBlock(POS) && level.isEmptyBlock(POS.above()),
+                    "Breaking either half must remove the assembly");
+            var drops = level.getEntitiesOfClass(ItemEntity.class,new AABB(POS).inflate(3),e->e.getItem().is(Hexagens.CRUCIBLE.asItem()));
+            check(drops.size()==1 && drops.getFirst().getItem().getCount()==1,"Mining a Crucible must drop exactly one kit");
+            var kit = drops.getFirst().getItem().copy();
+            drops.getFirst().discard();
+            if (struck.equals(POS.above())) {
+                player.setItemInHand(InteractionHand.MAIN_HAND,kit);
+                kit.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,hit(POS.below())));
+                check(kit.isEmpty(),"Mined Crucible kit must be placeable again");
+            }
+        }
+        level.setBlockAndUpdate(POS.above(),Blocks.OBSIDIAN.defaultBlockState());
+        level.setBlockAndUpdate(POS,Hexagens.CRUCIBLE.defaultBlockState());
+        level.setBlockAndUpdate(POS.west(),Hexagens.VOIDSTONE.defaultBlockState());
+        var old = (WyrmheartCrucible.Chamber)level.getBlockEntity(POS);
+        old.input.amount=17;
+        old.tick(level);
+        check(level.getBlockState(POS.above()).is(Blocks.OBSIDIAN) && old.input.amount==17,"Obstructed legacy machine spent power or replaced a block");
+        level.removeBlock(POS.above(),false);
+        old.tick(level);
+        check(WyrmheartCrucible.isHalf(level.getBlockState(POS.above()),true) && old.input.amount==0
+                && old.saveWithFullMetadata(level.registryAccess()).getLongOr("invested",0)==17,"Legacy machine did not resume after clearing its crown");
+    }
+
     boolean tick(ServerLevel level, ServerPlayer player, ServerPlayer witness, BlockPos floor) {
         if (!built) {
             var benchPos = floor.west(9).above();
@@ -63,8 +94,14 @@ final class CrucibleTrial {
             var kit = inventory.removeItem(slot,1);
             at(player,level,POS.south(2).east());
             player.setItemInHand(InteractionHand.MAIN_HAND,kit);
+            level.setBlockAndUpdate(POS.above(),Blocks.OBSIDIAN.defaultBlockState());
             kit.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,hit(POS.below())));
-            check(kit.isEmpty() && level.getBlockState(POS).is(Hexagens.CRUCIBLE),"Place the crafted Crucible");
+            check(kit.getCount()==1 && level.isEmptyBlock(POS) && level.getBlockState(POS.above()).is(Blocks.OBSIDIAN),
+                    "Insufficient headroom consumed the kit or replaced the ceiling");
+            level.removeBlock(POS.above(),false);
+            kit.useOn(new UseOnContext(player,InteractionHand.MAIN_HAND,hit(POS.below())));
+            check(kit.isEmpty() && WyrmheartCrucible.isHalf(level.getBlockState(POS),false)
+                    && WyrmheartCrucible.isHalf(level.getBlockState(POS.above()),true),"Place both halves of the crafted Crucible");
             if (witness != null) at(witness,level,POS.south(2).west());
             level.setBlockAndUpdate(POS.west(),Hexagens.VOIDSTONE.defaultBlockState());
             level.setBlockAndUpdate(POS.north(),Hexagens.REFINED_VOIDSTONE.defaultBlockState());
@@ -116,6 +153,7 @@ final class CrucibleTrial {
             level.setBlockEntity(java.util.Objects.requireNonNull(restored));
         }
         var sink = EnergyStorage.SIDED.find(level,POS,Direction.NORTH);
+        check(sink!=null && sink==EnergyStorage.SIDED.find(level,POS.above(),Direction.UP),"Both halves must share one energy buffer");
         var chamber = (WyrmheartCrucible.Chamber)level.getBlockEntity(POS);
         int cycles = age<45 ? 1 : 160;
         for (int i=0; i<cycles && supplied<WyrmheartCrucible.ORE_COST; i++) {
@@ -133,14 +171,14 @@ final class CrucibleTrial {
                 level.setBlockAndUpdate(POS.offset(x,-2,z),Hexagens.VOIDSTONE.defaultBlockState());
                 level.setBlockAndUpdate(POS.offset(x,-1,z),Blocks.AIR.defaultBlockState());
             }
-            player.teleportTo(level,POS.getX()+1.02,POS.getY()-1,POS.getZ()+2.18,java.util.Set.of(),0,0,true);
+            level.setBlockAndUpdate(POS.offset(1,-1,3),Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState());
+            player.teleportTo(level,POS.getX()+1.12,POS.getY()-.5,POS.getZ()+3.12,java.util.Set.of(),0,0,true);
             if (witness!=null) at(witness,level,POS.west().south(2).below());
             mark("crucible-view");
         }
         if (!has("crucible-angle") && viewsReady("crucible-view",witness) && level.getBlockState(POS.west()).is(Hexagens.ORE)) {
-            // Half a block of elevation keeps the Heart visible beneath the mantel.
-            level.setBlockAndUpdate(POS.east(2).south().below(),Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState());
-            player.teleportTo(level,POS.getX()+2.16,POS.getY()-.5,POS.getZ()+1.68,java.util.Set.of(),0,0,true);
+            level.setBlockAndUpdate(POS.east(2).south(2).below(),Hexagens.VOIDSTONE.defaultBlockState());
+            player.teleportTo(level,POS.getX()+2.34,POS.getY(),POS.getZ()+2.25,java.util.Set.of(),0,0,true);
             if (witness!=null) {
                 level.setBlockAndUpdate(POS.west().south(2).below(),Hexagens.VOIDSTONE.defaultBlockState());
                 at(witness,level,POS.west().south(2));
@@ -151,6 +189,7 @@ final class CrucibleTrial {
                 || !viewsReady("crucible-angle",witness)) return false;
         check(supplied == WyrmheartCrucible.ORE_COST && sink.getAmount()==0, "Crucible growth ledger");
         check(level.getBlockState(POS.north()).is(Hexagens.REFINED_VOIDSTONE),"Crucible grew the wrong substrate");
+        checkRemovalAndUpgrade(level,player);
         System.out.println("AFTERHOURS_CRUCIBLE_OK input="+supplied+" harvested=1");
         return true;
     }
