@@ -7,6 +7,19 @@ import static net.kyaulabs.hexagens.SessionProbe.*;
 final class HuntView {
     private static int benchTicks;
     static void tick(Minecraft game,String name) {
+        if (name.equals("HexWitness") && has("bench-evercoil") && !has("witness-recipe") && game.gui.screen() == null) {
+            var journal = new net.kyaulabs.afterhours.client.EpochJournalScreen(null, "end_game");
+            game.gui.setScreen(journal);
+            var node = journal.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance)
+                    .map(net.minecraft.client.gui.components.Button.class::cast)
+                    .filter(button -> button.getMessage().getString().equals("Draw up Evercoil")).findFirst().orElseThrow();
+            node.onPress(new net.minecraft.client.input.KeyEvent(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN, 0, 0));
+            String entry = journal.getNarrationMessage().getString();
+            check(entry.contains("Seam Bait") && entry.contains("1 × Angler Lure") && entry.contains("Void Angler"),
+                    "Bystander cannot read the Angler ingredient source");
+            journal.onClose();
+            mark("witness-recipe");
+        }
         if(name.equals("HexTester") && game.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen screen) {
             for(var hunt:VoidHunt.values()){
                 if(!has("bench-"+hunt.id) || has("crafted-"+hunt.id))continue;

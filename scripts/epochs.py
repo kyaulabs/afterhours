@@ -120,6 +120,9 @@ def compile_journal(chapters, gates):
                 for item, count in quest["materials"].items()
             ):
                 raise ValueError(f"{cid}: invalid journal details for {qid}")
+            if "summon" in quest and (not RESOURCE.fullmatch(quest["summon"]) or
+                    any(not chapter.get("materialSources", {}).get(item, "").strip() for item in quest["materials"])):
+                raise ValueError(f"{qid}: summon ingredients require sources")
             for material in quest["materials"]:
                 check_item_stage(material, earned_stage[prev], qid, "material")
             emit("advancement", "evidence/" + qid, {
@@ -179,6 +182,10 @@ def compile_journal(chapters, gates):
                         body.append(message("✓ " + q["title"], "green"))
                     elif all(states[parent] for parent in parents):
                         body.extend([message("→ " + q["title"], "gold"), message(q["description"])])
+                        if "summon" in q:
+                            for item, count in q["materials"].items():
+                                body.append({"type": "minecraft:item", "item": {"id": item, "count": count},
+                                             "description": {"contents": chapter["materialSources"][item], "width": 270}})
                     else:
                         body.append(message("· " + q["title"], "gray"))
             else:

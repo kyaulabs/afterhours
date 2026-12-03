@@ -29,7 +29,7 @@ class JournalProbe {
     };
     private int structure, angle;
     private JsonArray chapters;
-    private int visited;
+    private int visited, baitPreview;
     private int lastTabX = -1;
     private boolean closed, inspected, captured, reopened, capturedFinalPage;
 
@@ -77,7 +77,7 @@ class JournalProbe {
             return false;
         }
         if (screen == null || !screen.getTitle().getString().equals("Epoch journal")) return false;
-        if (!closed && visited > 0 && structure == 0) {
+        if (!closed && visited > 0 && structure == 0 && baitPreview == 0) {
             String prior = chapters.get(visited - 1).getAsJsonObject().get("id").getAsString();
             if (java.util.Set.of("wood", "iron", "charcoal", "signal_work", "automation", "industry", "atomic",
                     "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum", "end_game").contains(prior))
@@ -121,6 +121,18 @@ class JournalProbe {
                         quest.get("id").getAsString().equals("bench") ? "Available" : "Locked"}) {
                     if (!detail.contains(part)) throw new IllegalStateException("Missing " + part + " in " + detail);
                 }
+                if (quest.has("summon")) {
+                    var hunt = Arrays.stream(net.kyaulabs.hexagens.VoidHunt.values()).filter(h ->
+                            items.getKey(h.summonItem).toString().equals(quest.get("summon").getAsString())).findFirst().orElseThrow();
+                    var materials = quest.getAsJsonObject("materials");
+                    if (hunt.ingredients().size() != materials.size()) throw new IllegalStateException("Recipe size for " + hunt);
+                    hunt.ingredients().forEach((item, count) -> {
+                        String id = items.getKey(item).toString();
+                        String source = c.getAsJsonObject("materialSources").get(id).getAsString();
+                        if (materials.get(id).getAsInt() != count || !detail.contains(source))
+                            throw new IllegalStateException("Incorrect journal recipe or missing source for " + id);
+                    });
+                }
                 var reward = quest.getAsJsonObject("reward");
                 String grant = detail.substring(detail.lastIndexOf(". Earns "));
                 if (reward.has("item")) {
@@ -151,6 +163,17 @@ class JournalProbe {
                 }
             }
             click(screen, c.getAsJsonArray("quests").get(0).getAsJsonObject().get("title").getAsString());
+        } else if (baitPreview == 0) {
+            openChapter(screen, "End Game");
+            click(screen, "Draw up Evercoil");
+            var window = game.getWindow();
+            int x = (screen.width - 252) / 2 + 130, y = (screen.height - 140) / 2 + 121;
+            game.mouseHandler.onMove(window.handle(), x * window.getScreenWidth() / (double)screen.width,
+                    y * window.getScreenHeight() / (double)screen.height, 0, 0);
+            baitPreview++;
+        } else if (baitPreview == 1) {
+            capture(game, "seam-bait-source");
+            baitPreview++;
         } else if (structure < STRUCTURES.length) {
             openChapter(screen, STRUCTURES[structure][0]);
             click(screen, STRUCTURES[structure][1]);

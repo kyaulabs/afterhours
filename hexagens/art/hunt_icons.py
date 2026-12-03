@@ -25,12 +25,20 @@ def icon(name):
         if name=='tine_whistle':
             shape([(1,12),(5,9),(7,11),(3,15),(1,15)],brass)
             draw.point((7,8),ink)
+    elif name=='angler_lure':
+        line([(3,1),(6,1),(9,4),(9,7),(7,9)],ink,3)
+        line([(3,1),(6,1),(8,3),(9,5),(8,7)],steel)
+        shape([(6,7),(9,7),(11,10),(10,13),(8,15),(5,14),(4,12),(4,10)],'#14788b')
+        line([(6,9),(8,8),(9,10),(8,12),(6,13),(5,11)],'#45d8e7',2)
+        line([(6,10),(7,9),(8,9)],'#d1ffff')
     elif name=='seam_bait':
         line([(1,3),(4,1),(8,1),(11,4)],steel)
         shape([(2,6),(6,3),(10,3),(13,6),(12,10),(8,12),(4,11),(2,9)],purple)
         line([(4,7),(7,4),(9,4)],light)
         line([(6,9),(9,6),(11,6)],blue)
         line([(10,11),(11,14),(13,14),(14,12)],brass,2)
+        line([(13,9),(14,10),(14,12)],'#2c9aa9',2)
+        draw.point((14,10),'#bcffff')
     elif name in ('hollow_scute','wyrm_caller'):
         shape([(0,8),(3,5),(11,4),(15,7),(14,10),(11,13),(5,14),(2,12)],steel)
         shape([(2,8),(5,6),(11,5),(13,7),(10,9),(4,10)],ink)
@@ -50,7 +58,7 @@ def icon(name):
         if name=='end_game':
             line([(2,2),(4,5)],bone);line([(12,5),(14,2)],bone)
     return im
-for name in 'fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart'.split():
+for name in 'angler_lure fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart'.split():
     icon(name).save(assets/'item'/f'{name}.png')
 tabs=ROOT/'epochs/assets/afterhours_epochs/textures/gui/sprites/chapters'
 size=Image.open(tabs/'starfield.png').size

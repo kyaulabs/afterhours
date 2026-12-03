@@ -253,7 +253,7 @@ def run(args, tmp):
                 for angle in ("", "-turned")]
     for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
                     "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum",
-                    "end_game", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
+                    "end_game", "seam-bait-source", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     if args.journal_only:

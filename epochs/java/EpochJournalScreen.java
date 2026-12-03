@@ -253,13 +253,21 @@ public final class EpochJournalScreen extends Screen {
         }
         int inputX = left+12+(prerequisites(selected).isEmpty()?0:20+22*prerequisites(selected).size());
         if (!prerequisites(selected).isEmpty()) g.text(font, "After", left + 12, top + 100, PAPER, false);
-        g.text(font, "Uses", inputX, top + 100, PAPER, false);
+        var recipe = selected.summon() == null ? Component.literal("Uses") : JournalBook.item(selected.summon()).getHoverName();
+        g.text(font, recipe, inputX, top + 100, PAPER, false);
         g.text(font, "Reward", left + 194, top + 100, PAPER, false);
         for (var entry : selected.materials().entrySet()) {
             var item = JournalBook.item(entry.getKey());
             slot(g, inputX, top + 111, item, entry.getValue());
-            if (over(mx, my, inputX, top + 111, 20, 20))
-                g.setTooltipForNextFrame(Component.literal(entry.getValue() + " × ").append(item.getHoverName()), mx, my);
+            if (over(mx, my, inputX, top + 111, 20, 20)) {
+                var tip = Component.literal(entry.getValue() + " × ").append(item.getHoverName());
+                String source = chapter.source(entry.getKey());
+                if (source == null) g.setTooltipForNextFrame(tip, mx, my);
+                else {
+                    tip.append("\n").append(Component.literal(source).withStyle(net.minecraft.ChatFormatting.GRAY));
+                    g.setTooltipForNextFrame(font.split(tip, Math.min(195, width - 24)), mx, my);
+                }
+            }
             inputX += 22;
         }
         var reward = selected.reward();
@@ -292,7 +300,12 @@ public final class EpochJournalScreen extends Screen {
         for (String prior : prerequisites(selected))
         for (Chapter c : BOOK.chapters()) for (Quest q : c.quests()) if (q.id().equals(prior))
             message.append(" Requires " + q.title() + ".");
-        selected.materials().forEach((id, n) -> message.append(" " + n + " × ").append(JournalBook.item(id).getHoverName()));
+        if (selected.summon() != null)
+            message.append(" Hex Workbench recipe for ").append(JournalBook.item(selected.summon()).getHoverName()).append(".");
+        selected.materials().forEach((id, n) -> {
+            message.append(" " + n + " × ").append(JournalBook.item(id).getHoverName());
+            if (chapter.source(id) != null) message.append(". " + chapter.source(id));
+        });
         var reward = selected.reward();
         message.append(". Earns ");
         if (reward.item() != null) message.append(reward.count() + " × ").append(JournalBook.item(reward.item()).getHoverName());

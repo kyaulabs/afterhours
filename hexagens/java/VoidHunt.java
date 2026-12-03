@@ -58,7 +58,11 @@ public enum VoidHunt {
         switch(this) {
             case FLINT -> { parts.put(Items.FLINT,3); parts.put(Hexagens.REFINED_VOIDSTONE.asItem(),2); }
             case HART -> { parts.put(Items.GOAT_HORN,1); parts.put(Hexagens.PARTS.get("infinity_shard"),2); }
-            case COIL -> { parts.put(Items.NAUTILUS_SHELL,1); parts.put(Hexagens.PARTS.get("infinity_dust"),2); }
+            case COIL -> {
+                parts.put(Items.NAUTILUS_SHELL,1);
+                parts.put(Hexagens.PARTS.get("infinity_dust"),2);
+                parts.put(Hexagens.PARTS.get("angler_lure"),1);
+            }
             case WYRM -> { for(var hunt:List.of(FLINT,HART,COIL)) parts.put(hunt.prize,1); }
         }
         return parts;

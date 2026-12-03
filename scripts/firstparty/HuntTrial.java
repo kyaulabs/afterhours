@@ -26,6 +26,20 @@ final class HuntTrial {
     private void make(ServerPlayer p,VoidHunt h){
         bench.clicked(VoidHunt.FIRST_SLOT+h.ordinal(),0,ContainerInput.PICKUP,p);
     }
+    private void earnAnglerLure(ServerLevel level, ServerPlayer player, ServerPlayer witness) {
+        var lure = Hexagens.PARTS.get("angler_lure");
+        var angler = Objects.requireNonNull(VoidAngler.TYPE.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED));
+        angler.setPos(player.position().add(2, 0, 0));
+        level.addFreshEntity(angler);
+        angler.hurtServer(level, player.damageSources().playerAttack(player), 1000);
+        var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                angler.getBoundingBox().inflate(3), drop -> drop.getItem().is(lure));
+        check(drops.size() == 1 && drops.getFirst().getItem().getCount() == 1, "Expected one loose Angler Lure");
+        var drop = drops.getFirst();
+        drop.setNoPickUpDelay();
+        drop.playerTouch(player);
+        check(count(player, lure) == 1 && (witness == null || count(witness, lure) == 0), "Angler Lure pickup");
+    }
     void tick(MinecraftServer server,ServerPlayer p,ServerPlayer witness){
         var l=server.getLevel(Hexagens.VOID);
         if(++ticks>2100)throw new IllegalStateException("Hunt timeout "+phase+" "+index+" "+seen+" "+(boss==null?"":boss.motion()+" "+boss.position()));
@@ -59,16 +73,27 @@ final class HuntTrial {
                 for(var e:needs.entrySet()) {
                     if(h==VoidHunt.WYRM && e.getKey()!=Hexagens.PARTS.get("infinitum_ingot"))
                         check(count(p,e.getKey())>=e.getValue(),"Missing earned trophy");
-                    else p.addItem(new ItemStack(e.getKey(),e.getValue()));
+                    else if (e.getKey() != Hexagens.PARTS.get("angler_lure"))
+                        p.addItem(new ItemStack(e.getKey(),e.getValue()));
                 }
                 var benchPos=FLOOR.west(9).above();
                 l.getBlockState(benchPos).useWithoutItem(l,p,new BlockHitResult(Vec3.atCenterOf(benchPos),Direction.UP,benchPos,false));
+                if (h == VoidHunt.COIL) {
+                    bench = (HexBenchMenu)p.containerMenu;
+                    make(p, h);
+                    check(count(p, h.summonItem) == 0, "Seam Bait crafted without the lure");
+                    for (var e : needs.entrySet())
+                        if (e.getKey() != Hexagens.PARTS.get("angler_lure"))
+                            check(count(p, e.getKey()) == e.getValue(), "Rejected craft consumed ingredients");
+                    earnAnglerLure(l, p, witness);
+                }
                 mark("bench-"+h.id);
                 phase=4;ticks=0;
             }
             case 4 -> {
                 if(count(p,h.summonItem)==0)return;
                 check(count(p,h.summonItem)==1,"Workbench output "+h);
+                if (h == VoidHunt.COIL) check(count(p, Hexagens.PARTS.get("angler_lure")) == 0, "Lure was not consumed");
                 p.closeContainer();
                 // Equip the crafted stack via its inventory slot.
                 var inv=p.getInventory();int slot=inv.findSlotMatchingItem(new ItemStack(h.summonItem));inv.setSelectedSlot(0);
@@ -137,7 +162,10 @@ final class HuntTrial {
             }
             case 3 -> {
                 if(ticks<25)return;
-                if(index==3){mark("passed");return;}
+                if(index==3){
+                    if(witness!=null)check(has("witness-recipe"),"Second client missed the End Game journal");
+                    mark("passed");return;
+                }
                 index++;phase=1;ticks=0;
             }
         }

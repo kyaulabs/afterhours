@@ -174,8 +174,9 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
                     wait_for(lambda: (signals / f"joined-{name}").exists(), processes, 240, signals)
             wait_for(lambda: (signals / "passed").is_file(), processes, 1500 if atlas else 510, signals)
             for name in players:
-                if processes[name].wait(40):
-                    raise RuntimeError(f"{name} exited abnormally")
+                status = processes[name].wait(40)
+                if status:
+                    raise RuntimeError(f"{name} exited with {status:#x} after the gameplay checks")
             if dedicated:
                 proc.stdin.write(b"stop\n")
                 proc.stdin.flush()

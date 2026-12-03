@@ -78,7 +78,7 @@ public final class Hexagens implements ModInitializer {
             SUIT.put(type.getSlot(),item(names[i], p->new HexArmor(p.humanoidArmor(material,type),type.getSlot())));
         }
         for (var hex: Hex.values()) MODULES.put(hex,item(hex.key()+"_hex",p->new Item(p.stacksTo(1).component(DataComponents.LORE,hex.tooltip()))));
-        for (String name: new String[]{"infinity_shard","infinity_dust","infinitum_ingot","hex_cell","regulator","high_capacity_cell","high_output_regulator","silk_lining","vein_follower","bore_collar","survey_sight","crossing_rig"})
+        for (String name: new String[]{"infinity_shard","infinity_dust","infinitum_ingot","angler_lure","hex_cell","regulator","high_capacity_cell","high_output_regulator","silk_lining","vein_follower","bore_collar","survey_sight","crossing_rig"})
             PARTS.put(name,item(name,p-> {
                 String effect = switch (name) {
                     case "high_output_regulator" -> "Lets one armor piece power more Hexes at once.";

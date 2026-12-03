@@ -1383,6 +1383,19 @@
     "title": "End Game",
     "track": "main",
     "requires": "vector_drive",
+    "materialSources": {
+      "hexagens:infinitum_ingot": "Alloy 1 Infinity Dust with 1 Tungstensteel Ingot in a Tech Reborn Alloy Smelter.",
+      "minecraft:flint": "Break gravel without Silk Touch, or feed gravel through an Energized Power Pulverizer.",
+      "hexagens:refined_voidstone": "Mine Voidstone on a Void island with a diamond pickaxe or better, then smelt it in a furnace.",
+      "minecraft:goat_horn": "Dodge a horned goat as it rams stone in the Overworld. Any horn will work.",
+      "hexagens:infinity_shard": "Mine Infinity Ore on a Void island with a diamond pickaxe or better. Leave Silk Touch at home.",
+      "minecraft:nautilus_shell": "Fish in open water for a Nautilus Shell. It comes from the treasure catch.",
+      "hexagens:infinity_dust": "Grind 1 Infinity Crystal in a Tech Reborn Grinder for 2 dust.",
+      "hexagens:angler_lure": "Draw a Void Angler over an island before you kill it. It drops one cyan lure from beneath its jaw.",
+      "hexagens:hollow_scute": "Defeat Old Flint with the Fault Hammer summon. Land a hit and stay within 96 blocks when it falls.",
+      "hexagens:forked_tine": "Defeat the Rift Hart with the Tine Whistle summon. Land a hit and stay within 96 blocks when it falls.",
+      "hexagens:infinity_pearl": "Defeat Evercoil with the Seam Bait summon. Land a hit and stay within 96 blocks when it falls."
+    },
     "quests": [
       {
         "id": "hunt_old_flint",
@@ -1396,8 +1409,11 @@
         "goal": {
           "hunt": "hexagens:old_flint"
         },
+        "summon": "hexagens:fault_hammer",
         "materials": {
-          "hexagens:fault_hammer": 1
+          "hexagens:infinitum_ingot": 1,
+          "minecraft:flint": 3,
+          "hexagens:refined_voidstone": 2
         },
         "reward": {
           "item": "minecraft:golden_carrot",
@@ -1416,8 +1432,11 @@
         "goal": {
           "hunt": "hexagens:rift_hart"
         },
+        "summon": "hexagens:tine_whistle",
         "materials": {
-          "hexagens:tine_whistle": 1
+          "hexagens:infinitum_ingot": 1,
+          "minecraft:goat_horn": 1,
+          "hexagens:infinity_shard": 2
         },
         "reward": {
           "item": "minecraft:spectral_arrow",
@@ -1436,8 +1455,12 @@
         "goal": {
           "hunt": "hexagens:evercoil"
         },
+        "summon": "hexagens:seam_bait",
         "materials": {
-          "hexagens:seam_bait": 1
+          "hexagens:infinitum_ingot": 1,
+          "minecraft:nautilus_shell": 1,
+          "hexagens:infinity_dust": 2,
+          "hexagens:angler_lure": 1
         },
         "reward": {
           "item": "hexagens:infinity_dust",
@@ -1458,11 +1481,12 @@
         "goal": {
           "bench_assemble": "hexagens:wyrm_caller"
         },
+        "summon": "hexagens:wyrm_caller",
         "materials": {
+          "hexagens:infinitum_ingot": 2,
           "hexagens:hollow_scute": 1,
           "hexagens:forked_tine": 1,
-          "hexagens:infinity_pearl": 1,
-          "hexagens:infinitum_ingot": 2
+          "hexagens:infinity_pearl": 1
         },
         "reward": {
           "item": "minecraft:golden_apple",
@@ -1479,8 +1503,12 @@
         "goal": {
           "hunt": "hexagens:void_wyrm"
         },
+        "summon": "hexagens:wyrm_caller",
         "materials": {
-          "hexagens:wyrm_caller": 1
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:hollow_scute": 1,
+          "hexagens:forked_tine": 1,
+          "hexagens:infinity_pearl": 1
         },
         "reward": {
           "experience": 350
