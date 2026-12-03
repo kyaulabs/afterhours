@@ -1,4 +1,4 @@
-"""Katakana engravings for the 16-pixel Hex cartridge faces."""
+"""Pixel engravings for Hex cartridges and suit upgrades."""
 
 # Each drawing has an even ink width and height, so the bright engraving
 # and its hexagonal housing share the same center between four texels.
@@ -60,8 +60,16 @@ MARKS = {
 }
 
 
-def engraving(name):
-    rows = MARKS[name]
+# Even-width traces keep the calibration marks centered between the four middle texels.
+UPGRADE_MARKS = {
+    "high_capacity_cell": ("..##..", "######", "......", "......", "######", "..##.."),
+    "high_output_regulator": ("...#..", "..##..", "###..#", "#..###", "..##..", "..#..."),
+    "silk_lining": ("#....#", ".#..#.", "..##..", "..##..", ".#..#.", "#....#"),
+    "vein_follower": ("..#...", "#.#...", ".##..#", "#..##.", "...#.#", "...#.."),
+}
+
+
+def centered(rows):
     width, height = len(rows[0]), len(rows)
     assert all(len(row) == width for row in rows)
     assert width % 2 == height % 2 == 0 and max(width, height) <= 8

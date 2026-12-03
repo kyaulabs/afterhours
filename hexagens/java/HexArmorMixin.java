@@ -27,8 +27,10 @@ abstract class HexArmorMixin {
         result.setReturnValue(hexagens$models.computeIfAbsent(slot, SuitGeometry::bake));
     }
     @Inject(method="renderArmorPiece",at=@At("TAIL"))
-    private void hexagens$jets(PoseStack pose,SubmitNodeCollector collector,ItemStack stack,EquipmentSlot slot,
+    private void hexagens$translucentLayers(PoseStack pose,SubmitNodeCollector collector,ItemStack stack,EquipmentSlot slot,
             int light,HumanoidRenderState state,CallbackInfo ci) {
-        if(slot==EquipmentSlot.CHEST && stack.is(Hexagens.SUIT.get(slot))) VectorExhaust.submit(pose,collector,state);
+        if(!stack.is(Hexagens.SUIT.get(slot))) return;
+        if(slot==EquipmentSlot.CHEST) VectorExhaust.submit(pose,collector,state);
+        if(slot==EquipmentSlot.HEAD) SuitGeometry.submitFaceplate(pose,collector,state,light);
     }
 }

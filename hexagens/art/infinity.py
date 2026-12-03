@@ -141,10 +141,14 @@ def sword(lit):
     grip(3,16)
     box(21.5,2,26.5,5,5,"brass")
     gem(24,3,1.4,1.6)
-    prism([(20,16),(19,25),(20,29),(19,31),(20,39),(24,47),(28,39),(29,31),(28,28),(29,24),(28,16)],4,"ground")
-    prism([(21,17),(21,25),(22,29),(21,32),(22,39),(24,45),(26,39),(27,32),(26,28),(27,24),(27,17)],5,"blade")
-    prism([(23.4,18),(23,28),(24,30),(23.7,38),(24.3,43),(25,34),(25,29),(24.5,27),(25,18)],5.6,"violet" if lit else "blue")
-    prism([(20,39),(24,47),(28,39),(24,44)],5,"borer_ice" if lit else "edge")
+    # The vanilla sword spans the diagonal of its item model. Extend only the blade
+    # from the guard and keep the grip, pommel and crossguard on their original grid.
+    def blade(points, width, finish):
+        prism([(x,16+(y-16)*1.68) for x,y in points],width,finish)
+    blade([(20,16),(19,25),(20,29),(19,31),(20,39),(24,47),(28,39),(29,31),(28,28),(29,24),(28,16)],4,"ground")
+    blade([(21,17),(21,25),(22,29),(21,32),(22,39),(24,45),(26,39),(27,32),(26,28),(27,24),(27,17)],5,"blade")
+    blade([(23.4,18),(23,28),(24,30),(23.7,38),(24.3,43),(25,34),(25,29),(24.5,27),(25,18)],5.6,"violet" if lit else "blue")
+    blade([(20,39),(24,47),(28,39),(24,44)],5,"borer_ice" if lit else "edge")
     prism([(15,16),(17,17),(22,16),(24,18),(26,16),(31,17),(33,15),(32,13),(26,14),(24,13),(20,14),(16,13)],5.6,"copper")
     for x in (15,30): box(x,13,x+3,17,6,"brass")
     box(21.5,14,26.5,18,7,"brass")
@@ -189,10 +193,10 @@ def battery():
     for x in (29,31,33,35):box(x,22,x+1,26,15,"cyan")
 
 
-def export(name, angle=0):
+def export(name, angle=0, center_y=24):
     theta=math.radians(angle)
-    rotated=[([(24+(x-24)*math.cos(theta)+(y-24)*math.sin(theta),
-                24-(x-24)*math.sin(theta)+(y-24)*math.cos(theta),24+z) for x,y,z in verts],faces) for verts,faces in parts]
+    rotated=[([(24+(x-24)*math.cos(theta)+(y-center_y)*math.sin(theta),
+                24-(x-24)*math.sin(theta)+(y-center_y)*math.cos(theta),24+z) for x,y,z in verts],faces) for verts,faces in parts]
     facets=bake(rotated,step=1)
     assert facets and all(0<=v<=48 for _,f in facets for p in f for v in p),name
     used=sorted({c for c,_ in facets})
@@ -262,7 +266,7 @@ if __name__=="__main__":
         export("counterweight"+("" if kind=="pickaxe" else "_"+kind),22)
     for lit in (False,True):
         sword(lit)
-        export("infinity_sword"+("_lit" if lit else ""),27)
+        export("infinity_sword"+("_lit" if lit else ""),45,center_y=34.5)
     for draw in range(4):
         bow(draw)
         export("infinity_bow"+("_pulling_"+str(draw-1) if draw else ""))

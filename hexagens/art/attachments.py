@@ -22,12 +22,19 @@ from suit import FINISHES, PIVOTS
 # Minecraft shades the sculk tread by tinting the steel tile.
 steel = bytes.fromhex(FINISHES["steel"])
 sculk_wool = bytes(base * tint // 255 for base, tint in zip(steel, (52, 125, 128)))
-palette = {**FINISHES, "sculk_wool": sculk_wool.hex()}
+palette = {**FINISHES, "sculk_wool": sculk_wool.hex(), "smoked_glass": FINISHES["carbon"]}
 materials = []
 for name, color in palette.items():
     mat = bpy.data.materials.new(name)
     rgb = [int(color[i:i+2], 16) / 255 for i in (0, 2, 4)]
     mat.diffuse_color = (*[v / 12.92 if v <= .04045 else ((v + .055) / 1.055)**2.4 for v in rgb], 1)
+    if name == "smoked_glass":
+        mat.diffuse_color[3] = .82
+        mat.use_nodes = True
+        glass = mat.node_tree.nodes.get("Principled BSDF")
+        glass.inputs["Base Color"].default_value = mat.diffuse_color
+        glass.inputs["Alpha"].default_value = .82
+        glass.inputs["Roughness"].default_value = .22
     materials.append(mat)
 
 # Rigid pieces are baked individually so sliding seams and hinges survive export.
@@ -152,7 +159,7 @@ collection=bpy.data.collections.new("Hexagen attachments")
 scene=bpy.data.scenes.new("Hexagen fittings")
 scene.collection.children.link(collection)
 fittings=[(slot,bone,name,pivot,indexed(bake(solids,step=1/3))) for slot,bone,name,pivot,solids in sources]
-fittings.extend(("head","head",name,(0,0,0),mesh) for name,mesh in pressure_helmet.build().items())
+fittings.extend(("head","head",name,(0,0,0),mesh) for name,mesh in pressure_helmet.build(list(palette)).items())
 for slot,bone,name,pivot,(vertices,faces) in fittings:
     assert vertices and all(len(set(ids))==len(ids)>=3 for _,ids in faces),name
     mesh=bpy.data.meshes.new(name)

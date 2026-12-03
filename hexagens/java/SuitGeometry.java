@@ -8,6 +8,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import net.kyaulabs.hexagens.Hex;
 import net.kyaulabs.hexagens.HexSuit;
+import net.kyaulabs.hexagens.Hexagens;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -36,7 +40,16 @@ public final class SuitGeometry {
         return bake(slot,Pass.ARMOR);
     }
 
-    enum Pass { ARMOR, EXHAUST_CORE, EXHAUST_HALO }
+    enum Pass { ARMOR, FACEPLATE, EXHAUST_CORE, EXHAUST_HALO }
+    private static final int SMOKED_GLASS=17;
+    private static final HumanoidModel<HumanoidRenderState> faceplate=bake(EquipmentSlot.HEAD,Pass.FACEPLATE);
+
+    public static void submitFaceplate(PoseStack pose,SubmitNodeCollector collector,HumanoidRenderState state,int light) {
+        if ((HexSuit.get(state.headEquipment,"installed") & Hex.LIFE_SUPPORT.bit())==0) return;
+        var texture=Hexagens.id("textures/entity/equipment/humanoid/hexagen.png");
+        collector.order(1).submitModel(faceplate,state,pose,RenderTypes.entityTranslucentCull(texture),light,
+                OverlayTexture.NO_OVERLAY,0xd1ffffff,null,0);
+    }
     static HumanoidModel<HumanoidRenderState> bake(EquipmentSlot slot, Pass pass) {
         var group=meshes.getAsJsonObject(slot.getName());
         var extras=fittings.getAsJsonObject(slot.getName());
@@ -45,16 +58,17 @@ public final class SuitGeometry {
         for(var entry:pivots.entrySet()){
             var cubes=new ArrayList<ModelPart.Cube>();
             if(pass==Pass.ARMOR && group.has(entry.getKey())) for(var element:group.getAsJsonArray(entry.getKey()))
-                cubes.addAll(bakeShell(gson.fromJson(element,Shell.class)));
+                cubes.addAll(bakeShell(gson.fromJson(element,Shell.class),pass));
             Map<String,ModelPart> attachments=new HashMap<>();
             if(entry.getKey().equals("head"))attachments.put("hat",new ModelPart(List.of(),Map.of()));
             if(extras.has(entry.getKey())) for(var e:extras.getAsJsonObject(entry.getKey()).entrySet()) {
                 String name=e.getKey();
                 boolean plume=name.startsWith("vector_plume_");
-                if(pass!=Pass.ARMOR && !plume) continue;
+                if(pass==Pass.FACEPLATE && !name.equals("life_support_shell")) continue;
+                if((pass==Pass.EXHAUST_CORE || pass==Pass.EXHAUST_HALO) && !plume) continue;
                 var spec=e.getValue().getAsJsonObject();
                 // Leave only the plume joint in the opaque armor pass. The exhaust has its own blend state.
-                var child=new ModelPart(plume && pass==Pass.ARMOR ? List.of() : bakeShell(gson.fromJson(spec,Shell.class)),Map.of());
+                var child=new ModelPart(plume && pass==Pass.ARMOR ? List.of() : bakeShell(gson.fromJson(spec,Shell.class),pass),Map.of());
                 var p=gson.fromJson(spec.get("pivot"),float[].class);
                 child.setInitialPose(PartPose.offset(p[0],p[1],p[2]));
                 child.resetPose();
@@ -130,7 +144,7 @@ public final class SuitGeometry {
         }
     }
 
-    private static List<ModelPart.Cube> bakeShell(Shell shell) {
+    private static List<ModelPart.Cube> bakeShell(Shell shell,Pass pass) {
         var metal=new ArrayList<ModelPart.Polygon>();
         var glass=new ArrayList<ModelPart.Polygon>();
         var wool=new ArrayList<ModelPart.Polygon>();
@@ -144,8 +158,10 @@ public final class SuitGeometry {
         for(var face:shell.f()){
             var polygon=face.getAsJsonArray();
             int material=polygon.get(0).getAsInt();
+            if((material==SMOKED_GLASS)!=(pass==Pass.FACEPLATE)) continue;
             var indices=gson.fromJson(polygon.get(1),int[].class);
-            if(material==16) appendFace(wool,shell,indices,9,center);
+            if(material==SMOKED_GLASS) appendFace(metal,shell,indices,10,center); // Carbon tile, naturally lit.
+            else if(material==16) appendFace(wool,shell,indices,9,center);
             else appendFace(material>=12 ? glass : metal,shell,indices,material,center);
         }
         var cubes=new ArrayList<ModelPart.Cube>();

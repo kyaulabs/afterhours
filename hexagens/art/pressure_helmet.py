@@ -2,7 +2,6 @@
 from math import cos, sin, radians
 from mathutils import Vector
 from pixelgrid import indexed
-from suit import FINISHES
 
 
 # Height, half-width, half-depth, rearward offset, fraction of the front occupied
@@ -60,7 +59,7 @@ def finish(row, column, side):
             return "dark"
         if row >= 14 and column < 3:
             return "plate"
-        return "carbon"
+        return "smoked_glass" if row < JOINT else "carbon"
     if column in (5, 6) and row >= 9:
         return "steel" if row < 13 else "rim"
     if column == 7 and row >= 9:
@@ -74,9 +73,8 @@ def finish(row, column, side):
     return "blued" if column in (7, 8, 9) else "plate"
 
 
-def build():
+def build(colors):
     rings = [section(row) for row in PROFILE]
-    colors = list(FINISHES)
     # Each ear cup occupies a patch of the flat side wall, centered front-to-back.
     def ear_cover(c, side, emit):
         top, middle, bottom = 7, 9, 12

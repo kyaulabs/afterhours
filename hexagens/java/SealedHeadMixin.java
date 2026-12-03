@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The pressure shell encloses the skin, hat and ordinary visor. Its fittings are child parts. */
+/** Keep the skin visible through the pressure glass. Seat the hat and ordinary goggles inside the shell. */
 @Mixin(HumanoidModel.class)
 abstract class SealedHeadMixin {
     @Unique private boolean hexagens$covered, hexagens$previousHead, hexagens$previousHat;
@@ -36,7 +36,7 @@ abstract class SealedHeadMixin {
         var model=(HumanoidModel<?>)(Object)this;
         hexagens$previousHead=model.head.skipDraw;
         hexagens$previousHat=model.hat.skipDraw;
-        model.head.skipDraw=true;
+        if (model.head.hasChild("life_support_shell")) model.head.skipDraw=true;
         model.hat.skipDraw=true;
         hexagens$covered=true;
     }
