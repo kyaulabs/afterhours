@@ -48,8 +48,7 @@ def build_hexagens(root):
         model = ("block/hex_workbench_inventory" if name == "hex_workbench" else
                  "block/borer_deploy/folded" if name == "bedrock_borer" else
                  ("block/" if block else "item/") + name)
-        display = inventory_view(name, model) if block else {"type": "minecraft:model", "model": "hexagens:" + model}
-        resource("assets/hexagens/items/" + name, {"model": display})
+        resource("assets/hexagens/items/" + name, {"model": {"type": "minecraft:model", "model": "hexagens:" + model}})
         if not block and name not in ARMOR:
             sprite = "hexagens:item/" + name
             layer = {"sprite": sprite, "force_translucent": True} if name == "infinity_shard" else sprite
