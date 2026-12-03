@@ -46,6 +46,7 @@ public final class SessionProbe implements ModInitializer {
     private boolean failed;
     private HexTrial trial;
     private AnglerTrial angler;
+    private final HuntTrial hunts=new HuntTrial();
     private final LifeSupportTrial air = new LifeSupportTrial();
     private static final List<Hex> switchable = java.util.Arrays.stream(Hex.values())
             .filter(hex -> hex != Hex.LIFE_SUPPORT).toList();
@@ -76,11 +77,12 @@ public final class SessionProbe implements ModInitializer {
         var a=server.getPlayerList().getPlayerByName("HexTester");
         var b=server.getPlayerList().getPlayerByName("HexWitness");
         if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness"))) {
-            if (multiplayer && signals.endsWith("air")) {
+            if (multiplayer && (signals.endsWith("air") || signals.endsWith("hunts"))) {
                 for (var player:server.getPlayerList().getPlayers()) player.setPermanentlyInvulnerable(true);
             }
             return;
         }
+        if (signals.endsWith("hunts")) { hunts.tick(server,a,b); return; }
         if (signals.endsWith("air")) { air.tick(server,a,b); return; }
         if (signals.endsWith("angler")) {
             if (angler == null) angler = new AnglerTrial();

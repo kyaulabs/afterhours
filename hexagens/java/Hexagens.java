@@ -65,6 +65,7 @@ public final class Hexagens implements ModInitializer {
 
     @Override public void onInitialize() {
         VoidAngler.register();
+        VoidHunt.register();
         VoidAir.register();
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("archipelago"), VoidIslands.CODEC);
         var diamond = ArmorMaterials.DIAMOND;

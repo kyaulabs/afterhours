@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 record JournalBook(List<Chapter> chapters) {
     record Chapter(String id, String title, String track, String requires, List<Quest> quests) {}
     record Quest(String id, String title, String description, String story, String icon, Map<String, Integer> materials,
-                 Reward reward, String structure) {}
+                 Reward reward, String structure, List<String> after) {}
     record Reward(String item, int count, int experience) {}
 
     static final JournalBook BOOK = load();

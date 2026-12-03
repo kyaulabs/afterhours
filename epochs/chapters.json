@@ -1377,5 +1377,115 @@
         }
       }
     ]
+  },
+  {
+    "id": "end_game",
+    "title": "End Game",
+    "track": "main",
+    "requires": "vector_drive",
+    "quests": [
+      {
+        "id": "hunt_old_flint",
+        "title": "Wake Old Flint",
+        "story": "One slab blinked. The miner put down his pick.",
+        "description": "Make a Fault Hammer at the Hex Workbench. Strike voidstone in The Void to summon Old Flint. Watch which feet it plants before it rolls.",
+        "icon": "hexagens:hollow_scute",
+        "after": [
+          "vector_drive"
+        ],
+        "goal": {
+          "hunt": "hexagens:old_flint"
+        },
+        "materials": {
+          "hexagens:fault_hammer": 1
+        },
+        "reward": {
+          "item": "minecraft:golden_carrot",
+          "count": 2
+        }
+      },
+      {
+        "id": "hunt_rift_hart",
+        "title": "Call the Rift Hart",
+        "story": "Two purple eyes. A different hill between the tines.",
+        "description": "Make a Tine Whistle at the Hex Workbench and use it on voidstone. Watch the opening between the antlers to read its next charge.",
+        "icon": "hexagens:forked_tine",
+        "after": [
+          "vector_drive"
+        ],
+        "goal": {
+          "hunt": "hexagens:rift_hart"
+        },
+        "materials": {
+          "hexagens:tine_whistle": 1
+        },
+        "reward": {
+          "item": "minecraft:spectral_arrow",
+          "count": 8
+        }
+      },
+      {
+        "id": "hunt_evercoil",
+        "title": "Draw up Evercoil",
+        "story": "Something below took the bait. The line went slack.",
+        "description": "Make Seam Bait at the Hex Workbench. Use it on voidstone near a clear island edge. Hit the arms as they settle after a sweep.",
+        "icon": "hexagens:infinity_pearl",
+        "after": [
+          "vector_drive"
+        ],
+        "goal": {
+          "hunt": "hexagens:evercoil"
+        },
+        "materials": {
+          "hexagens:seam_bait": 1
+        },
+        "reward": {
+          "item": "hexagens:infinity_dust",
+          "count": 2
+        }
+      },
+      {
+        "id": "assemble_caller",
+        "title": "Hang the pearl",
+        "story": "The pearl rings before it touches the shell.",
+        "description": "At the Hex Workbench, fit the three trophies into an Infinitum frame. One Wyrm Caller summons one dragon.",
+        "icon": "hexagens:wyrm_caller",
+        "after": [
+          "hunt_old_flint",
+          "hunt_rift_hart",
+          "hunt_evercoil"
+        ],
+        "goal": {
+          "bench_assemble": "hexagens:wyrm_caller"
+        },
+        "materials": {
+          "hexagens:hollow_scute": 1,
+          "hexagens:forked_tine": 1,
+          "hexagens:infinity_pearl": 1,
+          "hexagens:infinitum_ingot": 2
+        },
+        "reward": {
+          "item": "minecraft:golden_apple",
+          "count": 2
+        }
+      },
+      {
+        "id": "hunt_void_wyrm",
+        "after": ["hunt_old_flint", "hunt_rift_hart", "hunt_evercoil"],
+        "title": "Bring down the Wyrm",
+        "story": "Four claw marks on a ledge no map remembers.",
+        "description": "Ring the Wyrm Caller on open voidstone near an island edge. The dragon climbs up. Read the wing joints, moving tail and light in its throat.",
+        "icon": "hexagens:wyrm_heart",
+        "goal": {
+          "hunt": "hexagens:void_wyrm"
+        },
+        "materials": {
+          "hexagens:wyrm_caller": 1
+        },
+        "reward": {
+          "experience": 350
+        }
+      }
+    ]
   }
 ]

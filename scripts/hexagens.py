@@ -10,6 +10,7 @@ HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace
 ARMOR = "parallax_visor arc_mantle fulcrum_greaves lodestone_treads".split()
 PARTS = "infinity_shard hex_cell regulator high_capacity_cell high_output_regulator silk_lining vein_follower bore_collar survey_sight crossing_rig".split()
 PARTS += ["infinity_dust", "infinitum_ingot"]
+PARTS += "fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart".split()
 TOOLS = ["pickaxe", "axe", "shovel", "hoe"]
 INFINITY = ["infinity_" + kind for kind in [*TOOLS, "sword", "bow", "battery"]] + ["counterweight"]
 BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal"]
@@ -29,6 +30,8 @@ def build_hexagens(root):
         entries[name + ".json"] = json.dumps(data, separators=(",", ":")).encode()
 
     names = {"entity.hexagens.void_angler": "Void Angler"}
+    for boss in ("old_flint", "rift_hart", "evercoil", "void_wyrm"):
+        names["entity.hexagens."+boss] = boss.replace("_"," ").title()
     for name in [*ARMOR, *PARTS, *(key + "_hex" for key in HEXES), *BLOCKS]:
         block = name in BLOCKS
         names[("block" if block else "item") + ".hexagens." + name] = name.replace("_", " ").title()

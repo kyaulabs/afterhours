@@ -25,6 +25,7 @@ public final class HexClient implements ClientModInitializer {
         MachinedModel.register();
         BorerDeploymentRenderer.register();
         VoidAnglerRenderer.register();
+        HuntRenderer.register();
         HexBenchPanel.register();
         wheel=binding("wheel",InputConstants.KEY_V);
         var toolWheel=binding("counterweight",InputConstants.KEY_Y);

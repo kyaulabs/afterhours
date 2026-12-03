@@ -1,0 +1,45 @@
+package net.kyaulabs.hexagens;
+
+import net.minecraft.client.*;
+import net.minecraft.world.phys.Vec3;
+import static net.kyaulabs.hexagens.SessionProbe.*;
+
+final class HuntView {
+    private static int benchTicks;
+    static void tick(Minecraft game,String name) {
+        if(name.equals("HexTester") && game.gui.screen() instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen screen) {
+            for(var hunt:VoidHunt.values()){
+                if(!has("bench-"+hunt.id) || has("crafted-"+hunt.id))continue;
+                var menu=screen.getMenu();
+                for(var design:VoidHunt.values()){
+                    if(!menu.getSlot(VoidHunt.FIRST_SLOT+design.ordinal()).getItem().is(design.summonItem))return;
+                }
+                int index=VoidHunt.FIRST_SLOT+hunt.ordinal();
+                var slot=menu.getSlot(index);
+                if(++benchTicks==1)SessionClient.point(game,screen,(screen.width-176)/2+slot.x+8,(screen.height-204)/2+slot.y+8);
+                if(benchTicks<14)return;
+                Screenshot.grab(game.gameDirectory,"hunt-bench-"+hunt.lure+".png",game.gameRenderer.mainRenderTarget(),1,c->{});
+                game.gameMode.handleContainerInput(menu.containerId,index,0,net.minecraft.world.inventory.ContainerInput.PICKUP,game.player);
+                mark("crafted-"+hunt.id);benchTicks=0;return;
+            }
+        }
+        if(!game.level.dimension().equals(Hexagens.VOID) || game.gui.screen()!=null)return;
+        var p=game.player;
+        var nearby=game.level.getEntitiesOfClass(HuntBoss.class,p.getBoundingBox().inflate(70));
+        if(nearby.isEmpty())return;
+        var boss=nearby.getFirst();Vec3 d=boss.getBoundingBox().getCenter().subtract(p.getEyePosition());
+        p.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
+        p.setXRot((float)-Math.toDegrees(Math.atan2(d.y,d.horizontalDistance())));
+        game.gui.toastManager().clear();game.gui.hud.getChat().clearMessages(false);
+        game.gui.hud.clearTitles();
+        if(name.equals("HexTester") && boss.motion()==HuntMove.ARRIVE && boss.age()>=65 && !has("portrait-"+boss.hunt.id)){
+            Screenshot.grab(game.gameDirectory,"hunt-"+boss.hunt.id+"-portrait.png",game.gameRenderer.mainRenderTarget(),1,c->{});
+            mark("portrait-"+boss.hunt.id);
+        }
+        HuntMove move=boss.motion();int age=boss.age();String key=boss.hunt.id+"-"+move+"-"+name;
+        if(move==HuntMove.REST || move==HuntMove.WALK || age<move.ticks*.4 || age>move.ticks*.86 || has(key))return;
+        Screenshot.grab(game.gameDirectory,"hunt-"+boss.hunt.id+"-"+move.name().toLowerCase(java.util.Locale.ROOT)+".png",
+                game.gameRenderer.mainRenderTarget(),1,c->{});
+        mark(key);
+    }
+}

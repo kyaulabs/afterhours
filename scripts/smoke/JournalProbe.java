@@ -80,7 +80,7 @@ class JournalProbe {
         if (!closed && visited > 0 && structure == 0) {
             String prior = chapters.get(visited - 1).getAsJsonObject().get("id").getAsString();
             if (java.util.Set.of("wood", "iron", "charcoal", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum").contains(prior))
+                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum", "end_game").contains(prior))
                 capture(game, prior);
         }
         if (visited < chapters.size()) {
