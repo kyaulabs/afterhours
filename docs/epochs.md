@@ -41,7 +41,7 @@ Point at a Hex to read its effect and power draw. Cyan numbers show E per use or
 
 | Piece | Starter Hexes | Infinity Hexes |
 | --- | --- | --- |
-| Parallax Visor | Threat marks enemies. Assay identifies the rock under your crosshair while crouching. Lowlight lights your view. | Surveyor gives you an island bearing while crouching. |
+| Parallax Visor | Threat marks enemies. Assay identifies the rock under your crosshair while crouching. Lowlight lights your view. Life Support seals the helmet for unlimited time in The Void. | Surveyor gives you an island bearing while crouching. |
 | Arc Mantle | Aegis reduces incoming damage. Bore cuts matching rock across the mining face. Tether pulls you toward the face you aim at when you press the burst key. | Repulsor pushes enemies back on burst. Vector lets you double-jump into flight and hover. |
 | Fulcrum Greaves | Impulse raises your jump. Brace resists knockback when crouched. Hauler helps you carry twelve or more occupied inventory slots. | Cruise increases sprint speed. |
 | Lodestone Treads | Brake slows your descent. Quiet Step muffles sculk vibrations. | Crouch during a fall to engage Anchor. Bind Recall by crouch-using a charging rack while wearing the treads. |
@@ -56,9 +56,19 @@ Each suit piece starts with an empty 8,000 E cell. The suit draws from all worn 
 
 Pack a crossing rig, survey sight and diamond pick for the first bore. Set the auger on bottom-layer bedrock in the middle of a flat 3×3 floor with two blocks of headroom. After 32 seconds, step inside the gold ring. From the Voidstone landing, use the sight to locate an island and fire the rig in midair to cross the gap. Infinity Ore runs through the islands. A diamond pick or better frees one blue-violet Infinity Crystal. Silk Touch lifts the ore block whole. The near-black host stone also takes a diamond pick. Smelt Voidstone into Refined Voidstone for obsidian-strength construction. Once Recall is fitted, bound and enabled, the wheel sets aside 600 E for the trip home. Click the reserve label to release that energy. The rack needs two clear blocks overhead for your return.
 
+Without a sealed visor, you have five minutes of air in The Void. The timer beside your hearts turns red at **0:30**. Only you hear the tick each second from **0:10** through **0:01**. At zero you start to suffocate.
+
+For longer trips, combine a Hex Cell, a Tech Reborn Electronic Circuit and a Turtle Scute at the Hex Workbench. Fit the Life Support Hex to your Parallax Visor. Its seal has a dedicated socket and works with an empty suit battery. Taking the visor off resumes the timer. Outside The Void, one minute restores a full five-minute reserve.
+
 ## Workshop overflow
 
 After your first iron pick, fit a hopper into an iron grate to discard surplus items. The generator unlocks an energy sink that uses a Tech Reborn battery and circuit. At the switchboard, an Ala tank and two copper plates convert an item can into a fluid drain. Combine one of each can with a blue XNet connector for the freight yard’s universal outlet. Filter the inlet. Its screen can return recently discarded items. [Trash Cans](https://modrinth.com/mod/trash-cans/version/WMwupD6j)
+
+## Wyrmheart Crucible
+
+After winding the Vector drive, crouch-use a whole Infinity Crystal on a clear side of a Deep Resonance Energy Collector. The mounted crystal holds a nominal 2 billion E and delivers 512 E/t through the generator, twice the rating of a perfect industrial crystal. A powered Generator Controller and a Generator Part beneath the collector complete the plant.
+
+Defeat the Void Wyrm, then fit its Heart, one Infinity Crystal, four Infinitum Ingots and a Regulator together at the Hex Workbench. Place the Crucible in The Void with raw Voidstone touching a horizontal face. Each ore costs **8,640,000,000 E**. At **120,000 E/t**, one block takes an hour. The Heart pulses while it works. An empty hand shows the E already invested. Leave the stone in place when shutting off the power.
 
 ## Infinitum forge
 
@@ -79,6 +89,14 @@ Ordinary wear costs 1 E per durability point the action would have used. An empt
 | Phase Cutter | Combine the four finished harvesting tools, two Infinitum Ingots and a High Output Regulator. The pick and axe share one end. The other carries the spade and folds out into a hoe. Hold **Y** and release over a mode to light its edge. A normal cut costs 1 E and runs at netherite speed. A matching edge cuts six times faster when it has 24 E to spend. |
 
 Use an Infinity Battery on a floor charging station to dock it. The station charges worn armor first, then sends any of its remaining 128 E/t to the battery. Take the battery back with an empty hand. At 256,000 E it becomes a reserve for worn Hexagens. Carry it in your inventory or offhand. The suit draws its own cells first, then uses the reserve until empty.
+
+## Gap Rail
+
+Once you’ve poured Infinitum, craft two Gap Rail terminals and an **Infinitum Transfer Cart**. Place the cart on a rail to ride it. To carry freight or a mob, use the cart item on the side of an existing wagon. The wagon keeps its cargo, stored E and riders. Breaking a fitted wagon in survival returns its chassis.
+
+Build one terminal on a straight, level rail on each island. Face the direction a cart should roll when it arrives, and leave a straight exit rail beyond each frame. Use a **Survey Sight** on the two terminals to pair them. Both must be in the same dimension. To change the route, crouch-use the sight on a terminal you built.
+
+Feed E into the sending frame and pulse either foot with redstone. A crossing costs **8,000 E + 32 E per block** of straight-line distance, rounded up to the next whole block. A 640-block crossing uses **28,480 E**. A blocked receiver holds the wagon at the sender and takes no fare. Use an empty hand on the frame to check the charge and dispatch status.
 
 ## Finding Echoes
 

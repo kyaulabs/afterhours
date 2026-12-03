@@ -1,7 +1,7 @@
 {
   "title": "The assay bench",
   "region": "upland",
-  "hint": "A white sample table stands between bins of pale and dark stone.",
+  "hint": "A roof bay still shades the pale sample bench. Stone bins line its rear wall.",
   "floor": "andesite",
   "plan": ["GG.W.BB", "G.....B", "G1.2.3B", "__@..__", "__...__"],
   "columns": {
@@ -10,27 +10,14 @@
     "W": ["smooth_quartz_slab"]
   },
   "approach": [8, 4, 13],
+  "fixtures": [
+    ["calcite", [-2, 0, -2], [-1, 0, -2], [1, 0, -2], [2, 0, -2]],
+    ["techreborn:grinder", [0, 0, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0.1, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "minecraft:raw_copper_block",
-      "motion": "lower",
-      "angle": "left",
-      "sound": "block.stone.place",
-      "line": "From the ridge it looked like plain stone. Break it open and there is green inside."
-    },
-    {
-      "subject": "techreborn:grinder",
-      "motion": "stand",
-      "angle": "close",
-      "sound": "block.grindstone.use",
-      "line": "The mill takes the sample down to dust. A little stays in the grooves."
-    },
-    {
-      "subject": "deepresonance:resonating_ore_stone",
-      "motion": "stand",
-      "angle": "right",
-      "sound": "block.amethyst_block.chime",
-      "line": "The next stone leaves a different sound in the mortar. Try that one again."
-    }
+    {"subject": "minecraft:raw_copper", "angle": "left", "sound": "block.stone.place", "line": "The assayer splits a green seam and slides the sample into the grinder.", "from": [-2, 0.8, -2], "to": [0, 0.85, -2], "kind": "item"},
+    {"subject": "techreborn:grinder", "angle": "close", "sound": "block.grindstone.use", "line": "The wheel hums. A little copper dust catches in the grooves of the white bench.", "from": [0, 0, -2], "to": [0, 0, -2]},
+    {"subject": "deepresonance:resonating_ore_stone", "angle": "right", "sound": "block.amethyst_block.chime", "line": "The next chip rings against the sample tray. The assayer puts it aside.", "from": [2, 0.8, -2], "to": [1, 0.8, -2], "scale": 0.55}
   ]
 }

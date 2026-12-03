@@ -52,6 +52,7 @@ final class HexAbilities {
                     try {
                         if (silk) tool.enchant(world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH),1);
                         if (p.gameMode.destroyBlock(pos)) {
+                            if (remaining==(vein ? 12 : 8)) HexVisuals.cue(p,Hex.BORE,10);
                             remaining--;
                             if (vein) for (var side : Direction.values()) queue.add(pos.relative(side));
                         }
@@ -66,30 +67,54 @@ final class HexAbilities {
         var resist=p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
         if(resist!=null) resist.removeModifier(BRACE);
     }
+    static void updateBrace(ServerPlayer p) {
+        var resist=p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
+        var legs=HexSuit.piece(p,Hex.BRACE.slot);
+        if (legs.isEmpty() || !p.isShiftKeyDown() || !HexSuit.enabled(p,Hex.BRACE)) {
+            resist.removeModifier(BRACE);
+            return;
+        }
+        long now=p.level().getGameTime();
+        boolean paid=HexVisuals.active(HexSuit.data(legs).getCompoundOrEmpty(HexVisuals.KEY),Hex.BRACE,p.getId(),now);
+        if (!paid && active(p,Hex.BRACE)) {
+            HexVisuals.cue(p,Hex.BRACE,20);
+            paid=true;
+        }
+        if (paid) resist.addOrUpdateTransientModifier(BRACE);
+        else resist.removeModifier(BRACE);
+    }
     private static void effect(ServerPlayer p, net.minecraft.core.Holder<MobEffect> effect, int level, int duration) {
         p.addEffect(new MobEffectInstance(effect,duration,level,false,false,false));
     }
     static void pulse(ServerPlayer p) {
         if (active(p,Hex.LOWLIGHT)) effect(p,MobEffects.NIGHT_VISION,0,240);
         if (active(p,Hex.AEGIS)) effect(p,MobEffects.RESISTANCE,0,25);
-        if (active(p,Hex.IMPULSE)) effect(p,MobEffects.JUMP_BOOST,1,25);
+        if (active(p,Hex.IMPULSE)) {
+            effect(p,MobEffects.JUMP_BOOST,1,25);
+            HexVisuals.cue(p,Hex.IMPULSE,25);
+        }
         if (p.isSprinting() && active(p,Hex.CRUISE)) effect(p,MobEffects.SPEED,2,25);
         if (HexSuit.powered(p,Hex.HAULER) && p.getInventory().getNonEquipmentItems().stream().filter(s->!s.isEmpty()).count() >= 12
                 && HexSuit.spend(p,Hex.HAULER.energy,false)) effect(p,MobEffects.SPEED,0,25);
         double falling = p.getKnownMovement().y;
-        if (!p.onGround() && falling < -.22 && active(p,Hex.BRAKE)) effect(p,MobEffects.SLOW_FALLING,0,28);
+        if (!p.onGround() && falling < -.22 && active(p,Hex.BRAKE)) {
+            effect(p,MobEffects.SLOW_FALLING,0,28);
+            HexVisuals.cue(p,Hex.BRAKE,28);
+        }
         if (!p.onGround() && p.isShiftKeyDown() && falling < 0 && active(p,Hex.ANCHOR)) {
             motion(p,new Vec3(0,0,0)); p.resetFallDistance();
         }
         payInterval(p,Hex.QUIET_STEP);
-        var resist = p.getAttribute(Attributes.KNOCKBACK_RESISTANCE);
-        if (p.isShiftKeyDown() && active(p,Hex.BRACE)) resist.addOrUpdateTransientModifier(BRACE);
-        else resist.removeModifier(BRACE);
+        updateBrace(p);
         payInterval(p,Hex.THREAT);
         if (p.isShiftKeyDown() && p.tickCount % 60 == 0) {
-            if (p.level().dimension().equals(Hexagens.VOID) && active(p,Hex.SURVEYOR)) FieldTool.bearing(p);
-            else if (active(p,Hex.ASSAY) && p.pick(12,1,false) instanceof BlockHitResult hit && hit.getType()==HitResult.Type.BLOCK)
+            if (p.level().dimension().equals(Hexagens.VOID) && active(p,Hex.SURVEYOR)) {
+                var island=FieldTool.bearing(p);
+                HexVisuals.cue(p,Hex.SURVEYOR,60,new Vec3(island.x(),island.y(),island.z()));
+            } else if (active(p,Hex.ASSAY) && p.pick(12,1,false) instanceof BlockHitResult hit && hit.getType()==HitResult.Type.BLOCK) {
+                HexVisuals.cue(p,Hex.ASSAY,60);
                 p.sendOverlayMessage(p.level().getBlockState(hit.getBlockPos()).getBlock().getName());
+            }
         }
     }
 
@@ -119,7 +144,10 @@ final class HexAbilities {
             if (active(p,Hex.REPULSOR)) for (var mob : p.level().getEntitiesOfClass(Mob.class,p.getBoundingBox().inflate(6),m->m instanceof Enemy))
                 mob.push(mob.position().subtract(p.position()).normalize().scale(1.4).add(0,.3,0));
             if (HexSuit.powered(p,Hex.TETHER) && p.pick(24,1,false) instanceof BlockHitResult hit && hit.getType()==HitResult.Type.BLOCK
-                    && HexSuit.spend(p,Hex.TETHER.energy,false)) motion(p,hit.getLocation().subtract(p.position()).normalize().scale(1.3));
+                    && HexSuit.spend(p,Hex.TETHER.energy,false)) {
+                HexVisuals.cue(p,Hex.TETHER,12,hit.getLocation());
+                motion(p,hit.getLocation().subtract(p.position()).normalize().scale(1.3));
+            }
         }
     }
 }

@@ -1,4 +1,8 @@
 {
+  "void_countdown": {
+    "subtitle": "subtitles.hexagens.void_countdown",
+    "sounds": [{"name": "minecraft:block.note_block.hat", "type": "event"}]
+  },
   "block.bedrock_borer.motor": {
     "subtitle": "subtitles.hexagens.bedrock_borer.motor",
     "sounds": ["hexagens:block/auger_motor"]

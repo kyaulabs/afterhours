@@ -51,6 +51,21 @@
       "fileSize": 180194
     },
     {
+      "path": "mods/BetterF3-20.0.0-Fabric-26.3.jar",
+      "hashes": {
+        "sha512": "1e78531358f690404efe98b26de1024284078596785420a92ff5dba052003064e87537936c006c3c58470ccdc2ed6ae69a65f26ca534366e90d97470f2973118",
+        "sha1": "418b70684cf0e5a48c861216c86ae97949bc39f7"
+      },
+      "env": {
+        "client": "required",
+        "server": "unsupported"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/8shC1gFX/versions/XB7u4eSf/BetterF3-20.0.0-Fabric-26.3.jar"
+      ],
+      "fileSize": 719577
+    },
+    {
       "path": "mods/bluecraft3-0.1.0-alpha.2-mc26.3-fabric.jar",
       "hashes": {
         "sha1": "0527f8cd7a6ac045e670f0b20cb14deff0eadd93",
@@ -261,6 +276,21 @@
       "fileSize": 798322
     },
     {
+      "path": "mods/entityculling-fabric-1.12.2-mc26.3.jar",
+      "hashes": {
+        "sha512": "501bd756285ebbd887a63d57c4680da5d7b21877b07928ed6cbd33c354ecb7a288f1d62d60d83e6b7ffb22406ee3b1b53ec874a05f0daba790392fbf0a5c7d0c",
+        "sha1": "56c3a85e1e665526861a701e6fcd0d65e922dd11"
+      },
+      "env": {
+        "client": "required",
+        "server": "unsupported"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/NNAgCjsB/versions/42iHT1ru/entityculling-fabric-1.12.2-mc26.3.jar"
+      ],
+      "fileSize": 1522839
+    },
+    {
       "path": "mods/fabric-api-0.167.0+26.3.jar",
       "hashes": {
         "sha1": "5784ccebbac7ad1729da9c4f7207d2f2e96e73ee",
@@ -336,6 +366,21 @@
       "fileSize": 396595
     },
     {
+      "path": "mods/ImmediatelyFast-Fabric-1.17.1+26.3.jar",
+      "hashes": {
+        "sha512": "8e139589fd995bce3d485a34d92a07243964212f7ed2e4fc2f6de5b9a74d0f59b03252e7ce40c64e006cf3e21bed5de27b830d33ef048b286e041f6178ad8428",
+        "sha1": "f565bbeb201f2305e81761429d3f1f47e1c3a321"
+      },
+      "env": {
+        "client": "required",
+        "server": "unsupported"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/5ZwdcRci/versions/3MP9UR23/ImmediatelyFast-Fabric-1.17.1%2B26.3.jar"
+      ],
+      "fileSize": 99586
+    },
+    {
       "path": "mods/immersiveui-fabric-26.3-0.3.7+26.3.jar",
       "hashes": {
         "sha1": "c6c8fec12b19fa8bea3258dfd8ba3d5bf1ad4b3c",
@@ -394,6 +439,21 @@
         "https://cdn.modrinth.com/data/u6dRKJwZ/versions/M6ByCb5N/jei-26.3-fabric-31.23.0.130.jar"
       ],
       "fileSize": 7140494
+    },
+    {
+      "path": "mods/journeymap-fabric-26.3-6.0.11.jar",
+      "hashes": {
+        "sha512": "74178b998b202cb0bc40850f0b951d14bdc2ee79636e6f68bffa01307b34f4d3eb6a77136cf366bf4137658af25e40e95133d636c1c3aae08bb4d34311245f77",
+        "sha1": "1c3167ce5ae4d93dae174a767537789f7bc6ddd2"
+      },
+      "env": {
+        "client": "required",
+        "server": "optional"
+      },
+      "downloads": [
+        "https://cdn.modrinth.com/data/lfHFW1mp/versions/IDrgcxOq/journeymap-fabric-26.3-6.0.11.jar"
+      ],
+      "fileSize": 4390864
     },
     {
       "path": "mods/JustEnoughResources-Fabric-26.3-1.11.0.55.jar",

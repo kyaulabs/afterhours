@@ -3,16 +3,18 @@ import io
 import json
 from zipfile import ZipFile, ZipInfo
 
+from crucible_model import crucible_models
 from epoch_runtime import compile_runtime
 
 
-HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector".split()
+HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector life_support".split()
 ARMOR = "parallax_visor arc_mantle fulcrum_greaves lodestone_treads".split()
 PARTS = "infinity_shard hex_cell regulator high_capacity_cell high_output_regulator silk_lining vein_follower bore_collar survey_sight crossing_rig".split()
-PARTS += ["infinity_dust", "infinitum_ingot"]
+PARTS += ["infinity_dust", "infinitum_ingot", "angler_lure", "infinitum_cart"]
+PARTS += "fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart".split()
 TOOLS = ["pickaxe", "axe", "shovel", "hoe"]
 INFINITY = ["infinity_" + kind for kind in [*TOOLS, "sword", "bow", "battery"]] + ["counterweight"]
-BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal"]
+BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal", "wyrmheart_crucible", "gap_rail"]
 
 
 def build_hexagens(root):
@@ -28,7 +30,17 @@ def build_hexagens(root):
     def resource(name, data):
         entries[name + ".json"] = json.dumps(data, separators=(",", ":")).encode()
 
+    def inventory_view(name, world_model):
+        sprite = "item/gui/" + name
+        resource("assets/hexagens/models/" + sprite, {"parent": "minecraft:item/generated",
+                 "textures": {"layer0": "hexagens:" + sprite}})
+        return {"type": "minecraft:select", "property": "minecraft:display_context",
+                "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "hexagens:" + sprite}}],
+                "fallback": {"type": "minecraft:model", "model": "hexagens:" + world_model}}
+
     names = {"entity.hexagens.void_angler": "Void Angler"}
+    for boss in ("old_flint", "rift_hart", "evercoil", "void_wyrm"):
+        names["entity.hexagens."+boss] = boss.replace("_"," ").title()
     for name in [*ARMOR, *PARTS, *(key + "_hex" for key in HEXES), *BLOCKS]:
         block = name in BLOCKS
         names[("block" if block else "item") + ".hexagens." + name] = name.replace("_", " ").title()
@@ -43,17 +55,24 @@ def build_hexagens(root):
             layer = {"sprite": sprite, "force_translucent": True} if name == "infinity_shard" else sprite
             resource("assets/hexagens/models/item/" + name, {"parent": "minecraft:item/generated",
                      "textures": {"layer0": layer}})
+    names["item.hexagens.infinitum_cart"] = names["entity.hexagens.infinitum_cart"] = "Infinitum Transfer Cart"
     names["item.hexagens.bedrock_borer"] = "Bedrock Borer"
     names["block.hexagens.deploying_borer"] = "Bedrock Borer"
     resource("assets/hexagens/models/block/borer_deploy/empty", {"parent":"minecraft:block/block",
              "textures":{"particle":"hexagens:block/borer_plate"}})
     resource("assets/hexagens/blockstates/deploying_borer", {"variants":{"":{"model":"hexagens:block/borer_deploy/empty"}}})
     names["subtitles.hexagens.bedrock_borer.motor"] = "Bedrock Borer rumbles"
+    names["subtitles.hexagens.void_countdown"] = "Air timer ticks"
+    names["death.attack.hexagens.asphyxiation"] = "%1$s ran out of air in The Void"
+    names["death.attack.hexagens.asphyxiation.player"] = "%1$s ran out of air in The Void while escaping %2$s"
+    resource("data/hexagens/damage_type/asphyxiation", {"message_id":"hexagens.asphyxiation", "scaling":"never", "exhaustion":0.0})
+    for tag in ("bypasses_armor", "bypasses_shield", "no_impact", "no_knockback"):
+        resource("data/minecraft/tags/damage_type/" + tag, {"values":["hexagens:asphyxiation"]})
     names["item.hexagens.infinity_shard"] = "Infinity Crystal"
     for name in INFINITY:
         names["item.hexagens."+name] = name.replace("_"," ").title()
     def item_model(name):
-        return {"type":"minecraft:model","model":"hexagens:item/"+name}
+        return inventory_view(name, "item/" + name)
     for name in [*INFINITY, "infinity_sword_lit", *("counterweight_"+kind for kind in TOOLS[1:])]:
         resource("assets/hexagens/items/"+name, {"model":item_model(name)})
     resource("assets/hexagens/items/infinity_bow", {"model":{"type":"minecraft:condition","property":"minecraft:using_item",
@@ -80,7 +99,25 @@ def build_hexagens(root):
                   "tooltip.hexagens.reserve_fill":"Fill at a charging station to arm the reserve"})
     names.update({"key.hexagens.wheel": "Hold Hex Wheel", "key.hexagens.burst": "Fire active Hexes", "key.hexagens.recall": "Recall to bound rack"})
     resource("assets/hexagens/lang/en_us", names)
+    crucible = "assets/hexagens/models/block/wyrmheart_crucible"
+    for suffix, model in crucible_models(json.loads(entries[crucible + ".json"])):
+        resource(crucible + suffix,model)
+    resource("assets/hexagens/items/wyrm_heart", {"model": {
+        "type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "hexagens:item/wyrm_heart"}}],
+        "fallback": {"type": "minecraft:model", "model": "hexagens:item/wyrm_heart_held"}}})
     for block in BLOCKS:
+        if block == "gap_rail":
+            resource("assets/hexagens/blockstates/gap_rail", {"variants": {
+                f"facing={f},part={i}": {"model":f"hexagens:block/gap_rail_{i}", "y":angle}
+                for f,angle in zip(("north","east","south","west"), (0,90,180,270)) for i in range(7)}})
+            continue
+        if block == "wyrmheart_crucible":
+            resource("assets/hexagens/blockstates/"+block, {"variants": {
+                f"active={str(active).lower()},upper={str(upper).lower()}": {
+                    "model":"hexagens:block/wyrmheart_crucible_" + ("upper" if upper else "lower") + ("_lit" if active else "")}
+                for upper in (False,True) for active in (False,True)}})
+            continue
         if block == "hex_charging_station":
             resource("assets/hexagens/blockstates/"+block, {"multipart":[{"apply":{"model":"hexagens:block/"+block}},
                      {"when":{"docked":"true"},"apply":{"model":"hexagens:block/docked_battery"}}]})
@@ -107,11 +144,11 @@ def build_hexagens(root):
             {"type": "minecraft:item", "name": "hexagens:infinity_shard", "modifier": {"type": "minecraft:explosion_decay"}}
         ]}]}]
     })
-    for name in ("voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench"):
+    for name in ("voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench", "wyrmheart_crucible", "gap_rail"):
         resource("data/hexagens/loot_table/blocks/" + name, {"type":"minecraft:block","pools":[{"rolls":1,"entries":[
                  {"type":"minecraft:item","name":"hexagens:"+name}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]})
     stone = ["infinity_ore", "voidstone", "refined_voidstone"]
-    for tag,values in {"mineable/pickaxe": [*stone, "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
+    for tag,values in {"mineable/pickaxe": [*stone, "gap_rail", "wyrmheart_crucible", "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
         resource("data/minecraft/tags/block/"+tag, {"replace": False, "values":["hexagens:"+v for v in values]})
 
     resource("data/hexagens/recipe/refined_voidstone", {"type":"minecraft:smelting","category":"blocks",
@@ -144,6 +181,8 @@ def build_hexagens(root):
     reg = "hexagens:regulator"
     cell = "hexagens:hex_cell"
     recipes = {
+        "gap_rail": (["IRI","PCP","A A"],dict(I=alloy,R=reg,P="deepresonance:resonating_plate",C=circuit,A="copperrails:copper_rail")),
+        "infinitum_cart": (["I I","CMC"," P "],dict(I=alloy,C=copper,M="minecraft:minecart",P=cell)),
         "hex_workbench": (["PWP","BCB","I I"], dict(P=iron,W="minecraft:crafting_table",B=brass,C=circuit,I="minecraft:iron_bars")),
         "charging_rack": (["C C","PRP","III"],dict(C=copper,P=iron,R=reg,I="minecraft:iron_bars")),
         "hex_charging_station": (["C C","PRP"," I "],dict(C=copper,P=iron,R="hexagens:charging_rack",I=circuit)),

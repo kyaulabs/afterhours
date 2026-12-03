@@ -20,9 +20,15 @@ public final class HexClient implements ClientModInitializer {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.hexagens."+key,code,KeyMapping.Category.GAMEPLAY));
     }
     @Override public void onInitializeClient() {
+        AttachmentMotion.register();
+        VoidAirHud.register();
         MachinedModel.register();
         BorerDeploymentRenderer.register();
+        GapProjection.register();
         VoidAnglerRenderer.register();
+        HuntRenderer.register();
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(InfinitumCart.TYPE,
+                ctx -> new net.minecraft.client.renderer.entity.MinecartRenderer(ctx,net.minecraft.client.model.geom.ModelLayers.MINECART));
         HexBenchPanel.register();
         wheel=binding("wheel",InputConstants.KEY_V);
         var toolWheel=binding("counterweight",InputConstants.KEY_Y);
@@ -76,7 +82,7 @@ public final class HexClient implements ClientModInitializer {
             Arrays.fill(sockets,null);
             for(int i=0;i<slots.size();i++){
                 int index=i*2, mask=HexSuit.get(HexSuit.piece(p,slots.get(i)),"installed");
-                for(var h:Hex.values()) if(h.slot==slots.get(i) && (mask & h.bit())!=0){
+                for(var h:Hex.values()) if(h!=Hex.LIFE_SUPPORT && h.slot==slots.get(i) && (mask & h.bit())!=0){
                     if(h==Hex.VECTOR)sockets[8]=h; else if(index<i*2+2)sockets[index++]=h;
                 }
             }

@@ -60,8 +60,13 @@ public final class SessionClient implements ClientModInitializer {
         if(p==null || game.level==null || game.getConnection()==null)return;
         String name=game.getUser().getName();
         boolean owner=name.equals("HexTester");
-        if(game.gui.screen()==null)mark("joined-"+name);
+        // Let the first world render before the air trial transfers both players to another dimension.
+        if(game.gui.screen()==null && (!(signals.endsWith("air") || signals.endsWith("hunts")) || p.tickCount>=80))mark("joined-"+name);
         if(!has("joined-"+name))return;
+        if (signals.endsWith("gap")) { GapRailView.tick(game,name); return; }
+        if (signals.endsWith("hunts")) { HuntView.tick(game,name);return; }
+        if (signals.endsWith("air")) { LifeSupportView.tick(game,name); return; }
+        if(has("pose-installed")) { AttachmentView.tick(game,name); return; }
         if (signals.endsWith("angler")) {
             AnglerView.tick(game, name);
             return;
@@ -224,7 +229,7 @@ public final class SessionClient implements ClientModInitializer {
     private static void chargeShot(Minecraft game,String view){
         Screenshot.grab(game.gameDirectory,"energy-bars-"+view+".png",game.gameRenderer.mainRenderTarget(),1,c->{});
     }
-    private static void point(Minecraft game,InventoryScreen screen,int x,int y){
+    static void point(Minecraft game,Screen screen,int x,int y){
         var window=game.getWindow();
         game.mouseHandler.onMove(window.handle(),x*window.getScreenWidth()/(double)screen.width,
                 y*window.getScreenHeight()/(double)screen.height,0,0);

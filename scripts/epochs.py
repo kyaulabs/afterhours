@@ -35,6 +35,8 @@ def evidence(goal):
     targets = value if kind == "craft_any" else [value]
     if not isinstance(targets, list) or not targets or not all(RESOURCE.fullmatch(v) for v in targets):
         raise ValueError(f"Invalid quest goal: {goal}")
+    if kind in ("hunt", "bench_assemble", "discharge"):
+        return {"trigger": "minecraft:impossible"}  # Server-side gameplay records this evidence.
     if kind == "obtain":
         return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": value}]}}
     if kind == "travel":
@@ -108,6 +110,9 @@ def compile_journal(chapters, gates):
             qid = quest["id"]
             if not ID.fullmatch(qid) or qid in owners or not RESOURCE.fullmatch(quest["icon"]):
                 raise ValueError(f"{cid}: duplicate or invalid quest {qid}")
+            parents = quest.get("after", [prev])
+            if not parents or any(parent not in owners for parent in parents):
+                raise ValueError(f"{qid}: prerequisites must precede the quest")
             owners[qid] = track
             earned_stage[qid] = main_order.get(qid, earned_stage[prev])
             if not quest["story"].strip() or not quest["materials"] or any(
@@ -115,6 +120,9 @@ def compile_journal(chapters, gates):
                 for item, count in quest["materials"].items()
             ):
                 raise ValueError(f"{cid}: invalid journal details for {qid}")
+            if "summon" in quest and (not RESOURCE.fullmatch(quest["summon"]) or
+                    any(not chapter.get("materialSources", {}).get(item, "").strip() for item in quest["materials"])):
+                raise ValueError(f"{qid}: summon ingredients require sources")
             for material in quest["materials"]:
                 check_item_stage(material, earned_stage[prev], qid, "material")
             emit("advancement", "evidence/" + qid, {
@@ -144,11 +152,11 @@ def compile_journal(chapters, gates):
                     "rolls": 1, "entries": [{"type": "minecraft:item", "name": item,
                         "modifier": {"type": "minecraft:set_count", "count": count}}]}]})
                 grant["loot"] = [f"{NS}:{table}"]
-            emit("advancement", qid, {"parent": f"{NS}:{prev}", "criteria": {"complete": {"trigger": "minecraft:impossible"}},
+            emit("advancement", qid, {"parent": f"{NS}:{parents[0]}", "criteria": {"complete": {"trigger": "minecraft:impossible"}},
                  "display": {"icon": {"id": quest["icon"]}, "title": quest["title"], "description": quest["description"],
                              "frame": "goal" if quest is quests[-1] else "task", "announce_to_chat": False},
                  "rewards": grant})
-            condition = selector({prev: True, "evidence/" + qid: True, qid: False})
+            condition = selector({**dict.fromkeys(parents, True), "evidence/" + qid: True, qid: False})
             checks.append(f"execute if entity {condition} run advancement grant @s only {NS}:{qid}")
             prev = qid
         if track == "main":
@@ -158,12 +166,28 @@ def compile_journal(chapters, gates):
         actions.append(button(title, "run_command", f"trigger ah_journal set {number}"))
         dispatch.append(f"execute if score @s ah_journal matches {number} run function {NS}:show/{cid}")
         choose = []
-        for stage in range(-1 if requires else 0, len(quests) + 1):
+        branched = any("after" in q for q in quests)
+        for stage in range(-1 if requires else 0, (1 << len(quests)) if branched else len(quests) + 1):
             path = f"chapter/{cid}/" + ("locked" if stage == -1 else str(stage))
             if stage == -1:
                 states = {requires: False}
                 name = next(q["title"] for c in chapters for q in c["quests"] if q["id"] == requires)
                 body = [message(f"Opens after «{name}».", "gold")]
+            elif branched:
+                states = {requires or ROOT: True, **{q["id"]: bool(stage & (1 << i)) for i,q in enumerate(quests)}}
+                body = [message(f"{stage.bit_count()} of {len(quests)} complete", "green")]
+                for i,q in enumerate(quests):
+                    parents = q.get("after", [quests[i-1]["id"] if i else requires])
+                    if states[q["id"]]:
+                        body.append(message("✓ " + q["title"], "green"))
+                    elif all(states[parent] for parent in parents):
+                        body.extend([message("→ " + q["title"], "gold"), message(q["description"])])
+                        if chapter.get("materialSources") and q["materials"].keys() <= chapter["materialSources"].keys():
+                            for item, count in q["materials"].items():
+                                body.append({"type": "minecraft:item", "item": {"id": item, "count": count},
+                                             "description": {"contents": chapter["materialSources"][item], "width": 270}})
+                    else:
+                        body.append(message("· " + q["title"], "gray"))
             else:
                 states = {requires or ROOT: True}
                 if stage:
@@ -171,7 +195,7 @@ def compile_journal(chapters, gates):
                 if stage < len(quests):
                     states[quests[stage]["id"]] = False
                 body = [message(f"{stage} of {len(quests)} complete", "green")]
-            for i, q in enumerate(quests):
+            for i, q in enumerate([] if branched and stage >= 0 else quests):
                 if i < stage:
                     body.append(message("✓ " + q["title"], "green"))
                 elif i == stage:

@@ -17,7 +17,8 @@ public final class HexBenchMenu extends ChestMenu {
     // A physical part gives each design its function. Every design also needs a cell and a circuit.
     private static final List<Item> cores = List.of(Items.SPIDER_EYE, Items.COMPASS, Items.SPYGLASS, Items.GLOW_INK_SAC,
             Items.SHIELD, Items.PISTON, Items.DIAMOND_PICKAXE, Items.LEAD, Items.SLIME_BALL, Items.IRON_BARS,
-            Items.HOPPER, Items.POWERED_RAIL, Items.LODESTONE, Items.FEATHER, Items.ENDER_PEARL, Items.LEATHER, Items.ELYTRA);
+            Items.HOPPER, Items.POWERED_RAIL, Items.LODESTONE, Items.FEATHER, Items.ENDER_PEARL, Items.LEATHER, Items.ELYTRA,
+            Items.TURTLE_SCUTE);
 
     HexBenchMenu(int id, Inventory inventory, BlockPos primary) {
         super(MenuType.GENERIC_9x5, id, inventory, new SimpleContainer(45), 5);
@@ -58,6 +59,8 @@ public final class HexBenchMenu extends ChestMenu {
 
     private void fillDesigns() {
         for (var hex : Hex.values()) getContainer().setItem(hex.ordinal(), Hexagens.MODULES.get(hex).getDefaultInstance());
+        getContainer().setItem(WyrmheartCrucible.BENCH_SLOT, Hexagens.CRUCIBLE.asItem().getDefaultInstance());
+        for (var hunt : VoidHunt.values()) getContainer().setItem(VoidHunt.FIRST_SLOT+hunt.ordinal(),hunt.summonItem.getDefaultInstance());
         for (int i = 0; i < HexSuit.upgrades.size(); i++)
             getContainer().setItem(18 + i, Hexagens.PARTS.get(HexSuit.upgrades.get(i)).getDefaultInstance());
     }
@@ -66,6 +69,7 @@ public final class HexBenchMenu extends ChestMenu {
 
     @Override public void clicked(int slot, int button, ContainerInput action, Player player) {
         if (!(player instanceof ServerPlayer p) || p.isSpectator() || !stillValid(p)) return;
+        var hunt = VoidHunt.atSlot(slot);
         if (action == ContainerInput.PICKUP && getCarried().isEmpty() && (button == 0 || button == 1)) {
             if (slot >= 0 && slot < Hex.values().length) {
                 var hex = Hex.values()[slot];
@@ -79,6 +83,15 @@ public final class HexBenchMenu extends ChestMenu {
                 }
             } else if (slot >= 18 && slot < 18 + HexSuit.upgrades.size()) {
                 calibrate(p, HexSuit.upgrades.get(slot - 18));
+            } else if (button == 0 && (hunt != null && hunt.unlocked(p)
+                    || slot == WyrmheartCrucible.BENCH_SLOT && WyrmheartCrucible.unlocked(p))) {
+                var needs = hunt == null ? WyrmheartCrucible.materials() : hunt.ingredients();
+                if(needs.entrySet().stream().allMatch(e->count(e.getKey())>=e.getValue())) {
+                    needs.forEach(this::consume);
+                    give(p, hunt == null ? Hexagens.CRUCIBLE.asItem() : hunt.summonItem);
+                    if (hunt == null) VoidHunt.record(p, "wyrmheart_crucible");
+                    if(hunt==VoidHunt.WYRM)VoidHunt.record(p,"assemble_caller");
+                } else Hexagens.say(p,"You are missing a workbench ingredient.");
             }
         }
         broadcastFullState();
@@ -109,7 +122,8 @@ public final class HexBenchMenu extends ChestMenu {
             HexSuit.put(suit, "enabled", HexSuit.get(suit, "enabled") & ~hex.bit());
             HexSuit.put(suit, "installed", mask & ~hex.bit());
             give(p, module);
-        } else if (hex != Hex.VECTOR && Integer.bitCount(mask & ~Hex.VECTOR.bit()) >= 2) {
+        } else if (hex != Hex.VECTOR && hex != Hex.LIFE_SUPPORT
+                && Integer.bitCount(mask & ~(Hex.VECTOR.bit() | Hex.LIFE_SUPPORT.bit())) >= 2) {
             Hexagens.say(p, "Both utility sockets are occupied.");
         } else if (mayMake(p, hex) && count(module) > 0) {
             consume(module, 1);

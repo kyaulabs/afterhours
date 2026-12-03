@@ -1375,6 +1375,238 @@
         "reward": {
           "experience": 100
         }
+      },
+      {
+        "id": "gap_rail",
+        "after": [
+          "infinitum"
+        ],
+        "title": "Bridge the gap",
+        "story": "The track ends at the lip. Its hum carries across.",
+        "description": "Craft two Gap Rail terminals. Face down a level track and use a terminal on the rail. Pair the frames with a Survey Sight. Feed E into either frame. A redstone pulse at either foot queues a departure from that end.",
+        "icon": "hexagens:gap_rail",
+        "goal": {
+          "craft": "hexagens:gap_rail"
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:regulator": 1,
+          "deepresonance:resonating_plate": 2,
+          "techreborn:electronic_circuit": 1,
+          "copperrails:copper_rail": 2
+        },
+        "structure": "gap_rail",
+        "reward": {
+          "item": "minecraft:minecart",
+          "count": 1
+        }
+      },
+      {
+        "id": "infinitum_cart",
+        "after": [
+          "gap_rail"
+        ],
+        "title": "Roll across the stars",
+        "story": "The chicken arrives on the next island, still sitting in its cart.",
+        "description": "Place an Infinitum Transfer Cart on rails to ride it. Use the cart item on an existing wagon to fit its chassis under the load. Park it inside the sending frame. Each trip costs 8,000 E plus 32 E per block of span. Leave a straight exit rail and room for every rider.",
+        "icon": "hexagens:infinitum_cart",
+        "goal": {
+          "craft": "hexagens:infinitum_cart"
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "energizedpower:copper_plate": 2,
+          "minecraft:minecart": 1,
+          "hexagens:hex_cell": 1
+        },
+        "reward": {
+          "item": "copperrails:copper_rail",
+          "count": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "end_game",
+    "title": "End Game",
+    "track": "main",
+    "requires": "vector_drive",
+    "materialSources": {
+      "hexagens:infinitum_ingot": "Alloy 1 Infinity Dust with 1 Tungstensteel Ingot in a Tech Reborn Alloy Smelter.",
+      "minecraft:flint": "Break gravel without Silk Touch, or feed gravel through an Energized Power Pulverizer.",
+      "hexagens:refined_voidstone": "Mine Voidstone on a Void island with a diamond pickaxe or better, then smelt it in a furnace.",
+      "minecraft:goat_horn": "Dodge a horned goat as it rams stone in the Overworld. Any horn will work.",
+      "hexagens:infinity_shard": "Mine Infinity Ore on a Void island with a diamond pickaxe or better. Leave Silk Touch at home.",
+      "minecraft:nautilus_shell": "Fish in open water for a Nautilus Shell. It comes from the treasure catch.",
+      "hexagens:infinity_dust": "Grind 1 Infinity Crystal in a Tech Reborn Grinder for 2 dust.",
+      "hexagens:angler_lure": "Draw a Void Angler over an island before you kill it. It drops one cyan lure from beneath its jaw.",
+      "hexagens:wyrm_heart": "Deal damage to the Void Wyrm and stay within 96 blocks when it falls. Each hunter who does so earns a Heart.",
+      "hexagens:regulator": "Craft a Regulator with 2 brass ingots, 2 Energized Power copper plates and 1 Tech Reborn electronic circuit.",
+      "deepresonance:energy_collector": "Place one Energy Collector on top of the Generator Parts. Fit a Generator Controller against the parts and give it a redstone signal.",
+      "hexagens:hollow_scute": "Defeat Old Flint with the Fault Hammer summon. Land a hit and stay within 96 blocks when it falls.",
+      "hexagens:forked_tine": "Defeat the Rift Hart with the Tine Whistle summon. Land a hit and stay within 96 blocks when it falls.",
+      "hexagens:infinity_pearl": "Defeat Evercoil with the Seam Bait summon. Land a hit and stay within 96 blocks when it falls."
+    },
+    "quests": [
+      {
+        "id": "hunt_old_flint",
+        "title": "Wake Old Flint",
+        "story": "One slab blinked. The miner put down his pick.",
+        "description": "Make a Fault Hammer at the Hex Workbench. Strike voidstone in The Void to summon Old Flint. Watch which feet it plants before it rolls.",
+        "icon": "hexagens:hollow_scute",
+        "after": [
+          "vector_drive"
+        ],
+        "goal": {
+          "hunt": "hexagens:old_flint"
+        },
+        "summon": "hexagens:fault_hammer",
+        "materials": {
+          "hexagens:infinitum_ingot": 1,
+          "minecraft:flint": 3,
+          "hexagens:refined_voidstone": 2
+        },
+        "reward": {
+          "item": "minecraft:golden_carrot",
+          "count": 2
+        }
+      },
+      {
+        "id": "hunt_rift_hart",
+        "title": "Call the Rift Hart",
+        "story": "Two purple eyes. A different hill between the tines.",
+        "description": "Make a Tine Whistle at the Hex Workbench and use it on voidstone. Watch the opening between the antlers to read its next charge.",
+        "icon": "hexagens:forked_tine",
+        "after": [
+          "vector_drive"
+        ],
+        "goal": {
+          "hunt": "hexagens:rift_hart"
+        },
+        "summon": "hexagens:tine_whistle",
+        "materials": {
+          "hexagens:infinitum_ingot": 1,
+          "minecraft:goat_horn": 1,
+          "hexagens:infinity_shard": 2
+        },
+        "reward": {
+          "item": "minecraft:spectral_arrow",
+          "count": 8
+        }
+      },
+      {
+        "id": "hunt_evercoil",
+        "title": "Draw up Evercoil",
+        "story": "Something below took the bait. The line went slack.",
+        "description": "Make Seam Bait at the Hex Workbench. Use it on voidstone near a clear island edge. Hit the arms as they settle after a sweep.",
+        "icon": "hexagens:infinity_pearl",
+        "after": [
+          "vector_drive"
+        ],
+        "goal": {
+          "hunt": "hexagens:evercoil"
+        },
+        "summon": "hexagens:seam_bait",
+        "materials": {
+          "hexagens:infinitum_ingot": 1,
+          "minecraft:nautilus_shell": 1,
+          "hexagens:infinity_dust": 2,
+          "hexagens:angler_lure": 1
+        },
+        "reward": {
+          "item": "hexagens:infinity_dust",
+          "count": 2
+        }
+      },
+      {
+        "id": "assemble_caller",
+        "title": "Hang the pearl",
+        "story": "The pearl rings before it touches the shell.",
+        "description": "At the Hex Workbench, fit the three trophies into an Infinitum frame. One Wyrm Caller summons one dragon.",
+        "icon": "hexagens:wyrm_caller",
+        "after": [
+          "hunt_old_flint",
+          "hunt_rift_hart",
+          "hunt_evercoil"
+        ],
+        "goal": {
+          "bench_assemble": "hexagens:wyrm_caller"
+        },
+        "summon": "hexagens:wyrm_caller",
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:hollow_scute": 1,
+          "hexagens:forked_tine": 1,
+          "hexagens:infinity_pearl": 1
+        },
+        "reward": {
+          "item": "minecraft:golden_apple",
+          "count": 2
+        }
+      },
+      {
+        "id": "hunt_void_wyrm",
+        "after": ["hunt_old_flint", "hunt_rift_hart", "hunt_evercoil"],
+        "title": "Bring down the Wyrm",
+        "story": "Four claw marks on a ledge no map remembers.",
+        "description": "Ring the Wyrm Caller on open voidstone near an island edge. The dragon climbs up. Read the wing joints, moving tail and light in its throat.",
+        "icon": "hexagens:wyrm_heart",
+        "goal": {
+          "hunt": "hexagens:void_wyrm"
+        },
+        "summon": "hexagens:wyrm_caller",
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:hollow_scute": 1,
+          "hexagens:forked_tine": 1,
+          "hexagens:infinity_pearl": 1
+        },
+        "reward": {
+          "experience": 350
+        }
+      },
+      {
+        "id": "crystal_current",
+        "after": [
+          "vector_drive"
+        ],
+        "title": "Mount an Infinity Crystal",
+        "story": "Two lamps shine where the old crystal lit one.",
+        "description": "Crouch-use a whole Infinity Crystal on a clear side of a Deep Resonance Energy Collector. Its generator can draw 512 E/t from the crystal, twice the output of a perfect grown crystal.",
+        "icon": "hexagens:infinity_shard",
+        "goal": {
+          "discharge": "deepresonance:energy_collector"
+        },
+        "materials": {
+          "deepresonance:energy_collector": 1,
+          "hexagens:infinity_shard": 1
+        },
+        "reward": {
+          "experience": 100
+        }
+      },
+      {
+        "id": "wyrmheart_crucible",
+        "after": [
+          "hunt_void_wyrm"
+        ],
+        "title": "Set the Heart beating",
+        "story": "A streak of violet crosses the stone. The Heart answers with another.",
+        "description": "Build the Wyrmheart Crucible at the Hex Workbench. Leave two blocks of height in The Void and place raw Voidstone against the side of its base. Each ore costs 8,640,000,000 E. At 120,000 E/t it takes one hour. A smaller supply takes longer. Use an empty hand to check progress.",
+        "icon": "hexagens:wyrmheart_crucible",
+        "goal": {
+          "bench_assemble": "hexagens:wyrmheart_crucible"
+        },
+        "materials": {
+          "hexagens:wyrm_heart": 1,
+          "hexagens:infinity_shard": 1,
+          "hexagens:infinitum_ingot": 4,
+          "hexagens:regulator": 1
+        },
+        "reward": {
+          "item": "hexagens:voidstone",
+          "count": 4
+        }
       }
     ]
   }

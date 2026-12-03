@@ -8,3 +8,5 @@ enableVsync:false
 soundCategory_ambient:0.65
 soundCategory_weather:0.55
 key_key.alaindustrial.toggle_drill_hud:key.keyboard.f10
+key_key.journeymap.map_toggle_alt:key.keyboard.z
+key_key.journeymap.minimap_toggle_alt:key.keyboard.backslash

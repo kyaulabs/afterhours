@@ -1,34 +1,24 @@
 {
   "title": "The ferry slip",
   "region": "wetland",
-  "hint": "Two fingers of planking reach out from a gravel apron.",
+  "hint": "A loading derrick still reaches over one timber finger of the ferry slip.",
   "floor": "spruce_planks",
   "plan": ["P..__..P", "P..__..P", "P1.2..3P", "..@.....", "__....__"],
   "columns": {
     "P": ["stripped_spruce_log", "spruce_fence"]
   },
   "approach": [8, 3, 12],
+  "fixtures": [
+    ["oak_planks", [-2, 0, -2], [-1, 0, -2], [0, 0, -2], [1, 0, -2], [2, 0, -2]],
+    ["copperrails:oxidized_copper_rail", [-1, 1, -2], [0, 1, -2]],
+    ["spruce_slab", [3, 0, -2], [4, 0, -2], [3, 0, -3], [4, 0, -3]],
+    ["spruce_stairs[facing=north]", [3, 0, -1], [4, 0, -1]],
+    ["spruce_stairs[facing=south]", [3, 0, -4], [4, 0, -4]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [1, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "minecraft:barrel",
-      "motion": "slide",
-      "angle": "low",
-      "sound": "block.barrel.close",
-      "line": "The ferryman rolled the barrels. Carry one and you miss the tide."
-    },
-    {
-      "subject": "copperrails:oxidized_copper_rail",
-      "motion": "stand",
-      "angle": "high",
-      "sound": "block.metal.step",
-      "line": "The rails went green where the river came over the boards."
-    },
-    {
-      "subject": "minecraft:dried_kelp_block",
-      "motion": "carry",
-      "angle": "right",
-      "sound": "entity.boat.paddle_water",
-      "line": "The boat draws another finger of water. Push off now."
-    }
+    {"subject": "minecraft:barrel", "angle": "low", "sound": "block.barrel.close", "line": "The ferryman rolls the first barrel onto the tram. Nobody carries a full barrel twice.", "from": [-2, 0.82, -2], "to": [0, 0.82, -2]},
+    {"subject": "copperrails:oxidized_copper_rail", "angle": "high", "sound": "block.metal.step", "line": "Green rails lead to the last plank. The high-water mark is above both bolts.", "from": [1, 1, -2], "to": [1, 1, -2]},
+    {"subject": "minecraft:dried_kelp_block", "angle": "right", "sound": "entity.boat.paddle_water", "line": "The last bale crosses the gangplank and lands in the punt. There’s room for one more.", "from": [0, 1.35, -2], "via": [2, 1.3, -2], "to": [3, 0.57, -2]}
   ]
 }

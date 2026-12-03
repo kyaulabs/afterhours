@@ -26,6 +26,7 @@ import team.reborn.energy.api.EnergyStorage;
 import static net.minecraft.world.InteractionHand.MAIN_HAND;
 
 public final class SessionProbe implements ModInitializer {
+    static final String[] ATTACHMENT_POSES={"installed","locked","reopened","flight","removed"};
     static final Path signals=Path.of(System.getProperty("afterhours.qa.dir"),System.getProperty("afterhours.qa.phase"));
     static final boolean multiplayer=System.getProperty("afterhours.qa.mode").equals("dedicated");
     static final boolean reload=System.getProperty("afterhours.qa.phase").equals("reload");
@@ -43,8 +44,13 @@ public final class SessionProbe implements ModInitializer {
 
     private int stage, hexIndex, ticks;
     private boolean failed;
+    private final GapRailTrial gap=new GapRailTrial();
     private HexTrial trial;
     private AnglerTrial angler;
+    private final HuntTrial hunts=new HuntTrial();
+    private final LifeSupportTrial air = new LifeSupportTrial();
+    private static final List<Hex> switchable = java.util.Arrays.stream(Hex.values())
+            .filter(hex -> hex != Hex.LIFE_SUPPORT).toList();
     private BlockPos bench, anchor, bed, station;
     private ServerLevel home;
     private long cutStarted;
@@ -52,11 +58,11 @@ public final class SessionProbe implements ModInitializer {
     private final List<String> sites=new java.util.ArrayList<>(FieldNotes.SITES.keySet().stream().filter(s->!s.equals(FieldNotes.LIFT)).toList());
     private String site;
     private static final String WORKBENCH="afterhours_epochs:bench";
-    private static void grant(ServerPlayer p,String key) {
+    static void grant(ServerPlayer p,String key) {
         var server=p.level().getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"advancement grant "+p.getScoreboardName()+" only "+key);
     }
-    private static void at(ServerPlayer p,ServerLevel level,BlockPos pos) {
+    static void at(ServerPlayer p,ServerLevel level,BlockPos pos) {
         p.teleportTo(level,pos.getX()+.5,pos.getY(),pos.getZ()+.5,Set.of(),0,0,true);
         p.resetFallDistance();
     }
@@ -71,7 +77,15 @@ public final class SessionProbe implements ModInitializer {
     private void tick(MinecraftServer server) {
         var a=server.getPlayerList().getPlayerByName("HexTester");
         var b=server.getPlayerList().getPlayerByName("HexWitness");
-        if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness")))return;
+        if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness"))) {
+            if (multiplayer && (signals.endsWith("air") || signals.endsWith("hunts") || stage==0 && signals.endsWith("modules"))) {
+                for (var player:server.getPlayerList().getPlayers()) player.setPermanentlyInvulnerable(true);
+            }
+            return;
+        }
+        if (signals.endsWith("gap")) { gap.tick(server,a,b); return; }
+        if (signals.endsWith("hunts")) { hunts.tick(server,a,b); return; }
+        if (signals.endsWith("air")) { air.tick(server,a,b); return; }
         if (signals.endsWith("angler")) {
             if (angler == null) angler = new AnglerTrial();
             angler.tick(server, a, b);
@@ -94,7 +108,13 @@ public final class SessionProbe implements ModInitializer {
                 for(int x=-6;x<=8;x++) for(int z=-5;z<=8;z++)
                     home.setBlockAndUpdate(bench.offset(x,-1,z),Blocks.STONE.defaultBlockState());
                 at(a,home,bench.north(2));
-                if(b!=null) at(b,home,bench.east(3).north(2));
+                if(b!=null) {
+                    at(b,home,bench.east(3).north(2));
+                    if(signals.endsWith("modules")) {
+                        a.setPermanentlyInvulnerable(false);
+                        b.setPermanentlyInvulnerable(false);
+                    }
+                }
                 a.setGameMode(GameType.SURVIVAL);
                 var base=Hexagens.BENCH.defaultBlockState();
                 home.setBlockAndUpdate(bench,base);
@@ -137,7 +157,7 @@ public final class SessionProbe implements ModInitializer {
             case 2 -> {
                 if(ticks<22)return; // Let the real burst/recall cooldown expire between activations.
                 at(a,home,bench.north(2));
-                trial=new HexTrial(a,bench,Hex.values()[hexIndex]);
+                trial=new HexTrial(a,bench,switchable.get(hexIndex));
                 mark("on-"+trial.hex); next(3);
             }
             case 3 -> {
@@ -152,7 +172,7 @@ public final class SessionProbe implements ModInitializer {
                 if(HexSuit.enabled(a,trial.hex))return;
                 trial.finish();
                 if(b!=null)check(!HexSuit.enabled(b,trial.hex),"Second suit changed with "+trial.hex);
-                next(++hexIndex==Hex.values().length?16:2);
+                next(++hexIndex==switchable.size()?16:2);
             }
             case 6 -> {
                 at(a,home,bench.north(2));
@@ -269,7 +289,39 @@ public final class SessionProbe implements ModInitializer {
                 check(HexSuit.charge(a)<5000,"Anchor never drew power during the fall");
                 a.getAbilities().invulnerable=false;
                 System.out.println("AFTERHOURS_CLIENT_FALL_OK");
-                if(System.getProperty("afterhours.qa.phase").equals("modules"))mark("passed");else next(6);
+                if(System.getProperty("afterhours.qa.phase").equals("modules")){
+                    at(a,home,bench.north(3));
+                    if(b!=null) at(b,home,bench.north(5).east(3));
+                    for(var slot:Hexagens.SUIT.keySet()) {
+                        var gear=new ItemStack(Hexagens.SUIT.get(slot));
+                        int mask=switch(slot){
+                            case HEAD -> Hex.SURVEYOR.bit()|Hex.ASSAY.bit();
+                            case CHEST -> Hex.VECTOR.bit()|Hex.TETHER.bit()|Hex.BORE.bit();
+                            case LEGS -> Hex.BRACE.bit()|Hex.IMPULSE.bit();
+                            case FEET -> Hex.BRAKE.bit()|Hex.QUIET_STEP.bit(); default -> 0;
+                        };
+                        HexSuit.put(gear,"installed",mask); HexSuit.put(gear,"enabled",mask);
+                        HexSuit.put(gear,"high_output_regulator",1); HexSuit.put(gear,"charge",6000);
+                        a.setItemSlot(slot,gear);
+                    }
+                    hexIndex=0; mark("pose-installed"); next(22);
+                } else next(6);
+            }
+            case 22 -> {
+                String pose=ATTACHMENT_POSES[hexIndex];
+                if(!has("view-"+pose+"-HexTester") || b!=null && !has("view-"+pose+"-HexWitness"))return;
+                if(pose.equals("locked"))check(a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)>=1,"Unpaid Brace lock");
+                if(pose.equals("reopened")){
+                    check(a.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE)<1,"Brace stayed locked while standing");
+                    at(a,home,bench.north(3).above(2));
+                    a.getAbilities().flying=true; a.onUpdateAbilities();
+                }
+                if(pose.equals("flight"))for(var slot:Hexagens.SUIT.keySet())
+                    a.setItemSlot(slot,new ItemStack(Hexagens.SUIT.get(slot)));
+                if(++hexIndex==ATTACHMENT_POSES.length) {
+                    System.out.println("AFTERHOURS_ATTACHMENTS_OK nine fittings, smooth close and reopen, twin 15-degree thrusters; observer="+(b!=null));
+                    mark("passed");
+                } else { mark("pose-"+ATTACHMENT_POSES[hexIndex]); next(22); }
             }
             case 19 -> {
                 site=sites.get(siteIndex);

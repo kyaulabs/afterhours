@@ -7,14 +7,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
 
 public final class HexWorkbench extends HorizontalDirectionalBlock {
     public static final BooleanProperty EXTENSION = BooleanProperty.create("extension");
@@ -63,28 +61,11 @@ public final class HexWorkbench extends HorizontalDirectionalBlock {
         return InteractionResult.SUCCESS;
     }
 
-    public static final class Kit extends BlockItem {
+    public static final class Kit extends PairedBlockItem {
         Kit(Block block, net.minecraft.world.item.Item.Properties properties) { super(block, properties); }
 
         @Override protected boolean placeBlock(BlockPlaceContext ctx, BlockState state) {
-            var level = ctx.getLevel();
-            var first = ctx.getClickedPos();
-            var second = partner(first, state);
-            var player = ctx.getPlayer();
-            var extension = state.cycle(EXTENSION);
-            if (!level.isInWorldBounds(second) || !level.getWorldBorder().isWithinBounds(second)
-                    || !level.hasChunkAt(second) || player != null && (!level.mayInteract(player, second)
-                    || !player.mayUseItemAt(second, ctx.getClickedFace(), ctx.getItemInHand()))) return false;
-            var former = level.getBlockState(second);
-            if (!former.canBeReplaced(BlockPlaceContext.at(ctx, second, ctx.getClickedFace()))
-                    || !level.isUnobstructed(extension, second, player == null ? CollisionContext.empty() : CollisionContext.of(player))) return false;
-            if (!level.setBlock(second, extension, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) return false;
-            if (!super.placeBlock(ctx, state)) {
-                level.setBlock(second, former, Block.UPDATE_ALL);
-                return false;
-            }
-            level.updateNeighborsAt(second, state.getBlock(), null);
-            return true;
+            return placePair(ctx, state, partner(ctx.getClickedPos(),state), state.cycle(EXTENSION));
         }
     }
 }

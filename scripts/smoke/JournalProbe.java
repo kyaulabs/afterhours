@@ -25,16 +25,42 @@ class JournalProbe {
             {"Echoes (optional)", "Put the plate to work", "dispatch_bench"},
             {"Suit workshop (optional)", "Set the Hex Workbench", "hex_workbench"},
             {"Freight yard (optional)", "Sign for a live delivery", "power_siding"},
-            {"Freight yard (optional)", "Count the copper home", "goods_shed"}
+            {"Freight yard (optional)", "Count the copper home", "goods_shed"},
+            {"Infinitum forge (optional)", "Bridge the gap", "gap_rail"}
     };
-    private int structure, angle;
+    private int structure, angle, mapWait;
+    private boolean mapSeen, mapWelcomeSeen;
     private JsonArray chapters;
-    private int visited;
+    private int visited, baitPreview;
     private int lastTabX = -1;
     private boolean closed, inspected, captured, reopened, capturedFinalPage;
 
     boolean visit(Minecraft game) {
         var screen = game.gui.screen();
+        if (!mapSeen) {
+            if (screen instanceof journeymap.client.ui.fullscreen.Fullscreen) {
+                screen.onClose();
+                mapSeen = true;
+                System.out.println("AFTERHOURS_JOURNEYMAP_OK");
+                return false;
+            }
+            if (!mapWelcomeSeen && screen instanceof journeymap.client.ui.dialog.about.AboutScreen) {
+                click(screen, net.minecraft.network.chat.Component.translatable("jm.common.close").getString());
+                mapWelcomeSeen = true;
+                mapWait = 0;
+                return false;
+            }
+            if (mapWait == 0 && screen != null) return false;
+            if (++mapWait > 15) throw new IllegalStateException("Z did not open JourneyMap: " + screen);
+            if (mapWait == 1) {
+                var map = Arrays.stream(game.options.keyMappings)
+                        .filter(k -> k.getName().equals("key.journeymap.map_toggle_alt")).findFirst().orElseThrow();
+                if (!map.saveString().equals("key.keyboard.z"))
+                    throw new IllegalStateException("Fullscreen map key: " + map.saveString());
+                KeyMapping.click(InputConstants.getKey("key.keyboard.z"));
+            }
+            return false;
+        }
         if (chapters == null) {
             if (screen != null) return false;
             var trades=jeresources.registry.VillagerRegistry.getInstance().getVillagers();
@@ -77,10 +103,10 @@ class JournalProbe {
             return false;
         }
         if (screen == null || !screen.getTitle().getString().equals("Epoch journal")) return false;
-        if (!closed && visited > 0 && structure == 0) {
+        if (!closed && visited > 0 && structure == 0 && baitPreview == 0) {
             String prior = chapters.get(visited - 1).getAsJsonObject().get("id").getAsString();
             if (java.util.Set.of("wood", "iron", "charcoal", "signal_work", "automation", "industry", "atomic",
-                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum").contains(prior))
+                    "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum", "end_game").contains(prior))
                 capture(game, prior);
         }
         if (visited < chapters.size()) {
@@ -121,6 +147,18 @@ class JournalProbe {
                         quest.get("id").getAsString().equals("bench") ? "Available" : "Locked"}) {
                     if (!detail.contains(part)) throw new IllegalStateException("Missing " + part + " in " + detail);
                 }
+                if (quest.has("summon")) {
+                    var hunt = Arrays.stream(net.kyaulabs.hexagens.VoidHunt.values()).filter(h ->
+                            items.getKey(h.summonItem).toString().equals(quest.get("summon").getAsString())).findFirst().orElseThrow();
+                    var materials = quest.getAsJsonObject("materials");
+                    if (hunt.ingredients().size() != materials.size()) throw new IllegalStateException("Recipe size for " + hunt);
+                    hunt.ingredients().forEach((item, count) -> {
+                        String id = items.getKey(item).toString();
+                        String source = c.getAsJsonObject("materialSources").get(id).getAsString();
+                        if (materials.get(id).getAsInt() != count || !detail.contains(source))
+                            throw new IllegalStateException("Incorrect journal recipe or missing source for " + id);
+                    });
+                }
                 var reward = quest.getAsJsonObject("reward");
                 String grant = detail.substring(detail.lastIndexOf(". Earns "));
                 if (reward.has("item")) {
@@ -151,6 +189,17 @@ class JournalProbe {
                 }
             }
             click(screen, c.getAsJsonArray("quests").get(0).getAsJsonObject().get("title").getAsString());
+        } else if (baitPreview == 0) {
+            openChapter(screen, "End Game");
+            click(screen, "Draw up Evercoil");
+            var window = game.getWindow();
+            int x = (screen.width - 252) / 2 + 130, y = (screen.height - 140) / 2 + 121;
+            game.mouseHandler.onMove(window.handle(), x * window.getScreenWidth() / (double)screen.width,
+                    y * window.getScreenHeight() / (double)screen.height, 0, 0);
+            baitPreview++;
+        } else if (baitPreview == 1) {
+            capture(game, "seam-bait-source");
+            baitPreview++;
         } else if (structure < STRUCTURES.length) {
             openChapter(screen, STRUCTURES[structure][0]);
             click(screen, STRUCTURES[structure][1]);

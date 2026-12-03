@@ -1,11 +1,18 @@
 """Small pixel art for the Void workshop; the held tools use the Blender meshes."""
 from pathlib import Path
+import argparse
+from io import BytesIO
 import math
+from zipfile import ZipFile
 from PIL import Image, ImageDraw, ImageOps
 
 ROOT=Path(__file__).resolve().parents[2]
 ASSETS=ROOT/"hexagens/resources/assets/hexagens/textures"
 CHAPTERS=ROOT/"epochs/assets/afterhours_epochs/textures/gui/sprites/chapters"
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument("bluecraft_jar",type=Path,help="Blue Craft 3 jar pinned in the pack")
+args=parser.parse_args()
 
 dust=Image.new("RGBA",(16,16))
 d=ImageDraw.Draw(dust)
@@ -14,14 +21,28 @@ d.polygon([(2,12),(5,10),(8,7),(10,8),(11,10),(14,12),(10,13),(4,13)],fill="#665
 for x,y,c in [(6,9,"#8970e4"),(8,7,"#93adfc"),(3,12,"#4f93e8"),(10,9,"#99c6ff"),(11,11,"#a78bff"),(6,12,"#a367dc"),(12,6,"#789ffe"),(3,8,"#826ac8"),(9,11,"#537dda"),(1,14,"#7564ae")]:
     d.point((x,y),fill=c)
 dust.save(ASSETS/"item/infinity_dust.png")
-ingot=Image.new("RGBA",(16,16))
-d=ImageDraw.Draw(ingot)
-d.polygon([(1,9),(9,4),(13,4),(15,6),(15,10),(7,14),(2,13)],fill="#39354b")
-d.polygon([(1,9),(9,4),(13,4),(15,6),(7,11)],fill="#a39bc4")
-d.polygon([(2,9),(9,5),(13,5),(14,6),(7,10)],fill="#827998")
-d.line([(3,9),(7,10),(14,6)],fill="#c5c1d6")
-d.polygon([(8,11),(14,8),(14,10),(8,13)],fill="#665885")
-d.line([(9,11),(12,9)],fill="#856cb3")
+# Blue Craft 3 ships the Project Red Blue Alloy Ingot. Keep its pixel geometry
+# and value ordering, mapping the shadow, midtone and reflection to Infinitum.
+with ZipFile(args.bluecraft_jar) as source:
+    ingot=Image.open(BytesIO(source.read("assets/redcraft/textures/item/blue_alloy_ingot.png"))).convert("RGBA")
+    notice=source.read("assets/redcraft/textures/LICENSE-ProjectRed.txt").decode().replace("\r\n","\n")
+assert ingot.size==(16,16),"Expected the 16-pixel Blue Alloy Ingot"
+def luminance(pixel):
+    r,g,b,_=pixel
+    return .2126*r+.7152*g+.0722*b
+pixels=[ingot.getpixel((x,y)) for y in range(ingot.height) for x in range(ingot.width)]
+values=[luminance(px) for px in pixels if px[3]]
+low,high=min(values),max(values)
+ramp=[(13,11,19),(31,23,42),(50,35,67),(73,48,98),(104,74,136),(147,119,173)]
+def recolor(pixel):
+    if not pixel[3]:return pixel
+    t=(luminance(pixel)-low)/(high-low)*(len(ramp)-1)
+    i=min(int(t),len(ramp)-2)
+    return tuple(round(a+(b-a)*(t-i)) for a,b in zip(ramp[i],ramp[i+1]))+(pixel[3],)
+ingot.putdata([recolor(px) for px in pixels])
+license_path=ROOT/"hexagens/resources/META-INF/licenses/ProjectRed-ingot.txt"
+license_path.parent.mkdir(parents=True,exist_ok=True)
+license_path.write_text("Infinitum Ingot is a recolor of the Project Red Blue Alloy Ingot supplied by Blue Craft 3.\n\n"+notice,encoding="utf-8",newline="\n")
 ingot.save(ASSETS/"item/infinitum_ingot.png")
 
 chapter=Image.new("RGBA",(16,16))

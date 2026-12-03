@@ -98,11 +98,12 @@ public final class EpochJournalScreen extends Screen {
                                     x + 17, y + 17, 9, 9);
                     });
         }
-        String prior = prerequisite(selected);
-        if (prior != null) {
+        int priorIndex=0;
+        for (String prior : prerequisites(selected)) {
+            int px = left+12+22*priorIndex++;
             for (Chapter c : BOOK.chapters()) for (Quest q : c.quests()) if (q.id().equals(prior)) {
                 var icon = JournalBook.item(q.icon());
-                iconButton(left + 12, top + 111, 20, 20, q.title(), "Requires " + q.title() + " · " + state(c, q),
+                iconButton(px, top + 111, 20, 20, q.title(), "Requires " + q.title() + " · " + state(c, q),
                         () -> select(c, q), (g, x, y) -> slot(g, x, y, icon, 1));
             }
         }
@@ -163,17 +164,18 @@ public final class EpochJournalScreen extends Screen {
         return top + HEADER_TOP + (HEADER_HEIGHT - elementHeight) / 2;
     }
 
-    private String prerequisite(Chapter c, Quest q) {
+    private java.util.List<String> prerequisites(Chapter c, Quest q) {
         int i = c.quests().indexOf(q);
-        return i == 0 ? c.requires() : c.quests().get(i - 1).id();
+        if(q.after()!=null)return q.after();
+        String prior=i==0?c.requires():c.quests().get(i-1).id();
+        return prior==null?java.util.List.of():java.util.List.of(prior);
     }
 
-    private String prerequisite(Quest q) { return prerequisite(chapter, q); }
+    private java.util.List<String> prerequisites(Quest q) { return prerequisites(chapter, q); }
     private String state(Quest q) { return state(chapter, q); }
     private String state(Chapter c, Quest q) {
         if (completed.contains(q.id())) return "Complete";
-        String prior = prerequisite(c, q);
-        return prior == null || completed.contains(prior) ? "Available" : "Locked";
+        return completed.containsAll(prerequisites(c,q)) ? "Available" : "Locked";
     }
 
     private void select(Chapter c, Quest q) {
@@ -197,6 +199,28 @@ public final class EpochJournalScreen extends Screen {
         addRenderableWidget(button);
     }
 
+    private void drawQuestLinks(GuiGraphicsExtractor g) {
+        var quests = chapter.quests();
+        if (quests.size() < 2) return;
+        if (quests.stream().noneMatch(q -> q.after() != null)) {
+            int first = nodeX(0) + 13, last = nodeX(quests.size() - 1) + 13;
+            g.fill(first, top + 39, last, top + 43, 0xff211e1b);
+            g.fill(first, top + 40, last, top + 42, 0xffcebb95);
+            return;
+        }
+        // In a branching chapter, trace the requirements of the selected node.
+        int end = nodeX(quests.indexOf(selected)) + 13;
+        for (int i = 0; i < quests.size(); i++) {
+            var parent = quests.get(i);
+            if (!prerequisites(selected).contains(parent.id())) continue;
+            int start = nodeX(i) + 13;
+            int color = completed.contains(parent.id()) ? GOLD : 0xffcebb95;
+            g.fill(start - 1, top + 53, start + 1, top + 59, color);
+            g.fill(Math.min(start, end), top + 57, Math.max(start, end), top + 59, color);
+            g.fill(end - 1, top + 53, end + 1, top + 59, color);
+        }
+    }
+
     private void slot(GuiGraphicsExtractor g, int x, int y, ItemStack icon, int count) {
         g.fill(x, y, x + 20, y + 20, 0xff27221e);
         g.outline(x, y, 20, 20, 0xff6b6052);
@@ -211,11 +235,7 @@ public final class EpochJournalScreen extends Screen {
             g.blit(RenderPipelines.GUI_TEXTURED, STONE, left + x, top + y, 0, 0, 16, 16, 16, 16);
         g.fill(left + 8, top + 17, left + 244, top + 133, 0x66000000);
         g.disableScissor();
-        if (chapter.quests().size() > 1) {
-            int tail = nodeX(chapter.quests().size() - 1) + 13;
-            g.fill(nodeX(0) + 13, top + 39, tail, top + 43, 0xff211e1b);
-            g.fill(nodeX(0) + 13, top + 40, tail, top + 42, 0xffcebb95);
-        }
+        drawQuestLinks(g);
         g.fill(left + 8, top + 61, left + 244, top + 133, 0xff22201d);
         g.fill(left + 8, top + 61, left + 244, top + 62, 0xff796c55);
         g.blit(RenderPipelines.GUI_TEXTURED, WINDOW, left, top, 0, 0, WIDTH, HEIGHT, 256, 256);
@@ -231,15 +251,23 @@ public final class EpochJournalScreen extends Screen {
             g.text(font, line, left + 13, storyY, PAPER, false);
             storyY += font.lineHeight;
         }
-        int inputX = prerequisite(selected) == null ? left + 12 : left + 54;
-        if (prerequisite(selected) != null) g.text(font, "After", left + 12, top + 100, PAPER, false);
-        g.text(font, "Uses", inputX, top + 100, PAPER, false);
+        int inputX = left+12+(prerequisites(selected).isEmpty()?0:20+22*prerequisites(selected).size());
+        if (!prerequisites(selected).isEmpty()) g.text(font, "After", left + 12, top + 100, PAPER, false);
+        var recipe = selected.summon() == null ? Component.literal("Uses") : JournalBook.item(selected.summon()).getHoverName();
+        g.text(font, recipe, inputX, top + 100, PAPER, false);
         g.text(font, "Reward", left + 194, top + 100, PAPER, false);
         for (var entry : selected.materials().entrySet()) {
             var item = JournalBook.item(entry.getKey());
             slot(g, inputX, top + 111, item, entry.getValue());
-            if (over(mx, my, inputX, top + 111, 20, 20))
-                g.setTooltipForNextFrame(Component.literal(entry.getValue() + " × ").append(item.getHoverName()), mx, my);
+            if (over(mx, my, inputX, top + 111, 20, 20)) {
+                var tip = Component.literal(entry.getValue() + " × ").append(item.getHoverName());
+                String source = chapter.source(entry.getKey());
+                if (source == null) g.setTooltipForNextFrame(tip, mx, my);
+                else {
+                    tip.append("\n").append(Component.literal(source).withStyle(net.minecraft.ChatFormatting.GRAY));
+                    g.setTooltipForNextFrame(font.split(tip, Math.min(195, width - 24)), mx, my);
+                }
+            }
             inputX += 22;
         }
         var reward = selected.reward();
@@ -269,10 +297,15 @@ public final class EpochJournalScreen extends Screen {
         if (selected == null) return getTitle();
         var message = getTitle().copy().append(". " + chapter.title() + ". " + selected.title() + ". "
                 + state(selected) + ". " + selected.story() + " " + selected.description());
-        String prior = prerequisite(selected);
+        for (String prior : prerequisites(selected))
         for (Chapter c : BOOK.chapters()) for (Quest q : c.quests()) if (q.id().equals(prior))
             message.append(" Requires " + q.title() + ".");
-        selected.materials().forEach((id, n) -> message.append(" " + n + " × ").append(JournalBook.item(id).getHoverName()));
+        if (selected.summon() != null)
+            message.append(" Hex Workbench recipe for ").append(JournalBook.item(selected.summon()).getHoverName()).append(".");
+        selected.materials().forEach((id, n) -> {
+            message.append(" " + n + " × ").append(JournalBook.item(id).getHoverName());
+            if (chapter.source(id) != null) message.append(". " + chapter.source(id));
+        });
         var reward = selected.reward();
         message.append(". Earns ");
         if (reward.item() != null) message.append(reward.count() + " × ").append(JournalBook.item(reward.item()).getHoverName());

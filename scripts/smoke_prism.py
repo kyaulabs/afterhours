@@ -211,7 +211,9 @@ def run(args, tmp):
     if args.hexagens_only:
         if "-Dafterhours.showHexes=true" in (args.jvm_arg or []):
             shown=set(re.findall(r"AFTERHOURS_HEX_TOOLTIP (\w+)",result))
-            if len(shown)!=25 or any(not (game/"screenshots"/f"hexagen-tooltip-{item}.png").is_file() for item in shown):
+            from hexagens import ARMOR, HEXES
+            expected = set(ARMOR) | {key + "_hex" for key in HEXES} | {"high_capacity_cell", "high_output_regulator", "silk_lining", "vein_follower"}
+            if shown!=expected or any(not (game/"screenshots"/f"hexagen-tooltip-{item}.png").is_file() for item in expected):
                 raise ValueError(f"Incomplete Hex workbench gallery in {log}")
             if not (game/"screenshots/hexagen-bench-ingredients.png").is_file():
                 raise ValueError(f"Missing workbench ingredient preview in {log}")
@@ -237,7 +239,7 @@ def run(args, tmp):
         return
     world_markers = () if args.journal_only else ("AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain")
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
-                   "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_JER_TRADES_OK", "AFTERHOURS_OVERFLOW_OK",
+                   "AFTERHOURS_JOURNEYMAP_OK", "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_JER_TRADES_OK", "AFTERHOURS_OVERFLOW_OK",
                    *world_markers, "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
                    "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
         if marker not in result:
@@ -247,11 +249,11 @@ def run(args, tmp):
     if error := re.search(r"Mod \S+ provides a broken implementation of ModMenuApi", result):
         raise ValueError(f"{error.group()}. See {log}")
     previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room",
-                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench")
+                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench","gap_rail")
                 for angle in ("", "-turned")]
     for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
                     "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum",
-                    "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
+                    "end_game", "seam-bait-source", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     if args.journal_only:

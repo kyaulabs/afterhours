@@ -154,6 +154,12 @@ final class HexTrial {
                     check(p.getAbilities().flying,"Vector sustained flight");
                 }
             }
+            if(java.util.EnumSet.of(Hex.BRACE,Hex.VECTOR,Hex.BRAKE,Hex.BORE,Hex.TETHER,Hex.SURVEYOR,Hex.ASSAY,Hex.IMPULSE).contains(hex)) {
+                var cue=HexSuit.data(armor).getCompoundOrEmpty(HexVisuals.KEY);
+                check(HexVisuals.active(cue,hex,p.getId(),p.level().getGameTime()),"Missing paid visual for "+hex);
+                if(hex==Hex.SURVEYOR || hex==Hex.TETHER)
+                    check(cue.contains(hex.key()+"_x") && cue.contains(hex.key()+"_z"),"Missing target for "+hex);
+            }
             check(before-HexSuit.charge(p)==cost,hex+" expected "+cost+" E, drew "+(before-HexSuit.charge(p)));
         } finally {
             p.tickCount=tick;

@@ -1,34 +1,22 @@
 {
   "title": "The night observatory",
   "region": "snowfield",
-  "hint": "A broken ring of blackstone frames a gap to the northern sky.",
+  "hint": "Blackstone ribs rise above a broken observation ring. The gap in its roof faces the sky.",
   "floor": "polished_blackstone",
   "plan": ["__PP.PP__", "_P.....P_", "P.1..2..P", "..@...3..", "_P.....P_", "__PP.PP__"],
   "columns": {
     "P": ["polished_blackstone", "polished_blackstone_brick_wall"]
   },
   "approach": [9, 5, 14],
+  "fixtures": [
+    ["polished_blackstone", [-2, 0, -2], [2, 0, -2]],
+    ["alaindustrial:bronze_lunar_panel", [0, 0, -2]],
+    ["xnet:router", [2, 1, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "minecraft:tinted_glass",
-      "motion": "lift",
-      "angle": "low",
-      "sound": "block.amethyst_block.chime",
-      "line": "They set dark glass in the frame and waited for the moon to clear the rim."
-    },
-    {
-      "subject": "alaindustrial:bronze_lunar_panel",
-      "motion": "stand",
-      "angle": "high",
-      "sound": "block.copper_bulb.turn_on",
-      "line": "One panel faced the night. The bed in the corner never saw much use."
-    },
-    {
-      "subject": "xnet:router",
-      "motion": "stand",
-      "angle": "right",
-      "sound": "block.stone_button.click_off",
-      "line": "When its light blinked, somebody far below knew the sky was clear."
-    }
+    {"subject": "minecraft:tinted_glass", "angle": "low", "sound": "block.amethyst_block.chime", "line": "The observer raises a dark filter to the moon. A notch in the ring marks its path.", "from": [-2, 0.85, -2], "to": [-2, 1.75, -2]},
+    {"subject": "alaindustrial:bronze_lunar_panel", "angle": "high", "sound": "block.copper_bulb.turn_on", "line": "Moonlight falls on the bronze panel as the moon clears the rim.", "from": [0, 0, -2], "to": [0, 0, -2]},
+    {"subject": "xnet:router", "angle": "right", "sound": "block.stone_button.click_off", "line": "The router beside the panel answers. Farther down the hill, the night shift has its signal.", "from": [2, 1, -2], "to": [2, 1, -2]}
   ]
 }

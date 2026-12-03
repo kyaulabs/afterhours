@@ -16,7 +16,7 @@ abstract class VoidSpawnMixin {
     // Players, dropped items, projectiles and existing entities loading from disk do not use this rule.
     @Inject(method={"addFreshEntity","addWithUUID"}, at=@At("HEAD"), cancellable=true)
     private void hexagens$voidFauna(Entity entity, CallbackInfoReturnable<Boolean> result) {
-        if (entity instanceof Mob && (((ServerLevel)(Object)this).dimension().equals(Hexagens.VOID) != (entity instanceof VoidAngler)))
+        if (entity instanceof Mob && (((ServerLevel)(Object)this).dimension().equals(Hexagens.VOID) != (entity instanceof VoidAngler || entity instanceof net.kyaulabs.hexagens.HuntBoss)))
             result.setReturnValue(false);
     }
 }

@@ -7,7 +7,7 @@
 
 ## About
 
-AfterHours is a Fabric modpack for Minecraft Java 26.3. Keep your wooden pick. You'll refit it with stone, copper, and iron before the village workshop can run on a generator. In the `0.2.0-alpha.2` development build, a Tech Reborn circuit and an Energized Power gear drive a Blue Craft timer you can watch with Redstone Multimeter. A transposer becomes part of your first XNet controller. Later ages put those networks to work growing Deep Resonance crystals, refining oil, and building Ala Industrial reactor controls. Press **J** to see what earns the next age. [Epochs and workshop recipes](docs/epochs.md)
+AfterHours is a Fabric modpack for Minecraft Java 26.3. Keep your wooden pick. You'll refit it with stone, copper, and iron before the village workshop can run on a generator. A Tech Reborn circuit and an Energized Power gear drive a Blue Craft timer you can watch with Redstone Multimeter. A transposer becomes part of your first XNet controller. Later ages put those networks to work growing Deep Resonance crystals, refining oil, and building Ala Industrial reactor controls. Press **J** to see what earns the next age. [Epochs and workshop recipes](docs/epochs.md)
 
 The village grows alongside the workshop. Fit a Storage Drawers pantry, cut cabbage on a Farmer’s Delight board, and serve soup from a copper-lined pot. Once the switchboard is running, Copper Rails can carry a battery wagon to an outlying machine or bring copper back to an XNet-fed warehouse. The journal has optional quests for all three builds.
 
@@ -21,10 +21,12 @@ After fitting the reactor controls, take a Bedrock Borer, survey sight, crossing
 
 Bring a crystal back to the grinder and alloy its dust with tungstensteel. Forge **Echoes of the Infinite**, a blade you can energize with **Y**, or string **Arc of the Infinite**, an electrified composite bow. Combine the four harvesting tools into a double-ended **Phase Cutter** and hold **Y** to select its working edge. An Infinity Battery keeps your suit charged underground. [Infinitum forge](docs/epochs.md#infinitum-forge)
 
+In The Void, hunt Old Flint, the Rift Hart, and Evercoil for the parts that call the Void Wyrm. Build its Heart into a Wyrmheart Crucible and supply 8.64 billion E to grow one block of Infinity Ore. For freight between islands, fit an Infinitum chassis under a wagon and send it through a pair of powered Gap Rails. [Void workshop and rail guide](docs/epochs.md#gap-rail)
+
 1. On the GitHub Releases page, open the AfterHours prerelease you want and download `AfterHours-<version>.mrpack` under **Assets**. The adjacent `.sha256` file contains its checksum. [AfterHours releases](https://github.com/kyaulabs/afterhours/releases)
 2. In Prism Launcher, choose **Add Instance → Import** and select the downloaded file. Prism asks whether you trust the mods bundled in the archive. AfterHours builds its own quest journal (`afterhours-epochs.jar`), Echoes (`afterhours-relics.jar`) and Hexagens (`afterhours-hexagens.jar`). The bundled files depend on the pack version. For an archive from the AfterHours repository, confirm the prompt to install them.
 3. Use **Launch** with Java 25 while online the first time. Prism needs to resolve Minecraft’s runtime libraries, including LWJGL. Starting a fresh import with **Launch Offline** can fail before the title screen.
-4. In the `0.2.0-alpha.2` development build, press **J** to open the epoch journal. Pick an age tab, then a quest icon to see its materials, prerequisite, and reward. For machine placement, choose **View in 3D** to rotate the build and step through its assembly. In any version, **Quick Actions → Epoch journal** or `/trigger ah_journal` opens the journal. Each player keeps their own progress.
+4. Press **J** to open the epoch journal. Pick an age tab, then a quest icon to see its materials, prerequisite, and reward. For machine placement, choose **View in 3D** to rotate the build and step through its assembly. In any version, **Quick Actions → Epoch journal** or `/trigger ah_journal` opens the journal. Each player keeps their own progress. **Z** opens JourneyMap’s fullscreen map.
 
 The starting profile uses Complementary Unbound High through Iris and OpenGL, with a 90 FPS cap, 16 chunks of render distance, and 8 chunks of simulation distance. On the reference PC, use the JVM argument `-XX:+UseZGC` with 2048 MiB minimum and 6144 MiB maximum memory. Prism stores these Java settings separately from the pack archive. [Pack settings](docs/vanilla-plus.md)
 

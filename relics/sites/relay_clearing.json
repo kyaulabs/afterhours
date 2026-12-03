@@ -1,7 +1,7 @@
 {
   "title": "The relay clearing",
   "region": "woodland",
-  "hint": "Three cobblestone feet surround the stump of a wooden radio mast.",
+  "hint": "Three stone feet and a mast stump mark a narrow gap in the trees.",
   "floor": "mossy_cobblestone",
   "plan": ["___M___", "__FMF__", "_B...B_", "..1.2..", "_.@..3_", "___B___"],
   "columns": {
@@ -10,27 +10,15 @@
     "B": ["cobblestone_wall"]
   },
   "approach": [10, 5, 14],
+  "fixtures": [
+    ["stripped_spruce_log", [-2, 0, -2], [-2, 1, -2]],
+    ["redcraft:green_lamp", [0, 1, -2]],
+    ["spruce_planks", [0, 0, -2], [2, 0, -2]]
+  ],
+  "worker": {"from": [-1, -0.5, -3], "to": [1, -0.5, -3], "beat": 3},
   "beats": [
-    {
-      "subject": "xnet:antenna_dish",
-      "motion": "stand",
-      "angle": "low",
-      "sound": "block.metal.place",
-      "line": "They aimed the dish through the one gap between the spruces."
-    },
-    {
-      "subject": "redcraft:green_lamp",
-      "motion": "stand",
-      "angle": "close",
-      "sound": "block.stone_button.click_on",
-      "line": "One green light. Across the woods someone has heard the call."
-    },
-    {
-      "subject": "villager",
-      "motion": "walk",
-      "angle": "right",
-      "sound": "block.grass.step",
-      "line": "The runner took off his boots and sat down. His message was already there."
-    }
+    {"subject": "xnet:antenna_dish", "angle": "low", "sound": "block.metal.place", "line": "The dish points through the only gap between the spruces.", "from": [-2, 2, -2], "to": [-2, 2, -2]},
+    {"subject": "redcraft:green_lamp", "switch": {"at": 0.44, "state": "redcraft:green_lamp[lit=true]"}, "angle": "close", "sound": "block.stone_button.click_on", "line": "The green lamp comes on above the receiving desk. Someone across the woods has answered.", "from": [0, 1, -2], "to": [0, 1, -2]},
+    {"subject": "minecraft:paper", "angle": "right", "sound": "block.grass.step", "line": "The runner lays down his copy of the message. It arrived before he did.", "from": [0.5, 0.75, -2], "to": [2, 0.8, -2], "kind": "item"}
   ]
 }

@@ -58,6 +58,11 @@ def probe_jar(tmp, jdk, cp, game):
         jar.writestr("fabric.mod.json", json.dumps({
             "schemaVersion": 1, "id": "afterhours_local_qa", "version": "1.0.0", "environment": "*",
             "entrypoints": {"main": ["net.kyaulabs.hexagens.SessionProbe"], "client": ["net.kyaulabs.hexagens.SessionClient"]},
+            "mixins": [{"config": "exhaust-probe.mixins.json", "environment": "client"}],
+        }))
+        jar.writestr("exhaust-probe.mixins.json", json.dumps({
+            "required": True, "package": "net.kyaulabs.hexagens.qa", "compatibilityLevel": "JAVA_25",
+            "client": ["ExhaustStreams", "ExhaustSmoke"], "injectors": {"defaultRequire": 1},
         }))
     return target
 
@@ -90,14 +95,15 @@ def wait_for(test, processes, timeout, signals):
         if failures:
             raise RuntimeError(failures[0].read_text(encoding="utf-8"))
         for name, proc in processes.items():
-            if proc.poll() is not None:
-                raise RuntimeError(f"{name} closed with {proc.returncode}. See the firstparty logs under dist.")
+            status = proc.poll()
+            if status is not None:
+                raise RuntimeError(f"{name} closed with {status}. See the firstparty logs under dist.")
         if time.monotonic() > deadline:
             raise TimeoutError(f"Timed out waiting for {processes.keys()}. Signals: {sorted(p.name for p in signals.iterdir())}")
         time.sleep(.5)
 
 
-def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False):
+def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_only=False, hunts_only=False, gap_only=False):
     prism = instance.parent.parent
     cp, assets, jdk = classpath(prism, instance, True)
     index = json.loads((PACK / "modrinth.index.json").read_text())
@@ -114,8 +120,8 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False):
         install_pack(archive, instance / "minecraft", game, True)
         with (game / "options.txt").open("a", encoding="utf-8") as options:
             options.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:5\nsimulationDistance:5\nmaxFps:35\n')
-        # Mechanics checks use small windows. The standard Prism suite covers Complementary High.
-        if not angler_only:
+        # Inspect the suit's blended exhaust under the pack shaders and on two vanilla-rendered clients.
+        if not angler_only and (dedicated or not (modules_only or air_only or hunts_only or gap_only)):
             with (game / "config/iris.properties").open("a", encoding="utf-8") as iris:
                 iris.write("\nenableShaders=false\n")
         games[name] = game
@@ -140,7 +146,8 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False):
             "white-list=true\nenforce-whitelist=true\n"
             "spawn-protection=0\nview-distance=5\nsimulation-distance=5\nlevel-seed=8723101\n"
             "enable-rcon=false\nenable-query=false\nmanagement-server-enabled=false\n")
-    phases = ["angler"] if angler_only else ["modules"] if modules_only else ["play", "reload"] if dedicated else ["play"]
+    phases = (["gap"] if gap_only else ["hunts"] if hunts_only else ["air"] if air_only else ["angler"] if angler_only else ["modules", "air"] if modules_only
+              else ["play", "reload", "air"] if dedicated else ["play", "air"])
     for phase in phases:
         signals = tmp / phase
         signals.mkdir()
@@ -157,27 +164,55 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False):
                 game = games[name]
                 log = DIST / f"firstparty-{mode}-{phase}-{name}.log"
                 processes[name] = launch(stack, jdk, game, ["-Xmx4g", *flags, f"-Dafterhours.qa.port={port}",
+                    f"-XX:ErrorFile={DIST.as_posix()}/firstparty-{mode}-{phase}-{name}-fatal.log",
                     "-cp", cp, "net.fabricmc.loader.impl.launch.knot.KnotClient", "--username", name,
                     "--uuid", f"0000000000004000800000000000000{i+1}", "--accessToken", "0", "--version", deps["minecraft"],
                     "--gameDir", game.as_posix(), "--assetsDir", (prism / "assets").as_posix(), "--assetIndex", assets,
                     "--width", "960" if i == 0 or angler_only else "720",
                     "--height", "540" if i == 0 or angler_only else "405"], log, client=True)
+                if dedicated and i == 0:
+                    wait_for(lambda: (signals / f"joined-{name}").exists(), processes, 240, signals)
             wait_for(lambda: (signals / "passed").is_file(), processes, 1500 if atlas else 510, signals)
             for name in players:
-                if processes[name].wait(40):
-                    raise RuntimeError(f"{name} exited abnormally")
+                status = processes[name].wait(40)
+                if status:
+                    raise RuntimeError(f"{name} exited with {status:#x} after the gameplay checks")
             if dedicated:
                 proc.stdin.write(b"stop\n")
                 proc.stdin.flush()
                 if proc.wait(60):
                     raise RuntimeError("Dedicated server did not save and stop cleanly")
-        if phase == "angler":
+        if phase == "gap":
+            for name in players:
+                capture = DIST / "gap-rail" / mode / name
+                capture.mkdir(parents=True, exist_ok=True)
+                for shot in (games[name] / "screenshots").glob("gap-*.png"):
+                    shutil.copyfile(shot, capture / shot.name)
+        elif phase == "hunts":
+            for name in players:
+                capture = DIST / "end-game" / mode / name
+                capture.mkdir(parents=True, exist_ok=True)
+                for shot in (games[name] / "screenshots").glob("hunt-*.png"):
+                    shutil.copyfile(shot, capture / shot.name)
+        elif phase == "air":
+            for name in players:
+                capture = DIST / "void-life-support" / mode / name
+                capture.mkdir(parents=True, exist_ok=True)
+                for shot in (games[name] / "screenshots").glob("void-air-*.png"):
+                    shutil.copyfile(shot, capture / shot.name)
+        elif phase == "angler":
             for name in players:
                 capture = DIST / "void-angler" / mode / name
                 capture.mkdir(parents=True, exist_ok=True)
                 for shot in (games[name] / "screenshots").glob("angler-*.png"):
                     shutil.copyfile(shot, capture / shot.name)
         elif phase != "reload":
+            if phase == "modules":
+                for name in players:
+                    capture = DIST / "hex-attachments" / mode / name
+                    capture.mkdir(parents=True, exist_ok=True)
+                    for shot in (games[name] / "screenshots").glob("attachments-*.png"):
+                        shutil.copyfile(shot, capture / shot.name)
             previews = [kind + state for kind in ("", "armor-", "battery-") for state in ("empty", "half", "full")]
             for view in ("inventory", "hotbar", *previews):
                 shutil.copyfile(games[players[0]] / "screenshots" / f"energy-bars-{view}.png",
@@ -193,6 +228,9 @@ if __name__ == "__main__":
     scope.add_argument("--atlas", action="store_true", help="Also complete every Echo and the Meridian reward with a second player present")
     scope.add_argument("--modules-only", action="store_true", help="Stop after exercising the 17 Hexes, four upgrades and fall controls")
     scope.add_argument("--angler-only", action="store_true", help="Check exclusive Void spawns and record the synchronized bite with pack shaders")
+    scope.add_argument("--gap-only", action="store_true", help="Transfer occupied and loaded carts through paired Gap Rails")
+    scope.add_argument("--hunts-only", action="store_true", help="Craft, summon and defeat the four End Game bosses")
+    scope.add_argument("--air-only", action="store_true", help="Check the passive visor seal, exposure, HUD and private countdown")
     parser.add_argument("--accept-eula", action="store_true", help="Confirm acceptance of the Minecraft dedicated-server EULA for this temporary server")
     args = parser.parse_args()
     if args.dedicated and not args.accept_eula:
@@ -201,4 +239,4 @@ if __name__ == "__main__":
         parser.error("Use --dedicated with --atlas, or smoke_prism.py for the singleplayer discovery atlas")
     DIST.mkdir(exist_ok=True)
     with single_client(), tempfile.TemporaryDirectory(dir=DIST, prefix="firstparty-") as tmp:
-        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas, args.modules_only, args.angler_only)
+        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas, args.modules_only, args.angler_only, args.air_only, args.hunts_only, args.gap_only)

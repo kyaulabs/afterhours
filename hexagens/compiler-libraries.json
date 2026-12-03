@@ -1,5 +1,11 @@
 [
   {
+    "file": "fabric-data-attachment-api-v1-2.2.36+af2d4d095d.jar",
+    "sha256": "40b24a0108862862ba0218f716ce3f496fdf0c391559e9d821cb1348362a249f",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar",
+    "member": "META-INF/jars/fabric-data-attachment-api-v1-2.2.36+af2d4d095d.jar"
+  },
+  {
     "file": "fabric-object-builder-api-v1-24.1.14+e2f63d3e5d.jar",
     "sha256": "7e0ee04edd6f7fd116fa3bb1ec8a25647846bb1ef09325f1b0085f4543e10785",
     "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar",
@@ -44,5 +50,15 @@
     "sha256": "119ce68d9b438852acc5c001d731ad7b32c56f8d3b9793d49a5f63ccf82c04d1",
     "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/lPHkrIVF/fabric-api-0.167.0%2B26.3.jar",
     "member": "META-INF/jars/fabric-transfer-api-v1-8.0.28+c8357e785d.jar"
+  },
+  {
+    "file": "deepresonance-fabric-26.3-9.0.0-fabric.jar",
+    "sha256": "c07eba2bc1cd19ddf835c978080f3f943ef113aebdfe8ad06fc22ec2e7fb8cf5",
+    "url": "https://cdn.modrinth.com/data/gzruRGfo/versions/XMD6BYu3/deepresonance-fabric-26.3-9.0.0-fabric.jar"
+  },
+  {
+    "file": "mcjtylib-fabric-26.3-11.0.6-fabric.jar",
+    "sha256": "ab45ddea96afb2cae306b19b6ec2278380ab51507ec98e206587912d14d16c34",
+    "url": "https://cdn.modrinth.com/data/1Zu0uTEE/versions/hA9PZcsN/mcjtylib-fabric-26.3-11.0.6-fabric.jar"
   }
 ]

@@ -1,7 +1,7 @@
 {
   "title": "The ice cellar",
   "region": "snowfield",
-  "hint": "Two banks of packed snow enclose the stone sill of a cold room.",
+  "hint": "Half of an ice vault still covers the shelves behind a stone arch.",
   "floor": "stone_bricks",
   "plan": ["_SSWSS_", "SS...SS", "S1.2.3S", "..@....", "_SS.SS_"],
   "columns": {
@@ -9,27 +9,15 @@
     "W": ["cracked_stone_bricks", "stone_bricks", "stone_brick_slab"]
   },
   "approach": [-8, 4, 13],
+  "fixtures": [
+    ["packed_ice", [-2, 0, -2], [-1, 0, -2]],
+    ["spruce_planks", [0, 0, -2], [1, 0, -2]],
+    ["stone_bricks", [2, 0, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "minecraft:ice",
-      "motion": "slide",
-      "angle": "low",
-      "sound": "block.glass.place",
-      "line": "They cut the first clear ice before anyone had walked across it."
-    },
-    {
-      "subject": "farmersdelight:cabbage_crate",
-      "motion": "lower",
-      "angle": "right",
-      "sound": "block.wood.place",
-      "line": "A crate of cabbages goes behind the ice. One green leaf catches in the door."
-    },
-    {
-      "subject": "minecraft:white_wool",
-      "motion": "lower",
-      "angle": "high",
-      "sound": "block.wool.place",
-      "line": "Wool across the crack. Inside, the winter will last until the potatoes flower."
-    }
+    {"subject": "minecraft:ice", "angle": "low", "sound": "block.glass.place", "line": "The first clear ice slides along the sill. No boot has crossed it yet.", "from": [-2, 0.8, -2], "to": [-1, 0.8, -2]},
+    {"subject": "farmersdelight:cabbage_crate", "angle": "right", "sound": "block.wood.place", "line": "The keeper pushes a crate onto the cold shelf behind the ice.", "from": [0, 0.8, -2], "to": [1, 0.8, -2]},
+    {"subject": "minecraft:white_wool", "angle": "high", "sound": "block.wool.place", "line": "A fold of wool plugs the crack at the sill. Winter will last a little longer in here.", "from": [1, 0.85, -1.55], "to": [2, 0.78, -2], "scale": 0.48}
   ]
 }

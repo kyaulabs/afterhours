@@ -11,6 +11,7 @@ The reference machine has a Ryzen 7 3700X, 64 GiB of RAM, and a GeForce RTX 5070
 | Iris, Sodium, Sodium Extra | Iris 1.11.7, Sodium 0.9.2, and Sodium Extra 0.9.5. This pair satisfies Iris and Sodium Extra on 26.3. Keep Sodium’s driver workarounds and automatic chunk workers. |
 | Complementary Unbound | r5.10, High. The preset uses 192-block shadows and enables entity shadows. Select Medium in Iris if GPU-heavy scenes need more headroom. |
 | C2ME, Lithium | Use the pinned versions’ worker scheduling and optimization defaults. For stalls limited to exploration, reduce render distance to 12 chunks and compare a second pass over the same route. |
+| ImmediatelyFast, Entity Culling | ImmediatelyFast batches client rendering work. Entity Culling skips entities and block entities hidden behind solid blocks. Both use their client defaults. |
 | Particle Rain | Budget 900 particles with a 1.25 storm multiplier. The mod handles rain and snow particles and defers tinting to the shader. |
 | AmbientSounds, CreativeCore | Keep the built-in ambience engine and CreativeCore defaults. Start ambient audio at 65% and the weather channel at 55% to leave room for nearby mobs and blocks. |
 
@@ -23,6 +24,8 @@ The reference machine has a Ryzen 7 3700X, 64 GiB of RAM, and a GeForce RTX 5070
 | Entity Model Features, Entity Texture Features | Keep the pinned resource-pack compatibility defaults. The baseline uses vanilla entity assets. |
 | Unbound Third Person, Third Person Nametags | The Survival camera starts four blocks back, keeps the front view in the camera cycle, and leaves combat lock-on off. Nametags use the mod’s defaults. |
 | Jade | Show block and entity information at 85% scale. Hide duplicate mod-name lines in item tooltips. |
+| JourneyMap | Press **Z** to open the fullscreen map. Backslash toggles the minimap. **J** opens the epoch journal and **M** toggles a Redstone Multimeter meter. [6.0.11](https://modrinth.com/mod/journeymap/version/IDrgcxOq) |
+| BetterF3 | Press **F3** to inspect the debug overlay. [20.0.0](https://modrinth.com/mod/betterf3/version/XB7u4eSf) |
 | Just Enough Items, MezzConfig | Limit the ingredient list to six columns and automatically hide unnecessary navigation. MezzConfig uses its default client profile. |
 | Just Enough Resources | Open JEI to look up mob drops and chest loot. In singleplayer, its villager pages read the trade tables loaded by your world. Multiplayer trade listings depend on the registries supplied by the server. [Fabric build](https://modrinth.com/mod/just-enough-resources-jer/version/jzYv1Xr9) |
 | Immersive UI | Inventory items respond when you pick them up or move them between slots. Screen shake is off so the inventory stays still as you read. [Fabric build](https://modrinth.com/mod/immersive-ui/version/DSzQfCJh) |

@@ -44,6 +44,17 @@ public final class Hexagens implements ModInitializer {
     static final net.minecraft.world.level.block.entity.BlockEntityType<HexCharger.Buffer> CHARGER =
             Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,id("charger"),
                     new net.minecraft.world.level.block.entity.BlockEntityType<>(HexCharger.Buffer::new,java.util.Set.of(RACK,STATION)));
+    public static final Block CRUCIBLE = block("wyrmheart_crucible", p -> new WyrmheartCrucible(p.strength(5, 12)
+            .noOcclusion().requiresCorrectToolForDrops().sound(SoundType.COPPER).pushReaction(PushReaction.IMMOVEABLE)
+            .lightLevel(s -> s.getValue(WyrmheartCrucible.ACTIVE) ? 10 : 4)));
+    static final net.minecraft.world.level.block.entity.BlockEntityType<WyrmheartCrucible.Chamber> CHAMBER =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("wyrmheart_crucible"),
+                    new net.minecraft.world.level.block.entity.BlockEntityType<>(WyrmheartCrucible.Chamber::new, java.util.Set.of(CRUCIBLE)));
+    public static final Block GAP_RAIL = block("gap_rail", p -> new GapRail(p.strength(5,12).noOcclusion()
+            .sound(SoundType.COPPER).pushReaction(PushReaction.IMMOVEABLE).lightLevel(s -> 5)));
+    public static final net.minecraft.world.level.block.entity.BlockEntityType<GapRail.Dock> GAP_DOCK =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,id("gap_rail"),
+                    new net.minecraft.world.level.block.entity.BlockEntityType<>(GapRail.Dock::new,java.util.Set.of(GAP_RAIL)));
     public static final Block BENCH = block("hex_workbench", p -> new HexWorkbench(p.strength(3.5f).sound(SoundType.COPPER)
             .noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
     public static final Counterweight COUNTERWEIGHT = (Counterweight)item("counterweight", Counterweight::new);
@@ -65,6 +76,8 @@ public final class Hexagens implements ModInitializer {
 
     @Override public void onInitialize() {
         VoidAngler.register();
+        VoidHunt.register();
+        VoidAir.register();
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("archipelago"), VoidIslands.CODEC);
         var diamond = ArmorMaterials.DIAMOND;
         var material = new ArmorMaterial(diamond.durability(), diamond.defense(), diamond.enchantmentValue(), diamond.equipSound(),
@@ -76,7 +89,7 @@ public final class Hexagens implements ModInitializer {
             SUIT.put(type.getSlot(),item(names[i], p->new HexArmor(p.humanoidArmor(material,type),type.getSlot())));
         }
         for (var hex: Hex.values()) MODULES.put(hex,item(hex.key()+"_hex",p->new Item(p.stacksTo(1).component(DataComponents.LORE,hex.tooltip()))));
-        for (String name: new String[]{"infinity_shard","infinity_dust","infinitum_ingot","hex_cell","regulator","high_capacity_cell","high_output_regulator","silk_lining","vein_follower","bore_collar","survey_sight","crossing_rig"})
+        for (String name: new String[]{"infinity_shard","infinity_dust","infinitum_ingot","angler_lure","hex_cell","regulator","high_capacity_cell","high_output_regulator","silk_lining","vein_follower","bore_collar","survey_sight","crossing_rig"})
             PARTS.put(name,item(name,p-> {
                 String effect = switch (name) {
                     case "high_output_regulator" -> "Lets one armor piece power more Hexes at once.";
@@ -91,16 +104,24 @@ public final class Hexagens implements ModInitializer {
                 } else if (effect != null) {
                     p.component(DataComponents.LORE, new ItemLore(java.util.List.of(Hex.line(effect))));
                 }
+                if (name.equals("infinity_shard")) return new InfinityCrystal(p);
                 return name.equals("crossing_rig") || name.equals("survey_sight") ? new FieldTool(p.stacksTo(1),name) : new Item(p);
             }));
         item("charging_rack",p->new BlockItem(RACK,p.useBlockDescriptionPrefix()));
         item("hex_charging_station",p->new BlockItem(STATION,p.useBlockDescriptionPrefix()));
         team.reborn.energy.api.EnergyStorage.SIDED.registerForBlockEntity((buffer,side)->buffer.input,CHARGER);
+        item("wyrmheart_crucible", p -> new WyrmheartCrucible.Kit(CRUCIBLE,p.useBlockDescriptionPrefix()));
+        team.reborn.energy.api.EnergyStorage.SIDED.registerForBlocks((level,pos,state,entity,side) -> {
+            var base = state.getValue(WyrmheartCrucible.UPPER) ? level.getBlockEntity(pos.below()) : entity;
+            return base instanceof WyrmheartCrucible.Chamber chamber ? chamber.input : null;
+        }, CRUCIBLE);
         item("hex_workbench", p -> new HexWorkbench.Kit(BENCH, p.useBlockDescriptionPrefix()));
         item("infinity_ore",p->new BlockItem(ORE,p.useBlockDescriptionPrefix()));
         item("voidstone",p->new BlockItem(VOIDSTONE,p.useBlockDescriptionPrefix()));
         item("refined_voidstone",p->new BlockItem(REFINED_VOIDSTONE,p.useBlockDescriptionPrefix()));
         item("bedrock_borer",p->new BedrockBorer.Tool(p.stacksTo(1)));
+        item("gap_rail",p->new GapRail.Kit(GAP_RAIL,p.useBlockDescriptionPrefix()));
+        GapRail.register();
         HexInput.register();
         CounterweightInput.register();
         InfinityTool.register();
@@ -108,6 +129,7 @@ public final class Hexagens implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for(var player:server.getPlayerList().getPlayers()) {
                 BorePortal.touchFloor(player);
+                VoidAir.tick(player);
                 HexSuit.tick(player);
             }
         });

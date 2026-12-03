@@ -22,7 +22,7 @@ scene.display.shading.show_object_outline = False
 scene.view_settings.view_transform = "Standard"
 scene.view_settings.exposure = .65
 scene.render.image_settings.color_mode = "RGBA"
-scene.render.resolution_x = scene.render.resolution_y = 32
+scene.display.render_aa = "OFF"
 scene.render.resolution_percentage = 100
 
 
@@ -125,6 +125,7 @@ for name,scale,at,eye in [
     lens.hide_render=name!="witness_lens"
     plate.hide_render=name=="witness_lens"
     etched.hide_render=name!="sequence_plate"
+    scene.render.resolution_x = scene.render.resolution_y = 24 if name=="witness_lens" else 16
     cam.ortho_scale=scale
     obj.location=Vector(at)+Vector(eye)
     obj.rotation_euler=(Vector(at)-obj.location).to_track_quat("-Z","Y").to_euler()

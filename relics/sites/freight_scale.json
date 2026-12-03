@@ -1,34 +1,22 @@
 {
   "title": "The freight scale",
   "region": "dryland",
-  "hint": "A long weighbridge runs between two low sandstone curbs.",
+  "hint": "A sandstone weighbridge runs beneath one arm of a great balance.",
   "floor": "cut_sandstone",
   "plan": ["CCCCCCCCC", ".1..2..3.", "C..@....C", "___..____"],
   "columns": {
     "C": ["cut_sandstone_slab"]
   },
   "approach": [-12, 4, 10],
+  "fixtures": [
+    ["smooth_sandstone", [-2, 0, -2], [-1, 0, -2], [0, 0, -2]],
+    ["energizedpower:minecart_uncharger", [1, 0, -2]],
+    ["storagedrawers:compacting_drawers_3", [2, 0, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "minecraft:hay_block",
-      "motion": "slide",
-      "angle": "wide",
-      "sound": "block.grass.step",
-      "line": "The wagon looked full. The weighbridge had a different opinion."
-    },
-    {
-      "subject": "energizedpower:minecart_uncharger",
-      "motion": "stand",
-      "angle": "right",
-      "sound": "block.lever.click",
-      "line": "Even the battery cart stopped here. They drew off its charge while it waited."
-    },
-    {
-      "subject": "storagedrawers:compacting_drawers_3",
-      "motion": "stand",
-      "angle": "left",
-      "sound": "block.wooden_trapdoor.open",
-      "line": "Loose nuggets went in the top. The clerk counted blocks at the bottom."
-    }
+    {"subject": "minecraft:hay_block", "angle": "wide", "sound": "block.grass.step", "line": "The clerk shoves a hay bale onto the long sandstone scale.", "from": [-2, 0.8, -2], "to": [0, 0.8, -2]},
+    {"subject": "energizedpower:minecart_uncharger", "angle": "right", "sound": "block.lever.click", "line": "The empty cart waits on the uncharger. Its wheels have worn two grooves in the stone.", "from": [1, 0, -2], "to": [1, 0, -2]},
+    {"subject": "minecraft:iron_nugget", "angle": "left", "sound": "block.wooden_trapdoor.open", "line": "The clerk tips the loose nuggets into the counting drawer. Nine make an ingot.", "from": [1, 0.85, -2], "to": [2, 0.85, -2], "kind": "item"}
   ]
 }

@@ -1,7 +1,7 @@
 {
   "title": "The charcoal clamp",
   "region": "woodland",
-  "hint": "A low mound of earth has a brick vent at one end and an opening for a shovel.",
+  "hint": "A cut through a low earth mound exposes blackened timber and a brick vent.",
   "floor": "podzol",
   "plan": ["__HH___", "_MBBM__", "M1.2.3M", "M..@..M", "_MM.MM_"],
   "columns": {
@@ -10,27 +10,15 @@
     "B": ["coarse_dirt", "rooted_dirt"]
   },
   "approach": [-11, 3, 10],
+  "fixtures": [
+    ["coarse_dirt", [-2, 0, -2], [0, 0, -3], [1, 0, -3]],
+    ["techreborn:solid_fuel_generator", [2, 0, -2]],
+    ["campfire[lit=false]", [0, 0, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [1, -0.5, -3], "beat": 3},
   "beats": [
-    {
-      "subject": "minecraft:oak_log",
-      "motion": "carry",
-      "angle": "left",
-      "sound": "block.wood.place",
-      "line": "They laid the oak end to end. The bark went in with it."
-    },
-    {
-      "subject": "minecraft:campfire",
-      "motion": "stand",
-      "angle": "low",
-      "sound": "block.campfire.crackle",
-      "line": "A little smoke under the earth. Too much, and a winter of fuel goes up the vent."
-    },
-    {
-      "subject": "techreborn:solid_fuel_generator",
-      "motion": "stand",
-      "angle": "right",
-      "sound": "block.furnace.fire_crackle",
-      "line": "Listen past the trees. The workshop has its first night of light."
-    }
+    {"subject": "minecraft:oak_log", "angle": "left", "sound": "block.wood.place", "line": "Fresh oak goes through the clamp mouth, bark and all.", "from": [-2, 0.8, -2], "to": [-1, 0, -2], "scale": 0.55},
+    {"subject": "minecraft:campfire", "angle": "low", "sound": "block.campfire.crackle", "line": "The burner cracks the vent. One thin thread of smoke means the wood is taking.", "from": [0, 0, -2], "to": [0, 0, -2]},
+    {"subject": "minecraft:charcoal", "angle": "right", "sound": "block.furnace.fire_crackle", "line": "Yesterday’s charcoal goes into the workshop generator. Tonight the lamps can stay on.", "from": [-0.5, 0.45, -2], "to": [2, 0.76, -2], "kind": "item", "via": [0.75, 1, -2]}
   ]
 }

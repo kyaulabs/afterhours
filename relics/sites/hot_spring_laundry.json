@@ -1,34 +1,23 @@
 {
   "title": "The spring washhouse",
   "region": "snowfield",
-  "hint": "A pale stone basin has two washing boards on the edge nearest the spring.",
+  "hint": "Part of the stone bath and its drying beam still stand beside the spring.",
   "floor": "diorite",
   "plan": ["__BBB__", "BB...BB", "B1.2..B", "B..@.3.", "_BB.BB_"],
   "columns": {
     "B": ["polished_diorite_slab"]
   },
   "approach": [-10, 5, 12],
+  "fixtures": [
+    ["cauldron", [-2, 0, -2]],
+    ["techreborn:thermal_generator", [0, 0, -2]],
+    ["spruce_fence", [1, 0, -2], [2, 0, -2]],
+    ["stripped_spruce_log[axis=x]", [1, 1, -2], [2, 1, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [2, -0.5, -3], "beat": 3},
   "beats": [
-    {
-      "subject": "minecraft:blue_ice",
-      "motion": "stand",
-      "angle": "left",
-      "sound": "block.glass.hit",
-      "line": "Snow settles on the rim. In the middle a circle of water stays open."
-    },
-    {
-      "subject": "techreborn:thermal_generator",
-      "motion": "stand",
-      "angle": "low",
-      "sound": "block.lava.ambient",
-      "line": "Someone put a pipe down to the warm rock. The washhouse had light all winter."
-    },
-    {
-      "subject": "minecraft:red_carpet",
-      "motion": "carry",
-      "angle": "right",
-      "sound": "block.wool.step",
-      "line": "A red blanket steams on the rail. You can almost feel it against your chin."
-    }
+    {"subject": "minecraft:blue_ice", "angle": "left", "sound": "block.glass.hit", "line": "A chip of ice slips into the warm basin. Snow stays on the stone lip.", "from": [-2, 0.92, -2], "to": [-2, 0.42, -2], "scale": 0.45},
+    {"subject": "techreborn:thermal_generator", "angle": "low", "sound": "block.lava.ambient", "line": "A pipe from the spring feeds the generator. The washing shed had light all winter.", "from": [0, 0, -2], "to": [0, 0, -2]},
+    {"subject": "minecraft:red_carpet", "angle": "right", "sound": "block.wool.step", "line": "The washer lifts a red blanket from the bath and spreads it over the drying beam.", "from": [-1.45, 0.9, -2], "to": [2, 1.75, -2], "via": [0.5, 2.15, -2]}
   ]
 }

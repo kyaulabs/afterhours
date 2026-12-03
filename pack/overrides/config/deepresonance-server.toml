@@ -3,6 +3,8 @@ powerPerTickOut = 512
 maxPowerInputPerBlock = 512
 
 [crystals]
+# Stored power is expressed in thousands of E. A perfect industrial crystal holds 1 billion E.
+maximumStoredPower = 1000000
 maximumPowerTick = 256
 
 [crystallizer]

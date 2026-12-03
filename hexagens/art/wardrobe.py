@@ -45,8 +45,11 @@ def photograph(slots,out,w,h,direction):
     scene.render.filepath=str(out)
     bpy.ops.render.render(write_still=True)
 
+preview_aa=scene.display.render_aa
+scene.display.render_aa="OFF"
 for slot,item in ITEMS.items():
-    photograph({slot}, root/("resources/assets/hexagens/textures/item/"+item+".png"),48,48,(2.8,7,2.3))
+    photograph({slot}, root/("resources/assets/hexagens/textures/item/"+item+".png"),24,24,(.27,1,.29))
+scene.display.render_aa=preview_aa
 if "--" in sys.argv:
     output=Path(sys.argv[sys.argv.index("--")+1]).resolve()
     photograph(set(ITEMS),output,720,900,(2.3,7,1.6))
