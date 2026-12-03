@@ -36,10 +36,12 @@ final class HuntView {
                 mark("crafted-"+hunt.id);benchTicks=0;return;
             }
         }
-        if (has("crucible-view") && !has("crucible-view-"+name) && game.gui.screen() == null) {
+        boolean angled = has("crucible-angle");
+        String shot = angled ? "crucible-angle" : "crucible-view";
+        if (has(shot) && !has(shot+"-"+name) && game.gui.screen() == null) {
             var pos = CrucibleTrial.POS;
             var state = game.level.getBlockState(pos);
-            if (!state.is(Hexagens.CRUCIBLE) || !state.getValue(WyrmheartCrucible.ACTIVE)
+            if (!state.is(Hexagens.CRUCIBLE) || (!angled && !state.getValue(WyrmheartCrucible.ACTIVE))
                     || !game.level.getBlockState(pos.above()).isAir()) return;
             var look = new Vec3(pos.getX()+.5,pos.getY()+.58,pos.getZ()+.5).subtract(game.player.getEyePosition());
             game.player.setYRot((float)Math.toDegrees(Math.atan2(-look.x,look.z)));
@@ -48,8 +50,10 @@ final class HuntView {
             game.gui.hud.clearTitles();
             if (!game.gui.hud.isHidden()) game.gui.hud.toggle();
             if (++viewTicks > 18) {
-                Screenshot.grab(game.gameDirectory,"hunt-wyrmheart-crucible.png",game.gameRenderer.mainRenderTarget(),1,c->{});
-                mark("crucible-view-"+name);
+                String file = angled ? "hunt-wyrmheart-crucible-angle.png" : "hunt-wyrmheart-crucible.png";
+                Screenshot.grab(game.gameDirectory,file,game.gameRenderer.mainRenderTarget(),1,c->{});
+                mark(shot+"-"+name);
+                viewTicks = 0;
             }
             return;
         }

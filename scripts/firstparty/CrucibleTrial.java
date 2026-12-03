@@ -30,6 +30,10 @@ final class CrucibleTrial {
         return new BlockHitResult(Vec3.atCenterOf(pos).add(0,.5,0),Direction.UP,pos,false);
     }
 
+    private static boolean viewsReady(String shot, ServerPlayer witness) {
+        return has(shot+"-HexTester") && (witness == null || has(shot+"-HexWitness"));
+    }
+
     static void checkLockedFuel(ServerLevel level, ServerPlayer player) {
         var collector = BuiltInRegistries.BLOCK.getValue(Identifier.parse("deepresonance:energy_collector"));
         level.setBlockAndUpdate(COLLECTOR,collector.defaultBlockState());
@@ -133,10 +137,20 @@ final class CrucibleTrial {
             if (witness!=null) at(witness,level,POS.west().south(2).below());
             mark("crucible-view");
         }
-        if (!level.getBlockState(POS.west()).is(Hexagens.ORE) || !discharged) return false;
+        if (!has("crucible-angle") && viewsReady("crucible-view",witness) && level.getBlockState(POS.west()).is(Hexagens.ORE)) {
+            // Half a block of elevation keeps the Heart visible beneath the mantel.
+            level.setBlockAndUpdate(POS.east(2).south().below(),Blocks.DEEPSLATE_TILE_SLAB.defaultBlockState());
+            player.teleportTo(level,POS.getX()+2.16,POS.getY()-.5,POS.getZ()+1.68,java.util.Set.of(),0,0,true);
+            if (witness!=null) {
+                level.setBlockAndUpdate(POS.west().south(2).below(),Hexagens.VOIDSTONE.defaultBlockState());
+                at(witness,level,POS.west().south(2));
+            }
+            mark("crucible-angle");
+        }
+        if (!level.getBlockState(POS.west()).is(Hexagens.ORE) || !discharged
+                || !viewsReady("crucible-angle",witness)) return false;
         check(supplied == WyrmheartCrucible.ORE_COST && sink.getAmount()==0, "Crucible growth ledger");
         check(level.getBlockState(POS.north()).is(Hexagens.REFINED_VOIDSTONE),"Crucible grew the wrong substrate");
-        check(has("crucible-view-HexTester") && (witness == null || has("crucible-view-HexWitness")), "Crucible state missed a client");
         System.out.println("AFTERHOURS_CRUCIBLE_OK input="+supplied+" harvested=1");
         return true;
     }

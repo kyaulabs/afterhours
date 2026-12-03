@@ -4,7 +4,6 @@ import json
 from zipfile import ZipFile, ZipInfo
 
 from epoch_runtime import compile_runtime
-from wyrmheart_model import crucible_model
 
 
 HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector life_support".split()
@@ -98,9 +97,14 @@ def build_hexagens(root):
                   "tooltip.hexagens.reserve_fill":"Fill at a charging station to arm the reserve"})
     names.update({"key.hexagens.wheel": "Hold Hex Wheel", "key.hexagens.burst": "Fire active Hexes", "key.hexagens.recall": "Recall to bound rack"})
     resource("assets/hexagens/lang/en_us", names)
-    for active in (False, True):
-        suffix = "_lit" if active else ""
-        resource("assets/hexagens/models/block/wyrmheart_crucible"+suffix, crucible_model(active))
+    crucible = "assets/hexagens/models/block/wyrmheart_crucible"
+    lit = json.loads(entries[crucible + ".json"])
+    lit["textures"]["heart_violet"] = "hexagens:block/wyrmheart_pulse"
+    resource(crucible + "_lit", lit)
+    resource("assets/hexagens/items/wyrm_heart", {"model": {
+        "type": "minecraft:select", "property": "minecraft:display_context",
+        "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "hexagens:item/wyrm_heart"}}],
+        "fallback": {"type": "minecraft:model", "model": "hexagens:item/wyrm_heart_held"}}})
     for block in BLOCKS:
         if block == "wyrmheart_crucible":
             resource("assets/hexagens/blockstates/"+block, {"variants": {

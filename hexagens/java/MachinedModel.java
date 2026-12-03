@@ -52,6 +52,10 @@ final class MachinedModel {
                     int light = switch (facet.material) {
                         case "borer_ice", "borer_glass", "pad_lamp", "cyan", "ore_cyan", "ore_ice" -> 15;
                         case "ore_amethyst", "ore_azure", "phase_edge" -> 13;
+                        case "heart_glint" -> 14;
+                        case "heart_violet" -> 12;
+                        case "heart_royal" -> 10;
+                        case "heart_shadow" -> 6;
                         case "pad_glass" -> 7;
                         case "violet" -> 8;
                         case "borer_crystal" -> 13;

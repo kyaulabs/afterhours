@@ -51,12 +51,23 @@ def icon(name):
     elif name=='infinity_pearl':
         shape([(4,1),(10,1),(14,4),(15,9),(11,14),(6,15),(2,12),(0,7),(1,4)],purple)
         line([(3,9),(3,5),(6,3),(10,3),(12,6),(11,10),(8,12),(5,10),(5,7),(7,5),(9,6),(9,8),(7,8)],light)
-    elif name in ('wyrm_heart','end_game'):
+    elif name=='wyrm_heart':
+        shape([(1,4),(2,2),(5,0),(4,3),(4,5),(6,4),(8,6),(10,4),(12,4),(11,1),
+               (14,2),(15,5),(14,8),(12,11),(8,15),(6,14),(2,10),(0,7)],'#33263e')
+        line([(1,6),(2,3),(4,2)],'#968495')
+        line([(12,2),(14,4),(14,6)],'#786776')
+        shape([(2,7),(5,5),(8,7),(11,5),(13,7),(12,10),(8,14),(4,12)],'#60247e')
+        draw.polygon([(2,7),(5,5),(7,7),(4,10)],fill='#aa54dc')
+        draw.polygon([(5,10),(8,7),(10,9),(8,13)],fill='#8c3fc3')
+        draw.polygon([(9,7),(11,5),(12,7),(10,9)],fill='#d390f1')
+        line([(3,7),(5,6)],'#dfaaef')
+        line([(4,11),(6,10),(7,9),(9,9),(11,7)],'#59c7d8')
+        draw.point((7,9),'#b4fcfa')
+    elif name=='end_game':
         shape([(1,1),(4,2),(6,6),(10,6),(14,1),(15,2),(14,7),(11,9),(11,12),(8,15),(4,13),(3,9),(1,6)],steel)
         shape([(4,8),(7,6),(11,8),(10,11),(7,13),(5,11)],purple)
         line([(5,8),(7,7),(9,8)],light)
-        if name=='end_game':
-            line([(2,2),(4,5)],bone);line([(12,5),(14,2)],bone)
+        line([(2,2),(4,5)],bone);line([(12,5),(14,2)],bone)
     return im
 for name in 'angler_lure fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart'.split():
     icon(name).save(assets/'item'/f'{name}.png')
