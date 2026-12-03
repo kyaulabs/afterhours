@@ -21,7 +21,7 @@ public final class AttachmentMotion {
     private static final HumanoidModel<AvatarRenderState> cableJoints=new HumanoidModel<>(
             LayerDefinition.create(HumanoidModel.createMesh(CubeDeformation.NONE,0),64,64).bakeRoot());
     private static final List<Hex> modules=List.of(Hex.SURVEYOR,Hex.ASSAY,Hex.VECTOR,Hex.BORE,
-            Hex.TETHER,Hex.IMPULSE,Hex.BRACE,Hex.BRAKE,Hex.QUIET_STEP);
+            Hex.TETHER,Hex.IMPULSE,Hex.BRACE,Hex.BRAKE,Hex.QUIET_STEP,Hex.LIFE_SUPPORT);
     private final float[] last=new float[Hex.values().length], next=last.clone();
     private int installed;
     private Vec3 island,anchor;
@@ -52,6 +52,10 @@ public final class AttachmentMotion {
                 if(hex.slot!=slot) continue;
                 int i=hex.ordinal();
                 if((mask & hex.bit())==0) { last[i]=next[i]=0; continue; }
+                if(hex==Hex.LIFE_SUPPORT) {
+                    next[i]=Mth.approach(next[i],1,.12f);
+                    continue;
+                }
                 boolean active=(enabled & hex.bit())!=0 && (hex==Hex.BRACE && p.isCreative()
                         || HexVisuals.active(cues,hex,p.getId(),now));
                 float target=0;

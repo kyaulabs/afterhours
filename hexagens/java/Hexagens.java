@@ -65,6 +65,7 @@ public final class Hexagens implements ModInitializer {
 
     @Override public void onInitialize() {
         VoidAngler.register();
+        VoidAir.register();
         Registry.register(BuiltInRegistries.CHUNK_GENERATOR, id("archipelago"), VoidIslands.CODEC);
         var diamond = ArmorMaterials.DIAMOND;
         var material = new ArmorMaterial(diamond.durability(), diamond.defense(), diamond.enchantmentValue(), diamond.equipSound(),
@@ -108,6 +109,7 @@ public final class Hexagens implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for(var player:server.getPlayerList().getPlayers()) {
                 BorePortal.touchFloor(player);
+                VoidAir.tick(player);
                 HexSuit.tick(player);
             }
         });

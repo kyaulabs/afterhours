@@ -27,7 +27,8 @@ public enum Hex {
     BRAKE(FEET, false, "Slows you down when you fall.", 4, null),
     RECALL(FEET, true, "Returns you to your bound charging rack.", 600, "return"),
     QUIET_STEP(FEET, false, "Walk past sculk sensors without triggering them.", 2, null),
-    VECTOR(CHEST, true, "Double-tap jump to fly.", 28, null);
+    VECTOR(CHEST, true, "Double-tap jump to fly.", 28, null),
+    LIFE_SUPPORT(HEAD, false, "Seals your visor. Breathe indefinitely in The Void.", 0, null);
 
     public final EquipmentSlot slot;
     public final boolean infinity;
@@ -45,6 +46,7 @@ public enum Hex {
     }
 
     ItemLore tooltip() {
+        if (this == LIFE_SUPPORT) return new ItemLore(List.of(line(effect), line("Passive · ").append(amount("0 E/t"))));
         var power = line("").append(itemIcon("hex_cell","Power")).append(" ")
                 .append(amount(action == null ? perTick(energy) + " E/t" : energy + " E"));
         if (this == VECTOR) power.append(" flying · ").append(amount(perTick(FLIGHT_STANDBY)+" E/t")).append(" idle");

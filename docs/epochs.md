@@ -41,7 +41,7 @@ Point at a Hex to read its effect and power draw. Cyan numbers show E per use or
 
 | Piece | Starter Hexes | Infinity Hexes |
 | --- | --- | --- |
-| Parallax Visor | Threat marks enemies. Assay identifies the rock under your crosshair while crouching. Lowlight lights your view. | Surveyor gives you an island bearing while crouching. |
+| Parallax Visor | Threat marks enemies. Assay identifies the rock under your crosshair while crouching. Lowlight lights your view. Life Support seals the helmet for unlimited time in The Void. | Surveyor gives you an island bearing while crouching. |
 | Arc Mantle | Aegis reduces incoming damage. Bore cuts matching rock across the mining face. Tether pulls you toward the face you aim at when you press the burst key. | Repulsor pushes enemies back on burst. Vector lets you double-jump into flight and hover. |
 | Fulcrum Greaves | Impulse raises your jump. Brace resists knockback when crouched. Hauler helps you carry twelve or more occupied inventory slots. | Cruise increases sprint speed. |
 | Lodestone Treads | Brake slows your descent. Quiet Step muffles sculk vibrations. | Crouch during a fall to engage Anchor. Bind Recall by crouch-using a charging rack while wearing the treads. |
@@ -55,6 +55,10 @@ Machine readouts use E for stored energy and E/t for transfer or generation. The
 Each suit piece starts with an empty 8,000 E cell. The suit draws from all worn pieces. At the bench, hold a piece in your main hand and click a component in the bottom row to install or remove it. A capacity cell triples storage. A regulator raises that piece’s output from four to nine, enough to run Vector alongside other chest Hexes. Silk Lining gives the bore’s extra cuts Silk Touch. Vein Follower makes those cuts follow connected blocks of the same type. Crouch while mining to cut just one block.
 
 Pack a crossing rig, survey sight and diamond pick for the first bore. Set the auger on bottom-layer bedrock in the middle of a flat 3×3 floor with two blocks of headroom. After 32 seconds, step inside the gold ring. From the Voidstone landing, use the sight to locate an island and fire the rig in midair to cross the gap. Infinity Ore runs through the islands. A diamond pick or better frees one blue-violet Infinity Crystal. Silk Touch lifts the ore block whole. The near-black host stone also takes a diamond pick. Smelt Voidstone into Refined Voidstone for obsidian-strength construction. Once Recall is fitted, bound and enabled, the wheel sets aside 600 E for the trip home. Click the reserve label to release that energy. The rack needs two clear blocks overhead for your return.
+
+Without a sealed visor, you have five minutes of air in The Void. The timer beside your hearts turns red at **0:30**. Only you hear the tick each second from **0:10** through **0:01**. At zero you start to suffocate.
+
+For longer trips, combine a Hex Cell, a Tech Reborn Electronic Circuit and a Turtle Scute at the Hex Workbench. Fit the Life Support Hex to your Parallax Visor. Its seal has a dedicated socket and works with an empty suit battery. Taking the visor off resumes the timer. Outside The Void, one minute restores a full five-minute reserve.
 
 ## Workshop overflow
 

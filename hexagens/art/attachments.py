@@ -112,6 +112,34 @@ for side,label in ((-1,"right"),(1,"left")):
     for y,w,d,h in ((5.25,1.65,1.25,1.33),(6.42,1.1,.96,1.1),(7.35,.66,.66,.9)):
         box(plume,(0,y,.1),(w,h,d),"cyan")
 
+# Pressure shell wraps the visor, leaving the optical bridge and its two lenses exposed.
+shell=part("head","head","life_support_shell")
+box(shell,(0,-8.48,.12),(8.34,.64,8.34),"blued")
+box(shell,(0,-7.91,-4.15),(8.65,.94,.67),"plate")
+box(shell,(0,-6.58,-4.43),(8.66,1.68,.66),"blued")
+box(shell,(0,-5.66,-4.57),(8.66,.34,.66),"brass")
+# Dark backing between the optics seals the eye opening on every player skin.
+box(shell,(0,-4.01,-4.25),(8.66,3.34,.34),"gasket")
+box(shell,(0,-7.62,-4.52),(4.66,.34,.34),"rim")
+box(shell,(0,-4.17,4.46),(8.68,8.34,.66),"blued")
+for side in (-1,1):
+    box(shell,(side*4.44,-4.18,.18),(.68,8.32,8.68),"plate")
+    box(shell,(side*4.83,-5.71,.15),(.34,.67,6.0),"blued")
+    box(shell,(side*3.18,-7.27,-4.51),(1.66,.34,.34),"plate")
+    box(shell,(side*4.84,-2.27,1.64),(.34,2.0,2.66),"bronze")
+    box(shell,(side*5.16,-2.27,1.64),(.34,.65,1.34),"carbon")
+box(shell,(0,-.26,.34),(8.66,.66,8.3),"gasket")
+# A lower face cup closes below the existing lenses. The center grille stays forward of the seal.
+jaw=part("head","head","life_support_jaw",(0,-.66,-4.52))
+box(jaw,(0,-.46,0),(8.66,2.34,.67),"blued")
+box(jaw,(0,-.64,-.38),(5.33,2.0,.67),"plate")
+box(jaw,(0,-.61,-.73),(3.34,1.34,.34),"carbon")
+for y in (-.95,-.28):
+    box(jaw,(0,y,-.97),(2.67,.34,.34),"steel")
+for side in (-1,1):
+    box(jaw,(side*3.34,-.45,-.36),(1.34,1.34,.66),"bronze")
+    box(jaw,(side*3.34,-.45,-.74),(.66,.34,.34),"cyan")
+
 mount=part("head","head","surveyor_base")
 box(mount,(0,-8.0,.55),(1.34,.67,2.33),"dark")
 needle=part("head","head","surveyor_vane",(0,-8.33,.55))
@@ -150,8 +178,12 @@ scene.collection.children.link(collection)
 for slot,bone,name,pivot,solids in sources:
     vertices,faces=indexed(bake(solids,step=1/3))
     assert vertices and all(len(set(ids))==4 for _,ids in faces),name
+    # Editable seal meshes share every seam vertex. The runtime uses the same surface
+    # with adjacent coplanar texels merged into quads for the equipment renderer.
+    mesh_vertices,mesh_faces = (indexed(bake(solids,step=1/3,merge_faces=False))
+                                if name.startswith("life_support_") else (vertices,faces))
     mesh=bpy.data.meshes.new(name)
-    mesh.from_pydata([(-x/16,-z/16,-y/16) for x,y,z in vertices],[],[ids for _,ids in faces])
+    mesh.from_pydata([(-x/16,-z/16,-y/16) for x,y,z in mesh_vertices],[],[ids for _,ids in mesh_faces])
     assert not mesh.validate(),name
     obj=bpy.data.objects.new(bone+"."+name,mesh)
     collection.objects.link(obj)
@@ -160,7 +192,7 @@ for slot,bone,name,pivot,solids in sources:
     obj.location=((82-bx-px)/16,-(7+pz)/16,(24-by-py)/16)
     for material in materials:
         mesh.materials.append(material)
-    for poly,(finish,_) in zip(mesh.polygons,faces):
+    for poly,(finish,_) in zip(mesh.polygons,mesh_faces):
         poly.material_index=finish
     assembly.setdefault(slot,{}).setdefault(bone,{})[name]={
         "pivot":pivot,"p":[[round(v,4) for v in row] for row in vertices],"f":faces}

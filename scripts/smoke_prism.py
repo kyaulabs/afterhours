@@ -211,7 +211,9 @@ def run(args, tmp):
     if args.hexagens_only:
         if "-Dafterhours.showHexes=true" in (args.jvm_arg or []):
             shown=set(re.findall(r"AFTERHOURS_HEX_TOOLTIP (\w+)",result))
-            if len(shown)!=25 or any(not (game/"screenshots"/f"hexagen-tooltip-{item}.png").is_file() for item in shown):
+            from hexagens import ARMOR, HEXES
+            expected = set(ARMOR) | {key + "_hex" for key in HEXES} | {"high_capacity_cell", "high_output_regulator", "silk_lining", "vein_follower"}
+            if shown!=expected or any(not (game/"screenshots"/f"hexagen-tooltip-{item}.png").is_file() for item in expected):
                 raise ValueError(f"Incomplete Hex workbench gallery in {log}")
             if not (game/"screenshots/hexagen-bench-ingredients.png").is_file():
                 raise ValueError(f"Missing workbench ingredient preview in {log}")

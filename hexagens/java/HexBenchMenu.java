@@ -17,7 +17,8 @@ public final class HexBenchMenu extends ChestMenu {
     // A physical part gives each design its function. Every design also needs a cell and a circuit.
     private static final List<Item> cores = List.of(Items.SPIDER_EYE, Items.COMPASS, Items.SPYGLASS, Items.GLOW_INK_SAC,
             Items.SHIELD, Items.PISTON, Items.DIAMOND_PICKAXE, Items.LEAD, Items.SLIME_BALL, Items.IRON_BARS,
-            Items.HOPPER, Items.POWERED_RAIL, Items.LODESTONE, Items.FEATHER, Items.ENDER_PEARL, Items.LEATHER, Items.ELYTRA);
+            Items.HOPPER, Items.POWERED_RAIL, Items.LODESTONE, Items.FEATHER, Items.ENDER_PEARL, Items.LEATHER, Items.ELYTRA,
+            Items.TURTLE_SCUTE);
 
     HexBenchMenu(int id, Inventory inventory, BlockPos primary) {
         super(MenuType.GENERIC_9x5, id, inventory, new SimpleContainer(45), 5);
@@ -109,7 +110,8 @@ public final class HexBenchMenu extends ChestMenu {
             HexSuit.put(suit, "enabled", HexSuit.get(suit, "enabled") & ~hex.bit());
             HexSuit.put(suit, "installed", mask & ~hex.bit());
             give(p, module);
-        } else if (hex != Hex.VECTOR && Integer.bitCount(mask & ~Hex.VECTOR.bit()) >= 2) {
+        } else if (hex != Hex.VECTOR && hex != Hex.LIFE_SUPPORT
+                && Integer.bitCount(mask & ~(Hex.VECTOR.bit() | Hex.LIFE_SUPPORT.bit())) >= 2) {
             Hexagens.say(p, "Both utility sockets are occupied.");
         } else if (mayMake(p, hex) && count(module) > 0) {
             consume(module, 1);

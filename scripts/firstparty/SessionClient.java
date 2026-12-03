@@ -62,6 +62,7 @@ public final class SessionClient implements ClientModInitializer {
         boolean owner=name.equals("HexTester");
         if(game.gui.screen()==null)mark("joined-"+name);
         if(!has("joined-"+name))return;
+        if (signals.endsWith("air")) { LifeSupportView.tick(game,name); return; }
         if(has("pose-installed")) { AttachmentView.tick(game,name); return; }
         if (signals.endsWith("angler")) {
             AnglerView.tick(game, name);

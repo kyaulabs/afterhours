@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo
 from epoch_runtime import compile_runtime
 
 
-HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector".split()
+HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector life_support".split()
 ARMOR = "parallax_visor arc_mantle fulcrum_greaves lodestone_treads".split()
 PARTS = "infinity_shard hex_cell regulator high_capacity_cell high_output_regulator silk_lining vein_follower bore_collar survey_sight crossing_rig".split()
 PARTS += ["infinity_dust", "infinitum_ingot"]
@@ -49,6 +49,12 @@ def build_hexagens(root):
              "textures":{"particle":"hexagens:block/borer_plate"}})
     resource("assets/hexagens/blockstates/deploying_borer", {"variants":{"":{"model":"hexagens:block/borer_deploy/empty"}}})
     names["subtitles.hexagens.bedrock_borer.motor"] = "Bedrock Borer rumbles"
+    names["subtitles.hexagens.void_countdown"] = "Air timer ticks"
+    names["death.attack.hexagens.asphyxiation"] = "%1$s ran out of air in The Void"
+    names["death.attack.hexagens.asphyxiation.player"] = "%1$s ran out of air in The Void while escaping %2$s"
+    resource("data/hexagens/damage_type/asphyxiation", {"message_id":"hexagens.asphyxiation", "scaling":"never", "exhaustion":0.0})
+    for tag in ("bypasses_armor", "bypasses_shield", "no_impact", "no_knockback"):
+        resource("data/minecraft/tags/damage_type/" + tag, {"values":["hexagens:asphyxiation"]})
     names["item.hexagens.infinity_shard"] = "Infinity Crystal"
     for name in INFINITY:
         names["item.hexagens."+name] = name.replace("_"," ").title()

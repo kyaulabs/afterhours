@@ -90,6 +90,7 @@ public final class SuitGeometry {
             float t=frame==null ? 0 : frame.amount(hex);
             float ease=t*t*(3-2*t);
             switch(name) {
+                case "life_support_jaw" -> part.y+=(1-(frame==null ? 1 : ease))*1.35f;
                 case "brace_upper" -> part.y+=ease;
                 case "impulse_coil" -> part.yScale=1-.28f*ease;
                 case "impulse_follower" -> part.y-=1.12f*ease;

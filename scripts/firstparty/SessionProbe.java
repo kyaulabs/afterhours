@@ -46,6 +46,9 @@ public final class SessionProbe implements ModInitializer {
     private boolean failed;
     private HexTrial trial;
     private AnglerTrial angler;
+    private final LifeSupportTrial air = new LifeSupportTrial();
+    private static final List<Hex> switchable = java.util.Arrays.stream(Hex.values())
+            .filter(hex -> hex != Hex.LIFE_SUPPORT).toList();
     private BlockPos bench, anchor, bed, station;
     private ServerLevel home;
     private long cutStarted;
@@ -53,11 +56,11 @@ public final class SessionProbe implements ModInitializer {
     private final List<String> sites=new java.util.ArrayList<>(FieldNotes.SITES.keySet().stream().filter(s->!s.equals(FieldNotes.LIFT)).toList());
     private String site;
     private static final String WORKBENCH="afterhours_epochs:bench";
-    private static void grant(ServerPlayer p,String key) {
+    static void grant(ServerPlayer p,String key) {
         var server=p.level().getServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),"advancement grant "+p.getScoreboardName()+" only "+key);
     }
-    private static void at(ServerPlayer p,ServerLevel level,BlockPos pos) {
+    static void at(ServerPlayer p,ServerLevel level,BlockPos pos) {
         p.teleportTo(level,pos.getX()+.5,pos.getY(),pos.getZ()+.5,Set.of(),0,0,true);
         p.resetFallDistance();
     }
@@ -73,6 +76,7 @@ public final class SessionProbe implements ModInitializer {
         var a=server.getPlayerList().getPlayerByName("HexTester");
         var b=server.getPlayerList().getPlayerByName("HexWitness");
         if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness")))return;
+        if (signals.endsWith("air")) { air.tick(server,a,b); return; }
         if (signals.endsWith("angler")) {
             if (angler == null) angler = new AnglerTrial();
             angler.tick(server, a, b);
@@ -138,7 +142,7 @@ public final class SessionProbe implements ModInitializer {
             case 2 -> {
                 if(ticks<22)return; // Let the real burst/recall cooldown expire between activations.
                 at(a,home,bench.north(2));
-                trial=new HexTrial(a,bench,Hex.values()[hexIndex]);
+                trial=new HexTrial(a,bench,switchable.get(hexIndex));
                 mark("on-"+trial.hex); next(3);
             }
             case 3 -> {
@@ -153,7 +157,7 @@ public final class SessionProbe implements ModInitializer {
                 if(HexSuit.enabled(a,trial.hex))return;
                 trial.finish();
                 if(b!=null)check(!HexSuit.enabled(b,trial.hex),"Second suit changed with "+trial.hex);
-                next(++hexIndex==Hex.values().length?16:2);
+                next(++hexIndex==switchable.size()?16:2);
             }
             case 6 -> {
                 at(a,home,bench.north(2));

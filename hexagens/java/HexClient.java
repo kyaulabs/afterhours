@@ -21,6 +21,7 @@ public final class HexClient implements ClientModInitializer {
     }
     @Override public void onInitializeClient() {
         AttachmentMotion.register();
+        VoidAirHud.register();
         MachinedModel.register();
         BorerDeploymentRenderer.register();
         VoidAnglerRenderer.register();
@@ -77,7 +78,7 @@ public final class HexClient implements ClientModInitializer {
             Arrays.fill(sockets,null);
             for(int i=0;i<slots.size();i++){
                 int index=i*2, mask=HexSuit.get(HexSuit.piece(p,slots.get(i)),"installed");
-                for(var h:Hex.values()) if(h.slot==slots.get(i) && (mask & h.bit())!=0){
+                for(var h:Hex.values()) if(h!=Hex.LIFE_SUPPORT && h.slot==slots.get(i) && (mask & h.bit())!=0){
                     if(h==Hex.VECTOR)sockets[8]=h; else if(index<i*2+2)sockets[index++]=h;
                 }
             }
