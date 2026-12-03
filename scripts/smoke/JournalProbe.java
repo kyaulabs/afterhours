@@ -29,7 +29,7 @@ class JournalProbe {
             {"Infinitum forge (optional)", "Bridge the gap", "gap_rail"}
     };
     private int structure, angle, mapWait;
-    private boolean mapSeen;
+    private boolean mapSeen, mapWelcomeSeen;
     private JsonArray chapters;
     private int visited, baitPreview;
     private int lastTabX = -1;
@@ -42,6 +42,12 @@ class JournalProbe {
                 screen.onClose();
                 mapSeen = true;
                 System.out.println("AFTERHOURS_JOURNEYMAP_OK");
+                return false;
+            }
+            if (!mapWelcomeSeen && screen instanceof journeymap.client.ui.dialog.about.AboutScreen) {
+                click(screen, net.minecraft.network.chat.Component.translatable("jm.common.close").getString());
+                mapWelcomeSeen = true;
+                mapWait = 0;
                 return false;
             }
             if (mapWait == 0 && screen != null) return false;
