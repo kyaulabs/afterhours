@@ -12,6 +12,7 @@ import static net.kyaulabs.hexagens.SessionProbe.*;
 final class LifeSupportView {
     private static final Set<Integer> shots=new HashSet<>();
     private static int ticks, sealFrames;
+    private static int lastSeconds=-1, stableTicks;
     private static boolean listening, entered;
 
     static void tick(Minecraft game,String name) {
@@ -27,6 +28,8 @@ final class LifeSupportView {
         game.gui.toastManager().clear();
         game.gui.hud.getChat().clearMessages(false);
         int seconds=((AttachmentTarget)p).getAttachedOrElse(VoidAir.HUD_SECONDS,-1);
+        stableTicks=seconds==lastSeconds ? stableTicks+1 : 0;
+        lastSeconds=seconds;
         if(!owner)check(seconds==-1 && ticks==0,"Witness received the exposed player's HUD or ticks");
         if(owner && seconds>=0) {
             if(!entered) {
@@ -34,7 +37,8 @@ final class LifeSupportView {
                 entered=true;mark("air-first");
             }
             if(seconds>10)check(ticks==0,"Countdown sound before 0:10");
-            if((seconds==31 || seconds==30 || seconds==10 || seconds==0 || seconds==300) && shots.add(seconds)){
+            // The render target can still contain the previous number on the network update tick.
+            if(stableTicks>=4 && (seconds==31 || seconds==30 || seconds==10 || seconds==0 || seconds==300) && shots.add(seconds)){
                 check(VoidAirHud.color(seconds)==(seconds>30?0xffffffff:0xffff5555),"Wrong timer color at "+seconds);
                 shot(game,"timer-"+seconds);
             }

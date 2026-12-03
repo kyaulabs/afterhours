@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
 public final class VoidAirHud {
-    private static final Identifier BUBBLE = Identifier.withDefaultNamespace("hud/air");
+    private static final Identifier BUBBLE = Hexagens.id("hud/void_air");
 
     public static int color(int seconds) { return seconds <= 30 ? 0xffff5555 : 0xffffffff; }
 
