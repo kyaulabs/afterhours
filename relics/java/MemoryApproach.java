@@ -79,6 +79,22 @@ record MemoryApproach(Vec3 eye, Vec3 group, MemoryCameraPath.Shot entry) {
         return hit.getLocation().subtract(ray.scale(.18));
     }
 
+    // A repaired wall or a hillside can occupy the authored target, even if both keyframes are clear.
+    static MemoryCameraPath.Shot clearShot(Minecraft game, MemoryCameraPath.Shot frame) {
+        var desired=frame.eye().subtract(frame.target());
+        var eye=visibleEye(game,frame.target(),frame.eye());
+        if (eye.distanceTo(frame.target())>=1.8) return new MemoryCameraPath.Shot(eye,frame.target());
+        for (double rise : new double[]{0,.65,1.4,2.3,3.3}) {
+            var target=frame.target().add(0,rise,0);
+            for (int angle : new int[]{0,35,-35,70,-70,110,-110,180}) {
+                var offset=desired.yRot((float)Math.toRadians(angle));
+                var candidate=visibleEye(game,target,target.add(offset));
+                if (candidate.distanceTo(target)>=1.8) return new MemoryCameraPath.Shot(candidate,target);
+            }
+        }
+        return new MemoryCameraPath.Shot(eye,frame.target());
+    }
+
     MemoryCameraPath.Shot sample(Minecraft game, double fraction) {
         double t = Math.clamp((fraction - .10) / .90, 0, 1);
         t = t * t * (3 - 2 * t);

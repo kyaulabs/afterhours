@@ -1,34 +1,23 @@
 {
   "title": "The tappers’ walk",
   "region": "woodland",
-  "hint": "A staggered line of stripped trunks stands on a plank walk.",
+  "hint": "A raised walk and a lean-to survive beside a row of notched trunks.",
   "floor": "spruce_planks",
   "plan": ["P___P___P__", "..P.....P..", "...1..2..3.", "...........", "_.....@..._", "_........._", "__.......__"],
   "columns": {
     "P": ["stripped_spruce_log", "spruce_log", "spruce_leaves"]
   },
   "approach": [-9, 3, 13],
+  "fixtures": [
+    ["spruce_planks", [-2, 0, -2], [1, 0, -2], [2, 0, -2]],
+    ["techreborn:rubber_log", [0, 0, -2], [0, 1, -2]],
+    ["redcraft:battery_box", [2, 1, -2]],
+    ["techreborn:insulated_copper_cable[east=true,west=true]", [1, 1, -2], [3, 1, -2]]
+  ],
+  "worker": {"from": [-1, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "villager",
-      "motion": "walk",
-      "angle": "wide",
-      "sound": "block.wood.step",
-      "line": "From tree to tree, the same short walk. You could do it in the dark."
-    },
-    {
-      "subject": "techreborn:rubber_log",
-      "motion": "stand",
-      "angle": "left",
-      "sound": "block.wood.hit",
-      "line": "One pale cut on the trunk. The next cut goes a little lower."
-    },
-    {
-      "subject": "redcraft:battery_box",
-      "motion": "stand",
-      "angle": "high",
-      "sound": "block.lever.click",
-      "line": "At the end of the walk a cable bends. Rubber lets the two wires lie together."
-    }
+    {"subject": "minecraft:bowl", "angle": "wide", "sound": "block.wood.step", "line": "The tapper sets a bowl beneath the pale cut in the trunk.", "from": [-2, 0.8, -2], "to": [-0.45, 0.67, -2], "kind": "item"},
+    {"subject": "techreborn:rubber_log", "state": "techreborn:rubber_log[facing=south,hassap=false]", "switch": {"at": 0.47, "state": "techreborn:rubber_log[facing=south,hassap=true]"}, "angle": "left", "sound": "block.wood.hit", "line": "One cut a finger lower than yesterday’s. Sap gathers at the lip.", "from": [0, 1, -2], "to": [0, 1, -2]},
+    {"subject": "redcraft:battery_box", "angle": "high", "sound": "block.lever.click", "line": "The box at the end of the walk has two cables. Rubber keeps the bare wires apart.", "from": [2, 1, -2], "to": [2, 1, -2]}
   ]
 }

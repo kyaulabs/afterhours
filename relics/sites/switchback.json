@@ -1,34 +1,23 @@
 {
   "title": "The switchback",
   "region": "upland",
-  "hint": "A wedge of gravel meets a stone retaining wall with a gap for the points.",
+  "hint": "A stepped retaining wall still carries the inside of a sharp railway bend.",
   "floor": "gravel",
   "plan": ["____WWWW", "__WWW..W", "WW1..2.W", ".@....3.", "..._____"],
   "columns": {
     "W": ["cobblestone", "cobblestone_wall"]
   },
   "approach": [-10, 5, 11],
+  "fixtures": [
+    ["cobblestone", [-2, 0, -2], [-1, 0, -2], [0, 0, -2], [1, 0, -2], [1, 0, -1]],
+    ["copperrails:weathered_copper_rail", [-2, 1, -2], [-1, 1, -2]],
+    ["copperrails:rail_crossing", [0, 1, -2]],
+    ["oak_planks", [2, 0, -1]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [-1, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "copperrails:weathered_copper_rail",
-      "motion": "stand",
-      "angle": "high",
-      "sound": "block.chain.step",
-      "line": "Someone walked this bend every morning to knock the gravel out of the groove."
-    },
-    {
-      "subject": "copperrails:rail_crossing",
-      "motion": "stand",
-      "angle": "low",
-      "sound": "block.lever.click",
-      "line": "One throw of the points. The empty carts wait above the bend."
-    },
-    {
-      "subject": "minecraft:coal_block",
-      "motion": "slide",
-      "angle": "right",
-      "sound": "entity.minecart.riding",
-      "line": "The loaded cart comes down first. You feel it through the gravel before you see it."
-    }
+    {"subject": "copperrails:weathered_copper_rail", "angle": "high", "sound": "block.chain.step", "line": "The trackman clears a pebble from the green rail. The loaded cart is already coming.", "from": [-1, 1, -2], "to": [-1, 1, -2]},
+    {"subject": "copperrails:rail_crossing", "angle": "low", "sound": "block.lever.click", "line": "One throw of the points sends the load around the bend.", "from": [0, 1, -2], "to": [0, 1, -2]},
+    {"subject": "minecraft:coal_block", "angle": "right", "sound": "entity.minecart.riding", "line": "Coal rattles past the points. The empty carts are waiting uphill.", "from": [-2, 1.25, -2], "to": [1, 1.25, -1], "via": [1, 1.25, -2], "scale": 0.72}
   ]
 }

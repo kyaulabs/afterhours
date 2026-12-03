@@ -1,7 +1,7 @@
 {
   "title": "The reed paper mill",
   "region": "wetland",
-  "hint": "A drying rack and a stone vat stand together on a mud-brick yard.",
+  "hint": "A timber millwheel stands beside the remains of a mud-brick pulping shed.",
   "floor": "mud_bricks",
   "plan": ["RQQR__V", "R....VV", ".1.2.3V", "..@....", "_RR____"],
   "columns": {
@@ -10,27 +10,15 @@
     "V": ["mud_brick_wall"]
   },
   "approach": [-9, 4, 13],
+  "fixtures": [
+    ["mangrove_planks", [-2, 0, -2], [-1, 0, -2], [1, 0, -2], [2, 0, -2]],
+    ["energizedpower:crusher", [0, 0, -2]],
+    ["mangrove_slab", [2, 1, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "minecraft:sugar_cane",
-      "motion": "carry",
-      "angle": "wide",
-      "sound": "block.grass.break",
-      "line": "Three reeds high along the bank. Leave the bottom ones for next time."
-    },
-    {
-      "subject": "energizedpower:crusher",
-      "motion": "stand",
-      "angle": "right",
-      "sound": "block.grindstone.use",
-      "line": "The crusher next door rattles the drying rack. Fine stone dust gets on everything."
-    },
-    {
-      "subject": "minecraft:white_carpet",
-      "motion": "lower",
-      "angle": "high",
-      "sound": "block.wool.place",
-      "line": "One thin sheet on the rack. Perhaps this is the page in your hand."
-    }
+    {"subject": "minecraft:sugar_cane", "angle": "wide", "sound": "block.grass.break", "line": "The miller feeds cut reeds under the wheel. Along the bank, every bottom stalk is still green.", "from": [-2, 0.85, -2], "to": [0, 0.9, -2], "kind": "item"},
+    {"subject": "energizedpower:crusher", "angle": "right", "sound": "block.grindstone.use", "line": "The wheel turns the crusher. Wet fibres collect on the screen beside it.", "from": [0, 0, -2], "to": [0, 0, -2]},
+    {"subject": "minecraft:paper", "angle": "high", "sound": "block.wool.place", "line": "One sheet lifts from the screen onto the drying rack. Perhaps this is the page in your hand.", "from": [1, 0.8, -2], "to": [2, 1.28, -2], "kind": "item", "via": [1.55, 1.55, -2]}
   ]
 }

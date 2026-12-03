@@ -9,19 +9,37 @@ import net.kyaulabs.relics.MemoryCue;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Keyframes are local to the site: forward, up, right. Time is a fraction of this memory's duration. */
 public final class MemoryCameraPath {
     record Key(double at, Vec3 eye, Vec3 target, boolean cut) {}
     record Caption(double at, String text) {}
     public record Shot(Vec3 eye, Vec3 target) {}
+    record Worker(Vec3 start, Vec3 end, int beat) {}
+    final List<MemoryScenery.Cell> scenery;
+    final Worker worker;
     private final List<Key> keys;
     final Vec3 wideOffset;
     private final List<Caption> captions;
-    record Apparition(double at, String subject, Vec3 start, Vec3 end, float scale, float yaw, Identifier sound) {}
-    private final List<Apparition> subjects;
+    record Apparition(double at, String subject, Vec3 start, Vec3 end, Vec3 via, float scale, float yaw,
+                      Identifier sound, Identifier itemTexture, BlockState before, BlockState after, double switchAt) {
+        BlockState blockAt(double fraction) {
+            return fraction >= switchAt ? after : before;
+        }
 
-    private MemoryCameraPath(List<Key> keys, Vec3 wideOffset, List<Caption> captions, List<Apparition> subjects) {
+        Vec3 position(double t) {
+            if (via==null) return start.lerp(end,t);
+            double a=start.distanceTo(via), b=via.distanceTo(end), distance=t*(a+b);
+            return distance<a ? start.lerp(via,distance/a) : b>0 ? via.lerp(end,(distance-a)/b) : end;
+        }
+    }
+    final List<Apparition> subjects;
+
+    private MemoryCameraPath(List<Key> keys, Vec3 wideOffset, List<Caption> captions, List<Apparition> subjects,
+                             List<MemoryScenery.Cell> scenery, Worker worker) {
+        this.scenery=List.copyOf(scenery);
+        this.worker=worker;
         this.keys = List.copyOf(keys);
         this.wideOffset = wideOffset;
         this.captions = List.copyOf(captions);
@@ -34,13 +52,39 @@ public final class MemoryCameraPath {
         var captions = new ArrayList<Caption>();
         var subjects = new ArrayList<Apparition>();
         Vec3 wide = null;
+        Worker worker=null;
+        List<MemoryScenery.Cell> scenery;
         try (var reader = game.getResourceManager().getResourceOrThrow(path).openAsReader()) {
             var data = JsonParser.parseReader(reader).getAsJsonObject();
+            scenery=MemoryScenery.load(data);
+            if (data.has("worker")) {
+                var w=data.getAsJsonObject("worker");
+                worker=new Worker(vector(w.get("from")),vector(w.get("to")),w.get("beat").getAsInt()-1);
+            }
             if (data.has("subjects")) for (var entry : data.getAsJsonArray("subjects")) {
                 var s = entry.getAsJsonObject();
-                subjects.add(new Apparition(s.get("at").getAsDouble(), s.get("subject").getAsString(),
-                        vector(s.get("from")), vector(s.get("to")), s.get("scale").getAsFloat(), s.get("yaw").getAsFloat(),
-                        Identifier.parse(s.get("sound").getAsString())));
+                Identifier texture=null;
+                if (s.has("kind") && s.get("kind").getAsString().equals("item")) {
+                    var item=Identifier.parse(s.get("subject").getAsString());
+                    texture=Identifier.fromNamespaceAndPath(item.getNamespace(),"textures/item/"+item.getPath()+".png");
+                }
+                String subject=s.get("subject").getAsString();
+                BlockState before=null, after=null;
+                double switchAt=1;
+                if (texture==null && !subject.equals("villager")) {
+                    before=MemoryScenery.state(s.has("state") ? s.get("state").getAsString() : subject);
+                    after=before;
+                    if (s.has("switch")) {
+                        var change=s.getAsJsonObject("switch");
+                        switchAt=change.get("at").getAsDouble();
+                        after=MemoryScenery.state(change.get("state").getAsString());
+                        if (!(switchAt>=0 && switchAt<=1) || !after.is(before.getBlock()))
+                            throw new IOException("Invalid block transition for "+subject+" in "+id);
+                    }
+                }
+                subjects.add(new Apparition(s.get("at").getAsDouble(), subject,
+                        vector(s.get("from")), vector(s.get("to")), s.has("via") ? vector(s.get("via")) : null, s.get("scale").getAsFloat(), s.get("yaw").getAsFloat(),
+                        Identifier.parse(s.get("sound").getAsString()),texture,before,after,switchAt));
             }
             if (data.has("wideOffset")) wide = vector(data.get("wideOffset"));
             if (data.has("captions")) for (var entry : data.getAsJsonArray("captions")) {
@@ -66,7 +110,7 @@ public final class MemoryCameraPath {
         }
         if (keys.size() < 2 || keys.getFirst().at() != 0 || keys.getLast().at() != 1)
             throw new IllegalArgumentException("Camera track must cover the full memory: " + id);
-        return new MemoryCameraPath(keys, wide, captions, subjects);
+        return new MemoryCameraPath(keys, wide, captions, subjects,scenery,worker);
     }
 
     Apparition subject(double fraction) {
@@ -77,6 +121,11 @@ public final class MemoryCameraPath {
     double subjectEnd(Apparition subject) {
         int next = subjects.indexOf(subject) + 1;
         return next == subjects.size() ? 1 : subjects.get(next).at();
+    }
+
+    double actionProgress(Apparition part, double fraction, int duration) {
+        double start = Math.max(part.at(), MemoryGhosts.REVEAL_TICKS / (double) duration);
+        return Math.clamp((fraction - start) / (subjectEnd(part) - start), 0, 1);
     }
 
     /** Choose one unobstructed angle for a whole beat so a wall cannot push the eye inside its subject. */
@@ -97,12 +146,19 @@ public final class MemoryCameraPath {
                         var offset = key.eye.subtract(key.target).yRot((float)Math.toRadians(angle)).add(0, up, 0);
                         var eye = key.target.add(offset);
                         candidate.add(new Key(key.at, eye, key.target, key.cut));
-                        var worldEye = cue.world(eye);
-                        var center = cue.world(key.target);
-                        var shoulder = worldEye.subtract(center).cross(new Vec3(0, 1, 0)).normalize().scale(.32);
-                        for (var aim : List.of(center, center.add(shoulder), center.subtract(shoulder), center.add(0, .28, 0))) {
-                            var visible = MemoryApproach.visibleEye(game, aim, worldEye);
-                            clearance = Math.min(clearance, visible.distanceTo(aim) / worldEye.distanceTo(aim));
+                        var current = candidate.getLast();
+                        var previous = candidate.size()>1 ? candidate.get(candidate.size()-2)
+                                : fitted.isEmpty() ? current : fitted.getLast();
+                        int steps = key.cut || previous==current ? 1 : 6;
+                        for (int step=1; step<=steps; step++) {
+                            double t=step/(double)steps;
+                            var worldEye=cue.world(previous.eye.lerp(eye,t));
+                            var center=cue.world(previous.target.lerp(key.target,t));
+                            var shoulder=worldEye.subtract(center).cross(new Vec3(0,1,0)).normalize().scale(.32);
+                            for (var aim : List.of(center,center.add(shoulder),center.subtract(shoulder),center.add(0,.28,0))) {
+                                var visible=MemoryApproach.visibleEye(game,aim,worldEye);
+                                clearance=Math.min(clearance,visible.distanceTo(aim)/worldEye.distanceTo(aim));
+                            }
                         }
                     }
                     if (clearance > best) {
@@ -114,7 +170,7 @@ public final class MemoryCameraPath {
             }
             fitted.addAll(choice);
         }
-        return new MemoryCameraPath(fitted, wideOffset, captions, subjects);
+        return new MemoryCameraPath(fitted, wideOffset, captions, subjects,MemoryScenery.missing(game,cue,scenery),worker);
     }
 
     String caption(double fraction) {

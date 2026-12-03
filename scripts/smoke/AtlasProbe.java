@@ -43,6 +43,7 @@ final class AtlasProbe {
     private String site;
     private int index, age;
     private volatile int captured;
+    private int overviews;
     private volatile int frames;
     private long viewStart;
     private volatile boolean armed, playing;
@@ -66,6 +67,13 @@ final class AtlasProbe {
                     if (BuiltInRegistries.SOUND_EVENT.getOptional(sound).isEmpty()) missing.add(name + " sound " + sound);
                     String subject = beat.get("subject").getAsString();
                     if (subject.equals("villager")) continue;
+                    if (beat.has("kind") && beat.get("kind").getAsString().equals("item")) {
+                        var item=Identifier.parse(subject);
+                        var texture=Identifier.fromNamespaceAndPath(item.getNamespace(),"textures/item/"+item.getPath()+".png");
+                        if(BuiltInRegistries.ITEM.getOptional(item).isEmpty() || game.getResourceManager().getResource(texture).isEmpty())
+                            missing.add(name+" item "+subject);
+                        continue;
+                    }
                     var block = BuiltInRegistries.BLOCK.getOptional(Identifier.parse(subject)).orElseThrow();
                     var parts = new ArrayList<BlockStateModelPart>();
                     game.getModelManager().getBlockStateModelSet().get(block.defaultBlockState()).collectParts(RandomSource.create(0), parts);
@@ -131,7 +139,7 @@ final class AtlasProbe {
                 player.getInventory().setItem(player.getInventory().getFreeSlot(), new ItemStack(Items.COBBLESTONE, 64));
         }
         player.inventoryMenu.broadcastChanges();
-        age = captured = frames = 0;
+        age = captured = frames = overviews = 0;
         armed = playing = false;
     }
 
@@ -182,6 +190,11 @@ final class AtlasProbe {
                 game.gameMode.releaseUsingItem(game.player);
             }
             frames++;
+            long elapsed=game.level.getGameTime()-viewStart;
+            if (overviews<2 && elapsed>=(overviews==0 ? 114 : 150)) {
+                String view=overviews++==0 ? "surface" : "workshop";
+                Screenshot.grab(game.gameDirectory,"atlas-"+site+"-"+view+".png",game.gameRenderer.mainRenderTarget(),1,r->{});
+            }
             if (game.level.getGameTime() - viewStart >= 160 + captured * (site.equals(Meridian.ID) ? 140 : 120) && captured < 3) {
                 var frame = MemoryPlayback.shot(0);
                 String file = "atlas-" + site + "-" + (++captured) + ".png";

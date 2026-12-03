@@ -88,7 +88,7 @@ public final class MemoryPlayback implements ClientModInitializer {
             return session.approach.sample(Minecraft.getInstance(), session.elapsed(partial) / session.cue.approachTicks());
         var frame = session.path.sample(session.cue, session.time(partial));
         if (net.kyaulabs.relics.FieldNotes.LIFT.equals(session.cue.memory().getPath())) return frame;
-        return new MemoryCameraPath.Shot(MemoryApproach.visibleEye(Minecraft.getInstance(), frame.target(), frame.eye()), frame.target());
+        return MemoryApproach.clearShot(Minecraft.getInstance(),frame);
     }
 
     public static float opacity(EntityRenderState entity) {

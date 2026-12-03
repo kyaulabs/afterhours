@@ -1,7 +1,7 @@
 {
   "title": "The tide gauge",
   "region": "wetland",
-  "hint": "Look for graduated stone posts along a warped-looking oak boardwalk.",
+  "hint": "A warped landing joins striped gauge posts. The lowest notches face the water.",
   "floor": "dark_oak_planks",
   "plan": ["A__B__C__", "P..P..P.P", ".1..2..3.", "__..@..__"],
   "columns": {
@@ -11,27 +11,16 @@
     "P": ["dark_oak_fence"]
   },
   "approach": [-9, 3, 12],
+  "fixtures": [
+    ["blue_terracotta", [-2, 0, -2], [-1, 0, -2]],
+    ["alaindustrial:pump", [0, 0, -2]],
+    ["polished_andesite", [2, 0, -2]],
+    ["blue_stained_glass", [2, 1, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "minecraft:lily_pad",
-      "motion": "float",
-      "angle": "low",
-      "sound": "ambient.underwater.exit",
-      "line": "Watch the lily pad. Last spring it floated level with the second notch."
-    },
-    {
-      "subject": "alaindustrial:pump",
-      "motion": "stand",
-      "angle": "left",
-      "sound": "block.piston.contract",
-      "line": "They put the pump below that mark. A dry intake only draws air."
-    },
-    {
-      "subject": "minecraft:blue_stained_glass",
-      "motion": "lift",
-      "angle": "high",
-      "sound": "item.bucket.fill",
-      "line": "By morning the holding tank had a waterline of its own."
-    }
+    {"subject": "minecraft:lily_pad", "angle": "low", "sound": "ambient.underwater.exit", "line": "A lily pad drifts past the second notch. That was the spring tide.", "from": [-2, 0.73, -2], "to": [-1, 0.73, -2]},
+    {"subject": "alaindustrial:pump", "angle": "left", "sound": "block.piston.contract", "line": "The intake sits below the mark. This time the pump draws water.", "from": [0, 0, -2], "to": [0, 0, -2]},
+    {"subject": "minecraft:blue_stained_glass", "angle": "high", "sound": "item.bucket.fill", "line": "A blue line rises in the gauge glass. Now the keeper can read the tank from the boardwalk.", "from": [2, 1, -2], "to": [2, 1, -2]}
   ]
 }

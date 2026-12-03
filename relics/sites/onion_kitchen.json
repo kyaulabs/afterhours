@@ -1,7 +1,7 @@
 {
   "title": "The onion kitchen",
   "region": "farmland",
-  "hint": "Look for a brick chimney with two hearths and a little sill for the cook.",
+  "hint": "A brick cookhouse still has its roof. Find the two hearths beside the serving hatch.",
   "floor": "bricks",
   "plan": ["_BBHHB_", "BW...WB", "B1.2.3B", "...@...", "_....._"],
   "columns": {
@@ -10,27 +10,16 @@
     "W": ["stripped_oak_log", "oak_slab"]
   },
   "approach": [-8, 4, 12],
+  "fixtures": [
+    ["bricks", [-2, 0, -2], [-1, 0, -2]],
+    ["farmersdelight:stove", [0, 0, -2]],
+    ["oak_planks", [1, 0, -2], [2, 0, -2]],
+    ["brown_mushroom", [2, 1, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "villager",
-      "motion": "walk",
-      "angle": "left",
-      "sound": "entity.villager.work_farmer",
-      "line": "Someone has worn a hollow in the bricks between the two hearths."
-    },
-    {
-      "subject": "farmersdelight:cooking_pot",
-      "motion": "stand",
-      "angle": "high",
-      "sound": "block.bubble_column.bubble_pop",
-      "line": "One pot of broth, still on the stove. There are bowls for six."
-    },
-    {
-      "subject": "farmersdelight:onion_crate",
-      "motion": "lower",
-      "angle": "right",
-      "sound": "block.wood.place",
-      "line": "You know what the last onion is for. Plant it by the door."
-    }
+    {"subject": "farmersdelight:onion", "angle": "left", "sound": "entity.villager.work_farmer", "line": "The cook takes the last onion from the chopping board. There are six bowls to fill.", "from": [-2, 0.85, -2], "to": [0, 1.2, -2], "kind": "item", "via": [-0.8, 1.5, -2]},
+    {"subject": "farmersdelight:cooking_pot", "angle": "high", "sound": "block.bubble_column.bubble_pop", "line": "Broth bubbles over the stove. The bowls on the sill are chipped in six different places.", "from": [0, 1, -2], "to": [0, 1, -2]},
+    {"subject": "minecraft:mushroom_stew", "angle": "right", "sound": "block.wood.place", "line": "One bowl goes through the hatch. You remember the smell before you remember the room.", "from": [0.1, 1.55, -2], "to": [1, 0.8, -2], "kind": "item"}
   ]
 }

@@ -1,7 +1,7 @@
 {
   "title": "The windrow press",
   "region": "farmland",
-  "hint": "Two tall uprights carry a press beam beside a low loading ramp.",
+  "hint": "A timber screw press stands over a loading bed. Part of the ramp still reaches the beam.",
   "floor": "coarse_dirt",
   "plan": ["_BTTTB_", "R.....R", "R1.2.3R", "..@....", "___..__"],
   "columns": {
@@ -10,27 +10,17 @@
     "R": ["cobblestone_slab"]
   },
   "approach": [9, 4, 13],
+  "fixtures": [
+    ["dark_oak_planks", [-2, 0, -2], [-1, 0, -2], [1, 0, -2], [2, 0, -2]],
+    ["energizedpower:metal_press[facing=south]", [0, 0, -2]],
+    ["stripped_dark_oak_log[axis=x]", [-1, 3, -2], [0, 3, -2], [1, 3, -2]],
+    ["dark_oak_fence", [-1, 1, -3], [-1, 2, -3], [-1, 3, -3], [1, 1, -3], [1, 2, -3], [1, 3, -3]],
+    ["iron_chain", [0, 2, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
   "beats": [
-    {
-      "subject": "minecraft:dried_kelp_block",
-      "motion": "carry",
-      "angle": "wide",
-      "sound": "block.grass.step",
-      "line": "Yesterday it was hanging on a line. Today the kelp fits under the beam."
-    },
-    {
-      "subject": "energizedpower:metal_press",
-      "motion": "stand",
-      "angle": "right",
-      "sound": "block.piston.extend",
-      "line": "The smith pressed an iron plate for the broken hinge. The beam could swing again."
-    },
-    {
-      "subject": "minecraft:hay_block",
-      "motion": "lower",
-      "angle": "low",
-      "sound": "block.grass.place",
-      "line": "Every bale was just narrow enough for the gate. You can still measure it."
-    }
+    {"subject": "minecraft:wheat", "kind": "item", "angle": "wide", "sound": "block.grass.step", "line": "The farmer forks a sheaf of wheat from the ramp onto the press bed.", "from": [-2, 0.8, -2], "to": [0, 0.8, -2]},
+    {"subject": "minecraft:smooth_stone_slab", "scale": 0.88, "angle": "right", "sound": "block.piston.extend", "line": "The iron press drives its stone shoe down. Loose straw sticks out on either side.", "from": [0, 1.7, -2], "to": [0, 1.02, -2]},
+    {"subject": "minecraft:hay_block", "angle": "low", "sound": "block.grass.place", "line": "The finished bale slides out to the loading gate. It clears the posts by a straw.", "from": [0.6, 0.85, -2], "to": [2, 0.85, -2]}
   ]
 }
