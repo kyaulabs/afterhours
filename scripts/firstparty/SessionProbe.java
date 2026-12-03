@@ -75,7 +75,13 @@ public final class SessionProbe implements ModInitializer {
     private void tick(MinecraftServer server) {
         var a=server.getPlayerList().getPlayerByName("HexTester");
         var b=server.getPlayerList().getPlayerByName("HexWitness");
-        if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness")))return;
+        if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness"))) {
+            if (multiplayer && signals.endsWith("air")) {
+                for (var player:server.getPlayerList().getPlayers())
+                    if (!player.isSpectator()) player.setGameMode(GameType.SPECTATOR);
+            }
+            return;
+        }
         if (signals.endsWith("air")) { air.tick(server,a,b); return; }
         if (signals.endsWith("angler")) {
             if (angler == null) angler = new AnglerTrial();
