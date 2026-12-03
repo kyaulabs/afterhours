@@ -13,7 +13,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import static net.kyaulabs.hexagens.SessionProbe.*;
 
 final class LifeSupportTrial {
-    private static final BlockPos STAND = new BlockPos(110,150,110);
+    static final BlockPos STAND = new BlockPos(110,150,110);
     private int stage, paused, safeTicks, exposedTicks, depletedTicks;
     private ItemStack visor;
     private float fullHealth;
@@ -68,7 +68,7 @@ final class LifeSupportTrial {
                 if(b!=null) {
                     b.setGameMode(GameType.SURVIVAL); b.setHealth(b.getMaxHealth());
                     b.setItemSlot(EquipmentSlot.HEAD,visor.copy());
-                    at(b,level,STAND.south(3));
+                    at(b,level,STAND.south(2));
                     b.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,a.getEyePosition());
                 }
                 fullHealth=a.getHealth();
@@ -82,6 +82,9 @@ final class LifeSupportTrial {
             case 2 -> {
                 check(air(a)==paused && HexSuit.charge(a)==0,"Empty visor consumed air or required charge");
                 if(++safeTicks<45 || !has("sealed-HexTester") || b!=null && !has("sealed-HexWitness"))return;
+                if(b!=null && (!viewFrom(b,a,"oblique",STAND.east(2).south(2))
+                        || !viewFrom(b,a,"side",STAND.east(2))
+                        || !viewFrom(b,a,"rear",STAND.north(2).west()))) return;
                 a.setItemSlot(EquipmentSlot.HEAD,ItemStack.EMPTY);
                 server.tickRateManager().requestGameToSprint(paused-680);
                 stage++;
@@ -111,5 +114,14 @@ final class LifeSupportTrial {
                 mark("passed");
             }
         }
+    }
+
+    private static boolean viewFrom(ServerPlayer witness, ServerPlayer subject, String angle, BlockPos position) {
+        if (!has("camera-"+angle)) {
+            at(witness,subject.level(),position);
+            witness.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,subject.getEyePosition());
+            mark("camera-"+angle);
+        }
+        return has("photographed-"+angle);
     }
 }

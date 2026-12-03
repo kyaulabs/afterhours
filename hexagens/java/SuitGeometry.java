@@ -77,7 +77,7 @@ public final class SuitGeometry {
                     case LEGS -> state.legsEquipment; case FEET -> state.feetEquipment;
                     default -> throw new IllegalArgumentException();
                 };
-                int mask=frame==null ? HexSuit.get(stack,"installed") : frame.installed();
+                int mask=slot==EquipmentSlot.HEAD || frame==null ? HexSuit.get(stack,"installed") : frame.installed();
                 for(var fitting:moving) fitting.pose(mask,frame,state.ageInTicks);
             }
         };
@@ -89,6 +89,7 @@ public final class SuitGeometry {
             if(!part.visible) return;
             float t=frame==null ? 0 : frame.amount(hex);
             float ease=t*t*(3-2*t);
+            if((installed & Hex.LIFE_SUPPORT.bit())!=0 && hex==Hex.SURVEYOR) part.y-=1.33f;
             switch(name) {
                 case "life_support_jaw" -> part.y+=(1-(frame==null ? 1 : ease))*1.35f;
                 case "brace_upper" -> part.y+=ease;

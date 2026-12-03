@@ -17,7 +17,7 @@ def cells(lo,hi,step):
     return range(a,b)
 
 
-def bake(solids, step=.5, merge_faces=True):
+def bake(solids, step=.5):
     volume={}
     finishes=[]
     for verts,faces in solids:
@@ -72,9 +72,8 @@ def bake(solids, step=.5, merge_faces=True):
         while pixels:
             x,z=min(pixels)
             w=h=1
-            if merge_faces:
-                while (x+w,z) in pixels:w+=1
-                while all((x+i,z+h) in pixels for i in range(w)):h+=1
+            while (x+w,z) in pixels:w+=1
+            while all((x+i,z+h) in pixels for i in range(w)):h+=1
             for i in range(w):
                 for j in range(h):pixels.remove((x+i,z+j))
             face=[]

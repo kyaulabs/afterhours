@@ -11,7 +11,7 @@ import static net.kyaulabs.hexagens.SessionProbe.*;
 
 final class LifeSupportView {
     private static final Set<Integer> shots=new HashSet<>();
-    private static int ticks, sealFrames;
+    private static int ticks, sealFrames, angleFrames;
     private static int lastSeconds=-1, stableTicks;
     private static boolean listening, entered;
 
@@ -48,11 +48,27 @@ final class LifeSupportView {
             var subject=owner?p:game.level.players().stream().filter(player->player.getScoreboardName().equals("HexTester")).findFirst().orElse(null);
             if(subject==null || (HexSuit.get(subject.getItemBySlot(EquipmentSlot.HEAD),"installed")&Hex.LIFE_SUPPORT.bit())==0 || seconds!=-1)return;
             if(owner)game.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
-            game.options.fov().set(40);
+            game.options.fov().set(32);
+            if(!game.gui.hud.isHidden()) game.gui.hud.toggle();
             if(++sealFrames<14)return;
             shot(game,"sealed");mark("sealed-"+name);
         }
-        if(has("sealed-"+name) && owner && seconds>=0)game.options.setCameraType(CameraType.FIRST_PERSON);
+        if(!owner && has("sealed-"+name)) {
+            for(String angle:new String[]{"oblique","side","rear"}) {
+                if(!has("camera-"+angle) || has("photographed-"+angle)) continue;
+                var stand=LifeSupportTrial.STAND;
+                var pos=switch(angle) {
+                    case "oblique" -> stand.east(2).south(2);
+                    case "side" -> stand.east(2);
+                    default -> stand.north(2).west();
+                };
+                if(p.blockPosition().equals(pos) && ++angleFrames>=12) {
+                    shot(game,"sealed-"+angle);mark("photographed-"+angle);angleFrames=0;
+                }
+            }
+        }
+        if(owner && has("sealed-"+name) && seconds>=0) game.options.setCameraType(CameraType.FIRST_PERSON);
+        if((owner && seconds>=0 || !owner && has("photographed-rear")) && game.gui.hud.isHidden()) game.gui.hud.toggle();
         if(has("air-safe") && seconds==-1) {
             check(ticks==(owner?10:0),"Incorrect number of audible ticks: "+ticks);
             if(owner)check(shots.containsAll(Set.of(31,30,10,0)),"Missing warning thresholds");
