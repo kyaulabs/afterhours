@@ -48,7 +48,7 @@ def photograph(slots,out,w,h,direction):
 preview_aa=scene.display.render_aa
 scene.display.render_aa="OFF"
 for slot,item in ITEMS.items():
-    photograph({slot}, root/("resources/assets/hexagens/textures/item/"+item+".png"),24,24,(2.8,7,2.3))
+    photograph({slot}, root/("resources/assets/hexagens/textures/item/"+item+".png"),24,24,(.27,1,.29))
 scene.display.render_aa=preview_aa
 if "--" in sys.argv:
     output=Path(sys.argv[sys.argv.index("--")+1]).resolve()

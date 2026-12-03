@@ -19,12 +19,15 @@ from pixelgrid import bake, indexed
 import pressure_helmet
 from suit import FINISHES, PIVOTS
 
-palette = {**FINISHES, "sculk_wool":"174348"}
+# Minecraft shades the sculk tread by tinting the steel tile.
+steel = bytes.fromhex(FINISHES["steel"])
+sculk_wool = bytes(base * tint // 255 for base, tint in zip(steel, (52, 125, 128)))
+palette = {**FINISHES, "sculk_wool": sculk_wool.hex()}
 materials = []
 for name, color in palette.items():
     mat = bpy.data.materials.new(name)
     rgb = [int(color[i:i+2], 16) / 255 for i in (0, 2, 4)]
-    mat.diffuse_color = (*[((v + .055) / 1.055)**2.4 for v in rgb], 1)
+    mat.diffuse_color = (*[v / 12.92 if v <= .04045 else ((v + .055) / 1.055)**2.4 for v in rgb], 1)
     materials.append(mat)
 
 # Rigid pieces are baked individually so sliding seams and hinges survive export.
@@ -72,7 +75,7 @@ for side, leg in ((-1,"right_leg"),(1,"left_leg")):
         box(spring,(.82*math.cos(t),.28+i*.122,.56*math.sin(t)),(.68,.42,.68),"copper")
     anchors = part("legs",leg,"impulse_seats")
     for y in (1.28,5.34):
-        box(anchors,(0,y,2.98),(2.5,.6,1.62),"bronze")
+        box(anchors,(0,y,2.98),(2.5,.6,1.62),"plate")
     box(anchors,(0,4.67,3),(.66,1.34,.66),"steel")
     follower=part("legs",leg,"impulse_follower")
     box(follower,(0,5.22,3),(2.20,.34,1.55),"plate")
@@ -121,7 +124,7 @@ box(needle,(0,-.33,-.98),(1.34,.66,.68),"gold")
 box(needle,(0,-.34,-1.67),(.66,.66,.66),"gold")
 box(needle,(0,0,0),(.8,.66,.8),"copper")
 loupe=part("head","head","assay_loupe",(-5.67,-3.75,-4.96))
-box(loupe,(1.64,0,-.93),(3.35,.52,1),"bronze")
+box(loupe,(1.64,0,-.93),(3.35,.52,1),"plate")
 box(loupe,(3.67,0,-1.03),(2.66,2.66,.67),"brass")
 box(loupe,(3.67,0,-1.42),(1.88,1.88,.34),"cyan")
 hinge=part("head","head","assay_hinge")

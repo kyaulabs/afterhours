@@ -110,15 +110,16 @@ def icon(key,index,module):
             if any(portal.hex_radius(x+sx,y+sy)>1 for sx,sy in ((-1,0),(1,0),(0,-1),(0,1))):
                 return color("copper",16-y*2)
             if (x,y) in mark:return color(light,10)
-            return color("steel",3-y)
+            return color(FINISHES["plate"],(7-y)//3)
         ring=max(dx/6.5,(dx+dy*.65)/8,dy/6.5)
         if index in (0,8):
             ring=max(abs(x-8+(y-7)*.33)/3.5,dy/7)
         if ring>1:return (0,0,0,0)
-        if ring>.85:return color("shadow")
+        upgrade=key in ("high_capacity_cell","high_output_regulator","silk_lining","vein_follower")
+        if ring>.85:return color(FINISHES["gasket"] if upgrade else "shadow")
         if ring>.65:return color(light,12-y*2)
         if 5<=x<10 and 5<=y<10 and part_glyphs[index][(y-5)*5+x-5]=="1":return color(light,10)
-        return color("steel",2-y)
+        return color(FINISHES["plate"],(7-y)//3) if upgrade else color("steel",2-y)
     texture(ART/f"textures/item/{key}.png",16,16,pixel)
 for i,k in enumerate(hex_marks.MARKS):icon(k+"_hex",i,True)
 for i,k in enumerate(parts):

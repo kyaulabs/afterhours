@@ -81,4 +81,4 @@ def photograph(name, model, size, direction):
 for path in sorted((ASSETS/"models/item").glob("*.json")):
     model=json.loads(path.read_text())
     if model.get("facets"):
-        photograph(path.stem,model,16 if path.stem=="infinity_battery" else 24,(.20,-1,.17))
+        photograph(path.stem,model,16 if path.stem=="infinity_battery" else 24,(.27,-1,.29))

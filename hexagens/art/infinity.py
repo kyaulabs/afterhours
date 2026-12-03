@@ -18,8 +18,8 @@ from pixelgrid import bake, indexed
 
 ASSETS = ART.parent / "resources/assets/hexagens"
 PALETTE = {
-    "carbon": (36,32,46), "wrap": (61,54,67), "gunmetal": (67,67,88),
-    "steel": (103,101,133), "blade": (72,60,105), "ground": (138,125,173),
+    "carbon": (9,9,10), "wrap": (15,15,16), "gunmetal": (19,19,19),
+    "steel": (29,29,31), "blade": (33,24,42), "ground": (87,75,102),
     "edge": (192,181,212), "copper": (162,90,55), "brass": (207,148,62),
     "gold": (247,195,106), "blue": (59,78,171), "violet": (138,75,221),
     "phase_edge": (223,204,255),
@@ -232,15 +232,29 @@ def export(name, angle=0):
     parts.clear()
 
 
-if __name__=="__main__":
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def bake_finishes():
     for name,color in PALETTE.items():
-        mat=bpy.data.materials.new(name)
-        mat.diffuse_color=(*[v/255 for v in color],1)
         def finish(x,y):
-            delta=((x*13+y*7+x*y*3)%11)-5
+            # Small satin variation on the black casings; the powered channels keep their contrast.
+            spread=2 if name in ("carbon","wrap","gunmetal","steel") else 5
+            delta=((x*13+y*7+x*y*3)%(2*spread+1))-spread
             return (*[min(255,max(0,c+delta)) for c in color],255)
         png(ASSETS/"textures/item/infinitum"/(name+".png"),48,48,finish)
+
+
+def display_color(color):
+    def linear(c):
+        v=c/255
+        return v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4
+    return (*map(linear,color),1)
+
+
+if __name__=="__main__":
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bake_finishes()
+    for name,color in PALETTE.items():
+        mat=bpy.data.materials.new(name)
+        mat.diffuse_color=display_color(color)
     for kind in ("pickaxe","axe","shovel","hoe"):
         ordinary(kind)
         export("infinity_"+kind,20)

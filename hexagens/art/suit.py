@@ -5,9 +5,9 @@ import math
 
 # Sixteen 48-pixel atlas tiles. The last four carry light through the glass.
 FINISHES = {
-    "blued":"343446", "plate":"434457", "rim":"646371", "gasket":"292632",
+    "blued":"101012", "plate":"131313", "rim":"222224", "gasket":"0b0b0c",
     "leather":"4d3832", "copper":"aa6748", "bronze":"846039", "brass":"c5964b",
-    "gold":"e4b65d", "steel":"898793", "carbon":"141619", "dark":"1c202b",
+    "gold":"e4b65d", "steel":"2b2b2e", "carbon":"09090a", "dark":"0e0e0f",
     "cyan":"56e7f1", "violet":"c775fb", "ember":"ffab21", "hot":"ffdc71",
 }
 PIVOTS={"head":(0,0),"body":(0,0),"left_arm":(5,2),"right_arm":(-5,2),"left_leg":(1.9,12),"right_leg":(-1.9,12)}
