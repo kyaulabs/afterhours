@@ -345,5 +345,354 @@
         ]
       }
     ]
+  },
+  "gap_rail": {
+    "title": "Gap Rail crossing",
+    "steps": [
+      {
+        "title": "Lay the two approaches",
+        "text": "Lay straight, level rails on each ledge. Keep the track axes aligned across the gap. The rails stop at the edge.",
+        "place": [
+          {
+            "at": [
+              0,
+              -1,
+              0
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              1
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              2
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              7
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              8
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              9
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              1
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              2
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              7
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              8
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              9
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          }
+        ]
+      },
+      {
+        "title": "Fit both collars",
+        "text": "Use a terminal on each middle rail. The open faces sit across the track. Support both feet and keep the opening clear.",
+        "place": [
+          {
+            "at": [
+              -1,
+              -1,
+              1
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              -1,
+              -1,
+              8
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              1,
+              -1,
+              1
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              1,
+              -1,
+              8
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              -1,
+              0,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "0"
+            }
+          },
+          {
+            "at": [
+              1,
+              0,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "1"
+            }
+          },
+          {
+            "at": [
+              -1,
+              1,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "2"
+            }
+          },
+          {
+            "at": [
+              1,
+              1,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "3"
+            }
+          },
+          {
+            "at": [
+              -1,
+              2,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "4"
+            }
+          },
+          {
+            "at": [
+              0,
+              2,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "5"
+            }
+          },
+          {
+            "at": [
+              1,
+              2,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "6"
+            }
+          },
+          {
+            "at": [
+              1,
+              0,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "0"
+            }
+          },
+          {
+            "at": [
+              -1,
+              0,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "1"
+            }
+          },
+          {
+            "at": [
+              1,
+              1,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "2"
+            }
+          },
+          {
+            "at": [
+              -1,
+              1,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "3"
+            }
+          },
+          {
+            "at": [
+              1,
+              2,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "4"
+            }
+          },
+          {
+            "at": [
+              0,
+              2,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "5"
+            }
+          },
+          {
+            "at": [
+              -1,
+              2,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "6"
+            }
+          }
+        ]
+      },
+      {
+        "title": "Mark the route",
+        "text": "Use a Survey Sight on both frames. Supply E and pulse either foot at the sending end. An Infinitum chassis carries the wagon and everyone riding it.",
+        "place": [
+          {
+            "at": [
+              2,
+              0,
+              1
+            ],
+            "block": "minecraft:lever",
+            "state": {
+              "face": "wall",
+              "facing": "east"
+            }
+          }
+        ]
+      }
+    ]
   }
 }

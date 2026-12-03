@@ -50,6 +50,11 @@ public final class Hexagens implements ModInitializer {
     static final net.minecraft.world.level.block.entity.BlockEntityType<WyrmheartCrucible.Chamber> CHAMBER =
             Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("wyrmheart_crucible"),
                     new net.minecraft.world.level.block.entity.BlockEntityType<>(WyrmheartCrucible.Chamber::new, java.util.Set.of(CRUCIBLE)));
+    public static final Block GAP_RAIL = block("gap_rail", p -> new GapRail(p.strength(5,12).noOcclusion()
+            .sound(SoundType.COPPER).pushReaction(PushReaction.IMMOVEABLE).lightLevel(s -> 5)));
+    public static final net.minecraft.world.level.block.entity.BlockEntityType<GapRail.Dock> GAP_DOCK =
+            Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,id("gap_rail"),
+                    new net.minecraft.world.level.block.entity.BlockEntityType<>(GapRail.Dock::new,java.util.Set.of(GAP_RAIL)));
     public static final Block BENCH = block("hex_workbench", p -> new HexWorkbench(p.strength(3.5f).sound(SoundType.COPPER)
             .noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
     public static final Counterweight COUNTERWEIGHT = (Counterweight)item("counterweight", Counterweight::new);
@@ -115,6 +120,8 @@ public final class Hexagens implements ModInitializer {
         item("voidstone",p->new BlockItem(VOIDSTONE,p.useBlockDescriptionPrefix()));
         item("refined_voidstone",p->new BlockItem(REFINED_VOIDSTONE,p.useBlockDescriptionPrefix()));
         item("bedrock_borer",p->new BedrockBorer.Tool(p.stacksTo(1)));
+        item("gap_rail",p->new GapRail.Kit(GAP_RAIL,p.useBlockDescriptionPrefix()));
+        GapRail.register();
         HexInput.register();
         CounterweightInput.register();
         InfinityTool.register();

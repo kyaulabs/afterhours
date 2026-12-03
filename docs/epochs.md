@@ -90,6 +90,14 @@ Ordinary wear costs 1 E per durability point the action would have used. An empt
 
 Use an Infinity Battery on a floor charging station to dock it. The station charges worn armor first, then sends any of its remaining 128 E/t to the battery. Take the battery back with an empty hand. At 256,000 E it becomes a reserve for worn Hexagens. Carry it in your inventory or offhand. The suit draws its own cells first, then uses the reserve until empty.
 
+## Gap Rail
+
+Once you’ve poured Infinitum, craft two Gap Rail terminals and an **Infinitum Transfer Cart**. Place the cart on a rail to ride it. To carry freight or a mob, use the cart item on the side of an existing wagon. The wagon keeps its cargo, stored E and riders. Breaking a fitted wagon in survival returns its chassis.
+
+Build one terminal on a straight, level rail on each island. Face the direction a cart should roll when it arrives, and leave a straight exit rail beyond each frame. Use a **Survey Sight** on the two terminals to pair them. Both must be in the same dimension. To change the route, crouch-use the sight on a terminal you built.
+
+Feed E into the sending frame and pulse either foot with redstone. A crossing costs **8,000 E + 32 E per block** of straight-line distance, rounded up to the next whole block. A 640-block crossing uses **28,480 E**. A blocked receiver holds the wagon at the sender and takes no fare. Use an empty hand on the frame to check the charge and dispatch status.
+
 ## Finding Echoes
 
 Crouch and use your witness lens to open its field notes. Choose a landscape in the field index for biome names and landmarks. Look in newly generated Overworld chunks. An old world can gain these sites when you travel past explored terrain.

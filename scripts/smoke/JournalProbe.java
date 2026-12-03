@@ -25,7 +25,8 @@ class JournalProbe {
             {"Echoes (optional)", "Put the plate to work", "dispatch_bench"},
             {"Suit workshop (optional)", "Set the Hex Workbench", "hex_workbench"},
             {"Freight yard (optional)", "Sign for a live delivery", "power_siding"},
-            {"Freight yard (optional)", "Count the copper home", "goods_shed"}
+            {"Freight yard (optional)", "Count the copper home", "goods_shed"},
+            {"Infinitum forge (optional)", "Bridge the gap", "gap_rail"}
     };
     private int structure, angle;
     private JsonArray chapters;

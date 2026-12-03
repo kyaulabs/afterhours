@@ -24,8 +24,11 @@ public final class HexClient implements ClientModInitializer {
         VoidAirHud.register();
         MachinedModel.register();
         BorerDeploymentRenderer.register();
+        GapProjection.register();
         VoidAnglerRenderer.register();
         HuntRenderer.register();
+        net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(InfinitumCart.TYPE,
+                ctx -> new net.minecraft.client.renderer.entity.MinecartRenderer(ctx,net.minecraft.client.model.geom.ModelLayers.MINECART));
         HexBenchPanel.register();
         wheel=binding("wheel",InputConstants.KEY_V);
         var toolWheel=binding("counterweight",InputConstants.KEY_Y);

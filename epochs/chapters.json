@@ -1375,6 +1375,54 @@
         "reward": {
           "experience": 100
         }
+      },
+      {
+        "id": "gap_rail",
+        "after": [
+          "infinitum"
+        ],
+        "title": "Bridge the gap",
+        "story": "The track ends at the lip. Its hum carries across.",
+        "description": "Craft two Gap Rail terminals. Face down a level track and use a terminal on the rail. Pair the frames with a Survey Sight. Feed E into either frame. A redstone pulse at either foot queues a departure from that end.",
+        "icon": "hexagens:gap_rail",
+        "goal": {
+          "craft": "hexagens:gap_rail"
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:regulator": 1,
+          "deepresonance:resonating_plate": 2,
+          "techreborn:electronic_circuit": 1,
+          "copperrails:copper_rail": 2
+        },
+        "structure": "gap_rail",
+        "reward": {
+          "item": "minecraft:minecart",
+          "count": 1
+        }
+      },
+      {
+        "id": "infinitum_cart",
+        "after": [
+          "gap_rail"
+        ],
+        "title": "Roll across the stars",
+        "story": "The chicken arrives on the next island, still sitting in its cart.",
+        "description": "Place an Infinitum Transfer Cart on rails to ride it. Use the cart item on an existing wagon to fit its chassis under the load. Park it inside the sending frame. Each trip costs 8,000 E plus 32 E per block of span. Leave a straight exit rail and room for every rider.",
+        "icon": "hexagens:infinitum_cart",
+        "goal": {
+          "craft": "hexagens:infinitum_cart"
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "energizedpower:copper_plate": 2,
+          "minecraft:minecart": 1,
+          "hexagens:hex_cell": 1
+        },
+        "reward": {
+          "item": "copperrails:copper_rail",
+          "count": 8
+        }
       }
     ]
   },

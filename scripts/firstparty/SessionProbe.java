@@ -44,6 +44,7 @@ public final class SessionProbe implements ModInitializer {
 
     private int stage, hexIndex, ticks;
     private boolean failed;
+    private final GapRailTrial gap=new GapRailTrial();
     private HexTrial trial;
     private AnglerTrial angler;
     private final HuntTrial hunts=new HuntTrial();
@@ -82,6 +83,7 @@ public final class SessionProbe implements ModInitializer {
             }
             return;
         }
+        if (signals.endsWith("gap")) { gap.tick(server,a,b); return; }
         if (signals.endsWith("hunts")) { hunts.tick(server,a,b); return; }
         if (signals.endsWith("air")) { air.tick(server,a,b); return; }
         if (signals.endsWith("angler")) {

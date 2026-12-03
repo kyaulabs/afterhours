@@ -10,11 +10,11 @@ from epoch_runtime import compile_runtime
 HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector life_support".split()
 ARMOR = "parallax_visor arc_mantle fulcrum_greaves lodestone_treads".split()
 PARTS = "infinity_shard hex_cell regulator high_capacity_cell high_output_regulator silk_lining vein_follower bore_collar survey_sight crossing_rig".split()
-PARTS += ["infinity_dust", "infinitum_ingot", "angler_lure"]
+PARTS += ["infinity_dust", "infinitum_ingot", "angler_lure", "infinitum_cart"]
 PARTS += "fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart".split()
 TOOLS = ["pickaxe", "axe", "shovel", "hoe"]
 INFINITY = ["infinity_" + kind for kind in [*TOOLS, "sword", "bow", "battery"]] + ["counterweight"]
-BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal", "wyrmheart_crucible"]
+BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal", "wyrmheart_crucible", "gap_rail"]
 
 
 def build_hexagens(root):
@@ -55,6 +55,7 @@ def build_hexagens(root):
             layer = {"sprite": sprite, "force_translucent": True} if name == "infinity_shard" else sprite
             resource("assets/hexagens/models/item/" + name, {"parent": "minecraft:item/generated",
                      "textures": {"layer0": layer}})
+    names["item.hexagens.infinitum_cart"] = names["entity.hexagens.infinitum_cart"] = "Infinitum Transfer Cart"
     names["item.hexagens.bedrock_borer"] = "Bedrock Borer"
     names["block.hexagens.deploying_borer"] = "Bedrock Borer"
     resource("assets/hexagens/models/block/borer_deploy/empty", {"parent":"minecraft:block/block",
@@ -106,6 +107,11 @@ def build_hexagens(root):
         "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "hexagens:item/wyrm_heart"}}],
         "fallback": {"type": "minecraft:model", "model": "hexagens:item/wyrm_heart_held"}}})
     for block in BLOCKS:
+        if block == "gap_rail":
+            resource("assets/hexagens/blockstates/gap_rail", {"variants": {
+                f"facing={f},part={i}": {"model":f"hexagens:block/gap_rail_{i}", "y":angle}
+                for f,angle in zip(("north","east","south","west"), (0,90,180,270)) for i in range(7)}})
+            continue
         if block == "wyrmheart_crucible":
             resource("assets/hexagens/blockstates/"+block, {"variants": {
                 f"active={str(active).lower()},upper={str(upper).lower()}": {
@@ -138,11 +144,11 @@ def build_hexagens(root):
             {"type": "minecraft:item", "name": "hexagens:infinity_shard", "modifier": {"type": "minecraft:explosion_decay"}}
         ]}]}]
     })
-    for name in ("voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench", "wyrmheart_crucible"):
+    for name in ("voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench", "wyrmheart_crucible", "gap_rail"):
         resource("data/hexagens/loot_table/blocks/" + name, {"type":"minecraft:block","pools":[{"rolls":1,"entries":[
                  {"type":"minecraft:item","name":"hexagens:"+name}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]})
     stone = ["infinity_ore", "voidstone", "refined_voidstone"]
-    for tag,values in {"mineable/pickaxe": [*stone, "wyrmheart_crucible", "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
+    for tag,values in {"mineable/pickaxe": [*stone, "gap_rail", "wyrmheart_crucible", "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
         resource("data/minecraft/tags/block/"+tag, {"replace": False, "values":["hexagens:"+v for v in values]})
 
     resource("data/hexagens/recipe/refined_voidstone", {"type":"minecraft:smelting","category":"blocks",
@@ -175,6 +181,8 @@ def build_hexagens(root):
     reg = "hexagens:regulator"
     cell = "hexagens:hex_cell"
     recipes = {
+        "gap_rail": (["IRI","PCP","A A"],dict(I=alloy,R=reg,P="deepresonance:resonating_plate",C=circuit,A="copperrails:copper_rail")),
+        "infinitum_cart": (["I I","CMC"," P "],dict(I=alloy,C=copper,M="minecraft:minecart",P=cell)),
         "hex_workbench": (["PWP","BCB","I I"], dict(P=iron,W="minecraft:crafting_table",B=brass,C=circuit,I="minecraft:iron_bars")),
         "charging_rack": (["C C","PRP","III"],dict(C=copper,P=iron,R=reg,I="minecraft:iron_bars")),
         "hex_charging_station": (["C C","PRP"," I "],dict(C=copper,P=iron,R="hexagens:charging_rack",I=circuit)),

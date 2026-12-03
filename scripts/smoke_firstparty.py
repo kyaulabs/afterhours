@@ -103,7 +103,7 @@ def wait_for(test, processes, timeout, signals):
         time.sleep(.5)
 
 
-def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_only=False, hunts_only=False):
+def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_only=False, hunts_only=False, gap_only=False):
     prism = instance.parent.parent
     cp, assets, jdk = classpath(prism, instance, True)
     index = json.loads((PACK / "modrinth.index.json").read_text())
@@ -121,7 +121,7 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
         with (game / "options.txt").open("a", encoding="utf-8") as options:
             options.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:5\nsimulationDistance:5\nmaxFps:35\n')
         # Inspect the suit's blended exhaust under the pack shaders and on two vanilla-rendered clients.
-        if not angler_only and (dedicated or not (modules_only or air_only or hunts_only)):
+        if not angler_only and (dedicated or not (modules_only or air_only or hunts_only or gap_only)):
             with (game / "config/iris.properties").open("a", encoding="utf-8") as iris:
                 iris.write("\nenableShaders=false\n")
         games[name] = game
@@ -146,7 +146,7 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
             "white-list=true\nenforce-whitelist=true\n"
             "spawn-protection=0\nview-distance=5\nsimulation-distance=5\nlevel-seed=8723101\n"
             "enable-rcon=false\nenable-query=false\nmanagement-server-enabled=false\n")
-    phases = (["hunts"] if hunts_only else ["air"] if air_only else ["angler"] if angler_only else ["modules", "air"] if modules_only
+    phases = (["gap"] if gap_only else ["hunts"] if hunts_only else ["air"] if air_only else ["angler"] if angler_only else ["modules", "air"] if modules_only
               else ["play", "reload", "air"] if dedicated else ["play", "air"])
     for phase in phases:
         signals = tmp / phase
@@ -182,7 +182,13 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
                 proc.stdin.flush()
                 if proc.wait(60):
                     raise RuntimeError("Dedicated server did not save and stop cleanly")
-        if phase == "hunts":
+        if phase == "gap":
+            for name in players:
+                capture = DIST / "gap-rail" / mode / name
+                capture.mkdir(parents=True, exist_ok=True)
+                for shot in (games[name] / "screenshots").glob("gap-*.png"):
+                    shutil.copyfile(shot, capture / shot.name)
+        elif phase == "hunts":
             for name in players:
                 capture = DIST / "end-game" / mode / name
                 capture.mkdir(parents=True, exist_ok=True)
@@ -222,6 +228,7 @@ if __name__ == "__main__":
     scope.add_argument("--atlas", action="store_true", help="Also complete every Echo and the Meridian reward with a second player present")
     scope.add_argument("--modules-only", action="store_true", help="Stop after exercising the 17 Hexes, four upgrades and fall controls")
     scope.add_argument("--angler-only", action="store_true", help="Check exclusive Void spawns and record the synchronized bite with pack shaders")
+    scope.add_argument("--gap-only", action="store_true", help="Transfer occupied and loaded carts through paired Gap Rails")
     scope.add_argument("--hunts-only", action="store_true", help="Craft, summon and defeat the four End Game bosses")
     scope.add_argument("--air-only", action="store_true", help="Check the passive visor seal, exposure, HUD and private countdown")
     parser.add_argument("--accept-eula", action="store_true", help="Confirm acceptance of the Minecraft dedicated-server EULA for this temporary server")
@@ -232,4 +239,4 @@ if __name__ == "__main__":
         parser.error("Use --dedicated with --atlas, or smoke_prism.py for the singleplayer discovery atlas")
     DIST.mkdir(exist_ok=True)
     with single_client(), tempfile.TemporaryDirectory(dir=DIST, prefix="firstparty-") as tmp:
-        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas, args.modules_only, args.angler_only, args.air_only, args.hunts_only)
+        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas, args.modules_only, args.angler_only, args.air_only, args.hunts_only, args.gap_only)

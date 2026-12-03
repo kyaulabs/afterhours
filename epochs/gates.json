@@ -307,6 +307,7 @@
     "hexagens:high_capacity_cell","hexagens:high_output_regulator","hexagens:vein_follower"
   ],
   "infinity_seam": [
+    "hexagens:gap_rail", "hexagens:infinitum_cart",
     "hexagens:infinity_dust", "hexagens:infinitum_ingot", "hexagens:infinity_battery",
     "hexagens:infinity_pickaxe", "hexagens:infinity_axe", "hexagens:infinity_shovel",
     "hexagens:infinity_hoe", "hexagens:infinity_sword", "hexagens:infinity_bow", "hexagens:counterweight"
