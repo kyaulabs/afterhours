@@ -60,7 +60,8 @@ public final class SessionClient implements ClientModInitializer {
         if(p==null || game.level==null || game.getConnection()==null)return;
         String name=game.getUser().getName();
         boolean owner=name.equals("HexTester");
-        if(game.gui.screen()==null)mark("joined-"+name);
+        // Let the first world render before the air trial transfers both players to another dimension.
+        if(game.gui.screen()==null && (!signals.endsWith("air") || p.tickCount>=80))mark("joined-"+name);
         if(!has("joined-"+name))return;
         if (signals.endsWith("air")) { LifeSupportView.tick(game,name); return; }
         if(has("pose-installed")) { AttachmentView.tick(game,name); return; }

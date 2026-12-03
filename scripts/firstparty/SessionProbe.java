@@ -77,8 +77,7 @@ public final class SessionProbe implements ModInitializer {
         var b=server.getPlayerList().getPlayerByName("HexWitness");
         if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness"))) {
             if (multiplayer && signals.endsWith("air")) {
-                for (var player:server.getPlayerList().getPlayers())
-                    if (!player.isSpectator()) player.setGameMode(GameType.SPECTATOR);
+                for (var player:server.getPlayerList().getPlayers()) player.setPermanentlyInvulnerable(true);
             }
             return;
         }

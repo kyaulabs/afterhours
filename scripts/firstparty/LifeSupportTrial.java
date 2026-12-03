@@ -29,6 +29,9 @@ final class LifeSupportTrial {
         }
         switch(stage) {
             case 0 -> {
+                // Spawn protection is only for the two-client login barrier.
+                a.setPermanentlyInvulnerable(false);
+                if (b!=null) b.setPermanentlyInvulnerable(false);
                 var home=server.overworld();
                 level.getGameRules().set(GameRules.SPAWN_MOBS,false,server);
                 level.getGameRules().set(GameRules.NATURAL_HEALTH_REGENERATION,false,server);
