@@ -78,6 +78,10 @@ Explicit user instructions for this task override the defaults below.
 
 ### Testing
 
+- Draw armor, tool and weapon inventory sprites at 24 × 24 pixels. Use 16 × 16
+  for all other item icons and journal tabs. Use hard pixel edges and nearest-
+  neighbor scaling. Choose texture resolution for 3D models independently.
+
 - Use the actual item icons for ingredients, rewards, compatible gear and power
   cells wherever players inspect them. Make names available on hover. Keep Hex
   tooltips to the effect and energy draw, highlight the amount and its E or E/t

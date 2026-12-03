@@ -7,38 +7,48 @@ assets=ROOT/'hexagens/resources/assets/hexagens/textures'
 ink='#22202c';steel='#666674';edge='#a7a3ad';bone='#d1c1a2';brass='#b68348'
 purple='#7c45cb';blue='#718df9';light='#89deff'
 def icon(name):
-    im=Image.new('RGBA',(32,32));d=ImageDraw.Draw(im)
-    def shape(pts,col):d.polygon(pts,fill=col,outline=ink,width=1)
-    def line(pts,col,w=1):d.line(pts,fill=col,width=w,joint='curve')
+    im=Image.new('RGBA',(16,16))
+    draw=ImageDraw.Draw(im)
+    def shape(points,color):
+        draw.polygon(points,fill=color,outline=ink)
+    def line(points,color,width=1):
+        draw.line(points,fill=color,width=width)
     if name=='fault_hammer':
-        line([(5,28),(22,10)],ink,6);line([(5,27),(22,10)],brass,3)
-        shape([(10,6),(15,2),(28,12),(24,19),(20,20),(8,11)],steel)
-        line([(11,6),(22,14),(26,12)],edge,2);line([(14,10),(17,12)],purple,2)
+        shape([(1,13),(8,5),(11,7),(3,15),(1,15)],brass)
+        line([(2,13),(7,8)],'#d09b62')
+        shape([(5,1),(8,0),(15,5),(15,8),(12,11),(4,5)],steel)
+        line([(6,2),(8,1),(14,5)],edge)
+        line([(6,4),(11,7)],'#82768f')
     elif name in ('tine_whistle','forked_tine'):
-        pts=[(4,28),(7,17),(12,13),(11,5),(14,3),(16,12),(21,9),(23,1),(26,2),(25,12),(17,17),(16,22),(10,24),(8,30)]
-        shape(pts,bone);line([(7,25),(10,19),(15,16),(16,12)],purple,2)
+        shape([(1,13),(4,8),(7,6),(6,2),(8,1),(9,5),(11,4),(12,0),(14,0),(14,5),(10,8),(8,11),(5,12),(3,15),(1,15)],bone)
+        line([(5,10),(8,7),(9,6)],purple)
         if name=='tine_whistle':
-            shape([(3,26),(8,21),(12,25),(8,30)],brass);line([(10,17),(12,15)],ink,2)
+            shape([(1,12),(5,9),(7,11),(3,15),(1,15)],brass)
+            draw.point((7,8),ink)
     elif name=='seam_bait':
-        line([(4,4),(13,2),(22,6),(24,13)],steel,2)
-        shape([(7,14),(16,5),(26,10),(27,20),(18,26),(9,23)],purple)
-        line([(9,15),(17,8),(23,10),(16,16),(12,21)],light,2)
-        line([(22,20),(23,27),(18,30),(14,26)],brass,3)
+        line([(1,3),(4,1),(8,1),(11,4)],steel)
+        shape([(2,6),(6,3),(10,3),(13,6),(12,10),(8,12),(4,11),(2,9)],purple)
+        line([(4,7),(7,4),(9,4)],light)
+        line([(6,9),(9,6),(11,6)],blue)
+        line([(10,11),(11,14),(13,14),(14,12)],brass,2)
     elif name in ('hollow_scute','wyrm_caller'):
-        shape([(2,14),(7,9),(24,7),(29,13),(25,22),(19,27),(10,26),(5,21)],steel)
-        shape([(4,14),(10,11),(23,9),(27,13),(21,17),(9,18)],ink)
-        line([(5,16),(10,20),(19,20),(27,15)],edge,2)
+        shape([(0,8),(3,5),(11,4),(15,7),(14,10),(11,13),(5,14),(2,12)],steel)
+        shape([(2,8),(5,6),(11,5),(13,7),(10,9),(4,10)],ink)
+        line([(2,10),(5,11),(10,11),(13,9)],edge)
         if name=='wyrm_caller':
-            line([(8,16),(8,7),(13,3),(23,4),(25,13)],brass,2)
-            line([(16,4),(15,13)],bone);d.ellipse((12,10,19,16),fill=purple,outline=blue)
+            line([(3,8),(4,3),(7,1),(11,1),(13,5)],brass,2)
+            line([(8,2),(8,4)],bone)
+            shape([(6,6),(8,4),(10,5),(10,7),(8,9),(6,8)],purple)
+            draw.point((8,5),light)
     elif name=='infinity_pearl':
-        shape([(9,4),(20,3),(27,9),(29,18),(24,25),(16,29),(7,25),(3,17),(4,10)],purple)
-        line([(8,18),(8,11),(13,7),(21,8),(24,13),(23,19),(17,23),(12,20),(12,15),(16,12),(20,15),(17,17)],light,2)
+        shape([(4,1),(10,1),(14,4),(15,9),(11,14),(6,15),(2,12),(0,7),(1,4)],purple)
+        line([(3,9),(3,5),(6,3),(10,3),(12,6),(11,10),(8,12),(5,10),(5,7),(7,5),(9,6),(9,8),(7,8)],light)
     elif name in ('wyrm_heart','end_game'):
-        shape([(4,4),(9,6),(13,13),(19,12),(24,7),(29,3),(28,12),(23,17),(24,22),(17,29),(10,28),(7,21),(8,15),(4,11)],steel)
-        shape([(9,15),(14,11),(22,15),(21,21),(15,27),(10,21)],purple)
-        line([(11,19),(14,15),(18,14)],light,2)
-        if name=='end_game':line([(8,7),(11,12)],bone,2);line([(24,11),(28,6)],bone,2)
+        shape([(1,1),(4,2),(6,6),(10,6),(14,1),(15,2),(14,7),(11,9),(11,12),(8,15),(4,13),(3,9),(1,6)],steel)
+        shape([(4,8),(7,6),(11,8),(10,11),(7,13),(5,11)],purple)
+        line([(5,8),(7,7),(9,8)],light)
+        if name=='end_game':
+            line([(2,2),(4,5)],bone);line([(12,5),(14,2)],bone)
     return im
 for name in 'fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart'.split():
     icon(name).save(assets/'item'/f'{name}.png')

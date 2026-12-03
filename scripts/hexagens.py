@@ -29,6 +29,14 @@ def build_hexagens(root):
     def resource(name, data):
         entries[name + ".json"] = json.dumps(data, separators=(",", ":")).encode()
 
+    def inventory_view(name, world_model):
+        sprite = "item/gui/" + name
+        resource("assets/hexagens/models/" + sprite, {"parent": "minecraft:item/generated",
+                 "textures": {"layer0": "hexagens:" + sprite}})
+        return {"type": "minecraft:select", "property": "minecraft:display_context",
+                "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "hexagens:" + sprite}}],
+                "fallback": {"type": "minecraft:model", "model": "hexagens:" + world_model}}
+
     names = {"entity.hexagens.void_angler": "Void Angler"}
     for boss in ("old_flint", "rift_hart", "evercoil", "void_wyrm"):
         names["entity.hexagens."+boss] = boss.replace("_"," ").title()
@@ -40,7 +48,8 @@ def build_hexagens(root):
         model = ("block/hex_workbench_inventory" if name == "hex_workbench" else
                  "block/borer_deploy/folded" if name == "bedrock_borer" else
                  ("block/" if block else "item/") + name)
-        resource("assets/hexagens/items/" + name, {"model": {"type": "minecraft:model", "model": "hexagens:" + model}})
+        display = inventory_view(name, model) if block else {"type": "minecraft:model", "model": "hexagens:" + model}
+        resource("assets/hexagens/items/" + name, {"model": display})
         if not block and name not in ARMOR:
             sprite = "hexagens:item/" + name
             layer = {"sprite": sprite, "force_translucent": True} if name == "infinity_shard" else sprite
@@ -62,7 +71,7 @@ def build_hexagens(root):
     for name in INFINITY:
         names["item.hexagens."+name] = name.replace("_"," ").title()
     def item_model(name):
-        return {"type":"minecraft:model","model":"hexagens:item/"+name}
+        return inventory_view(name, "item/" + name)
     for name in [*INFINITY, "infinity_sword_lit", *("counterweight_"+kind for kind in TOOLS[1:])]:
         resource("assets/hexagens/items/"+name, {"model":item_model(name)})
     resource("assets/hexagens/items/infinity_bow", {"model":{"type":"minecraft:condition","property":"minecraft:using_item",
