@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "trashcans:item_trash_can",
+    "alaindustrial:fluid_tank",
+    "energizedpower:copper_plate",
+    "energizedpower:copper_plate"
+  ],
+  "result": {
+    "id": "trashcans:liquid_trash_can"
+  }
+}

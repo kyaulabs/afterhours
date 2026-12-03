@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "hexagens",
+  "version": "0.1.0",
+  "name": "Hexagens",
+  "description": "Modular industrial armor, the Bedrock Borer, and the star islands beneath the world.",
+  "authors": ["KYAU Labs"],
+  "license": "AGPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {"main": ["net.kyaulabs.hexagens.Hexagens"], "client": ["net.kyaulabs.hexagens.client.HexClient"]},
+  "mixins": ["hexagens.mixins.json"],
+  "depends": {"minecraft": "26.3", "fabricloader": ">=0.20.1", "fabric-api": "*", "afterhours_epochs": "*", "deepresonance": ">=9.0.0", "java": ">=25"}
+}

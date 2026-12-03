@@ -1,0 +1,23 @@
+{
+  "title": "The snow signal",
+  "region": "snowfield",
+  "hint": "Look for the last two stripes of a signal post and the stone feet of its shelter.",
+  "floor": "stone",
+  "plan": ["__LPL__", "__L.L__", ".1..2..", "..@..3.", "__...__"],
+  "columns": {
+    "P": ["black_terracotta", "white_terracotta", "black_terracotta", "white_terracotta"],
+    "L": ["polished_andesite_slab"]
+  },
+  "approach": [11, 4, 10],
+  "fixtures": [
+    ["polished_basalt", [-2, 0, -2], [2, 0, -2]],
+    ["smooth_stone", [-1, 0, -2], [0, 0, -2], [1, 0, -2]],
+    ["redstone_wire[east=side,west=side]", [-1, 1, -2], [1, 1, -2]]
+  ],
+  "worker": {"from": [-1, -0.5, -3], "to": [1, -0.5, -3], "beat": 2},
+  "beats": [
+    {"subject": "redcraft:red_lamp", "state": "redcraft:red_lamp[lit=true]", "switch": {"at": 0.70, "state": "redcraft:red_lamp[lit=false]"}, "angle": "low", "sound": "block.lever.click", "line": "The red lamp means wait. A line of boot tracks stops at the post.", "from": [-2, 1, -2], "to": [-2, 1, -2]},
+    {"subject": "minecraft:repeater", "state": "minecraft:repeater[facing=east,delay=4]", "switch": {"at": 0.58, "state": "minecraft:repeater[facing=east,delay=4,powered=true]"}, "angle": "high", "sound": "block.stone_button.click_on", "line": "The keeper sets the relay to four ticks. Both pins burn red.", "from": [0, 1, -2], "to": [0, 1, -2]},
+    {"subject": "redcraft:green_lamp", "switch": {"at": 0.71, "state": "redcraft:green_lamp[lit=true]"}, "angle": "right", "sound": "block.wooden_button.click_off", "line": "The red lamp goes dark. Green means the next sledge can cross.", "from": [2, 1, -2], "to": [2, 1, -2]}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "title": "The river smokehouse",
+  "region": "wetland",
+  "hint": "A roofed smokehouse stands by a narrow landing. Iron hooks hang from the rafters.",
+  "floor": "packed_mud",
+  "plan": ["__HHB__", "BBHB..B", "B1..2.B", "__@.3..", "__.BB__"],
+  "columns": {
+    "H": ["bricks", "black_terracotta", "black_terracotta", "black_terracotta"],
+    "B": ["mud_brick_slab"]
+  },
+  "approach": [10, 3, 11],
+  "fixtures": [
+    ["spruce_planks", [-2, 0, -2], [1, 0, -2], [2, 0, -2]],
+    ["farmersdelight:stove", [0, 0, -2]],
+    ["spruce_fence", [-1, 0, -3], [2, 0, -3]],
+    ["stripped_spruce_log[axis=x]", [-1, 2, -3], [0, 2, -3], [1, 2, -3], [2, 2, -3]],
+    ["iron_chain", [1, 1, -3], [2, 1, -3]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [-0.2, -0.5, -3], "beat": 1},
+  "beats": [
+    {"subject": "minecraft:cod", "angle": "left", "sound": "block.barrel.open", "line": "A cod comes off the landing. The hook above the stove still swings.", "from": [-2, 0.8, -2], "to": [1, 0.65, -3], "kind": "item", "via": [0, 1.25, -2]},
+    {"subject": "minecraft:campfire", "angle": "low", "sound": "block.campfire.crackle", "line": "A little alder on the coals. The keeper shuts the flue halfway.", "from": [0, 1, -2], "to": [0, 1, -2]},
+    {"subject": "minecraft:cooked_cod", "angle": "wide", "sound": "block.fire.ambient", "line": "The keeper takes a smoked cod from the second hook and lays it on the packing board.", "from": [2, 0.68, -3], "to": [2, 0.8, -2], "via": [2, 1.02, -2.7], "kind": "item"}
+  ]
+}

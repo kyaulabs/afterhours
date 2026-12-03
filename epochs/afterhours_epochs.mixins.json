@@ -1,0 +1,26 @@
+{
+  "required": true,
+  "package": "net.kyaulabs.afterhours.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "CompactingDrawerMixin",
+    "CraftingMenuMixin",
+    "MeterLogMixin",
+    "MultimeterOptionsMixin",
+    "PressMoldMakerMixin",
+    "RebornCrafterMixin",
+    "RecipeCacheMixin",
+    "RecipeMapMixin",
+    "RecipeManagerMixin",
+    "SmithingMenuMixin",
+    "StonecutterMenuMixin",
+    "XNetUpgradeMixin"
+  ],
+  "client": [
+    "BlueprintPartsMixin", "JerTradesMixin", "JerTradeLootMixin", "JournalDialogMixin", "WorkshopArrivalMixin",
+    "WorkshopButtonMixin", "WorkshopMessageMixin", "WorkshopReloadMixin", "WorkshopTitleMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

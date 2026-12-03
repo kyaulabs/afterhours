@@ -1,0 +1,698 @@
+{
+  "hex_workbench": {
+    "title": "The Hex Workbench",
+    "steps": [
+      {"title": "Clear the work area", "text": "Leave two spaces beside each other. Face the long edge of the bench. The second space is on your right.", "place": [
+        {"at":[1,0,0],"block":"hexagens:hex_workbench","state":{"facing":"north","extension":"false"}}]},
+      {"title": "Set the kit", "text": "One kit unfolds both halves. The vise and meter are accessible from either end. Turn before placing to face the bench east, south or west.", "place": [
+        {"at":[0,0,0],"block":"hexagens:hex_workbench","state":{"facing":"north","extension":"true"}}]}
+    ]
+  },
+  "grinding": {
+    "title": "The first grinding line",
+    "steps": [
+      {
+        "title": "Set the generator",
+        "text": "Leave a side free for the grinder. Coal goes in the generator.",
+        "place": [
+          {"at": [0, 0, 0], "block": "techreborn:solid_fuel_generator"}
+        ]
+      },
+      {
+        "title": "Share a face",
+        "text": "Place the grinder directly against the generator. Feed coal into the grinder for coal dust.",
+        "place": [
+          {"at": [1, 0, 0], "block": "techreborn:grinder"}
+        ]
+      }
+    ]
+  },
+  "press": {
+    "title": "A powered metal press",
+    "steps": [
+      {
+        "title": "Place the coal engine",
+        "text": "Fuel the engine and keep one side clear.",
+        "place": [
+          {"at": [0, 0, 0], "block": "energizedpower:coal_engine"}
+        ]
+      },
+      {
+        "title": "Set the press alongside",
+        "text": "Place the press against the engine. Fit the fired mold and feed the press two iron plates.",
+        "place": [
+          {"at": [1, 0, 0], "block": "energizedpower:metal_press"}
+        ]
+      }
+    ]
+  },
+  "transposer": {
+    "title": "The first delivery",
+    "steps": [
+      {
+        "title": "Set the transposer",
+        "text": "Face the output toward the delivery line. A redstone pulse moves one item through the machine.",
+        "place": [
+          {"at": [0, 0, 0], "block": "redcraft:transposer", "state": {"facing": "west"}}
+        ]
+      },
+      {
+        "title": "Run a delivery tube",
+        "text": "Place a pneumatic tube on the output and a receiving chest at the far end.",
+        "place": [
+          {"at": [1, 0, 0], "item": "redcraft:pneumatic_tube"},
+          {"at": [2, 0, 0], "block": "minecraft:chest"}
+        ]
+      }
+    ]
+  },
+  "pulse": {
+    "title": "A metered lamp",
+    "steps": [
+      {
+        "title": "Lay the timer flat",
+        "text": "Place the timer on a solid block. Leave one of its output sides free.",
+        "place": [
+          {"at": [0, 0, 0], "block": "minecraft:stone"},
+          {"at": [0, 1, 0], "item": "redcraft:timer"}
+        ]
+      },
+      {
+        "title": "Meter the lamp",
+        "text": "Place a lamp beside an output. Aim at the lamp and press M to record the next pulse.",
+        "place": [
+          {"at": [0, 1, -1], "block": "minecraft:redstone_lamp", "state": {"lit": "true"}}
+        ]
+      }
+    ]
+  },
+  "switchboard": {
+    "title": "A local fluid network",
+    "steps": [
+      {
+        "title": "Place the endpoints",
+        "text": "Leave three blocks between the controller and the portable tank.",
+        "place": [
+          {"at": [0, 0, 0], "block": "xnet:controller"},
+          {"at": [4, 0, 0], "block": "alaindustrial:fluid_tank"}
+        ]
+      },
+      {
+        "title": "Fit matching connectors",
+        "text": "Fit a blue connector to the inward face of each endpoint.",
+        "place": [
+          {"at": [1, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [3, 0, 0], "item": "xnet:connector_blue"}
+        ]
+      },
+      {
+        "title": "Close the cable run",
+        "text": "Join the connectors with blue network cable. The tank appears in the controller.",
+        "place": [
+          {"at": [2, 0, 0], "item": "xnet:netcable_blue"}
+        ]
+      }
+    ]
+  },
+  "smelter": {
+    "title": "The ore smelter stack",
+    "steps": [
+      {
+        "title": "Set down the lava tank",
+        "text": "Fill a Deep Resonance tank at least one-quarter full of lava.",
+        "place": [
+          {"at": [0, 0, 0], "block": "deepresonance:tank"}
+        ]
+      },
+      {
+        "title": "Seat the smelter",
+        "text": "Place the ore smelter on top of the lava tank. Supply power and resonating ore.",
+        "place": [
+          {"at": [0, 1, 0], "block": "deepresonance:smelter"}
+        ]
+      },
+      {
+        "title": "Catch the liquid",
+        "text": "Place an empty Deep Resonance tank directly above the smelter. It catches the resonating liquid.",
+        "place": [
+          {"at": [0, 2, 0], "block": "deepresonance:tank"}
+        ]
+      }
+    ]
+  },
+  "grower": {
+    "title": "A crystal growing station",
+    "steps": [
+      {
+        "title": "Fill the lower tank",
+        "text": "Collect six buckets of resonating liquid in a Deep Resonance tank.",
+        "place": [
+          {"at": [0, 0, 0], "block": "deepresonance:tank"}
+        ]
+      },
+      {
+        "title": "Seat the crystallizer",
+        "text": "Place the crystallizer on the tank and connect power. Collect the grown crystal from its output.",
+        "place": [
+          {"at": [0, 1, 0], "block": "deepresonance:crystallizer"}
+        ]
+      }
+    ]
+  },
+  "generator": {
+    "title": "The crystal generator",
+    "steps": [
+      {
+        "title": "Place the generator part",
+        "text": "The generator part is the core of the power plant.",
+        "place": [
+          {"at": [0, 0, 0], "block": "deepresonance:generator_part"}
+        ]
+      },
+      {
+        "title": "Fit the controller",
+        "text": "Fit the controller to a side of the generator part and apply a redstone signal to enable it.",
+        "place": [
+          {"at": [1, 0, 0], "block": "deepresonance:generator_controller"}
+        ]
+      },
+      {
+        "title": "Mount the collector",
+        "text": "Place one energy collector on top of the generator part. A charged crystal nearby supplies the collector.",
+        "place": [
+          {"at": [0, 1, 0], "block": "deepresonance:energy_collector"},
+          {"at": [0, 0, 2], "block": "deepresonance:resonating_crystal_generated"}
+        ]
+      }
+    ]
+  },
+  "column": {
+    "title": "The distillation column",
+    "steps": [
+      {
+        "title": "Place the first section",
+        "text": "One craft gives three sections. Choose a spot with two clear blocks overhead.",
+        "place": [
+          {"at": [0, 0, 0], "block": "alaindustrial:distillation_column"}
+        ]
+      },
+      {
+        "title": "Stack the second section",
+        "text": "Place another column section directly on the first.",
+        "place": [
+          {"at": [0, 1, 0], "block": "alaindustrial:distillation_column"}
+        ]
+      },
+      {
+        "title": "Complete the tower",
+        "text": "Stack the last section. The base forms a control panel. Power the base and load crude oil there.",
+        "place": [
+          {"at": [0, 0, 0], "block": "alaindustrial:distillation_column", "state": {"formed": "true"}},
+          {"at": [0, 1, 0], "block": "alaindustrial:distillation_column_middle"},
+          {"at": [0, 2, 0], "block": "alaindustrial:distillation_column_top"}
+        ]
+      }
+    ]
+  },
+  "router": {
+    "title": "The plant router",
+    "steps": [
+      {
+        "title": "Meet the local network",
+        "text": "Connect the router to the local controller with a matching pair of connectors and blue cable.",
+        "place": [
+          {"at": [0, 0, 0], "block": "xnet:controller"},
+          {"at": [1, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [2, 0, 0], "item": "xnet:netcable_blue"},
+          {"at": [3, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [4, 0, 0], "block": "xnet:router"}
+        ]
+      },
+      {
+        "title": "Start the routing backbone",
+        "text": "Fit a routing connector to another face of the router. Run routing cable from there toward the routing connector on the next router.",
+        "place": [
+          {"at": [4, 0, 1], "item": "xnet:connector_routing"},
+          {"at": [4, 0, 2], "item": "xnet:netcable_routing"}
+        ]
+      }
+    ]
+  },
+  "soup_stove": {
+    "title": "The village soup stove",
+    "steps": [
+      {
+        "title": "Light the hearth",
+        "text": "Keep the top of the lit stove clear for the pot.",
+        "place": [
+          {"at": [0, 0, 0], "block": "farmersdelight:stove", "state": {"lit": "true"}}
+        ]
+      },
+      {
+        "title": "Set the pot over the heat",
+        "text": "Fill the pot with vegetables. Put a bowl in its container slot to serve.",
+        "place": [
+          {"at": [0, 1, 0], "block": "farmersdelight:cooking_pot"}
+        ]
+      }
+    ]
+  },
+  "power_siding": {
+    "title": "The power siding",
+    "steps": [
+      {
+        "title": "Face the two stops",
+        "text": "Face the charger and uncharger upward. Supply power to the charger and draw power from the uncharger.",
+        "place": [
+          {"at": [0, 0, 0], "block": "energizedpower:minecart_charger", "state": {"facing": "up"}},
+          {"at": [4, 0, 0], "block": "energizedpower:minecart_uncharger", "state": {"facing": "up"}},
+          {"at": [1, 0, 0], "block": "minecraft:redstone_block"},
+          {"at": [2, 0, 0], "block": "minecraft:stone"},
+          {"at": [3, 0, 0], "block": "minecraft:redstone_block"}
+        ]
+      },
+      {
+        "title": "Lay the through line",
+        "text": "Lay ordinary rail over each machine. Place copper rails on the redstone blocks for traction. Leave the middle open for the crossing.",
+        "place": [
+          {"at": [0, 1, 0], "block": "minecraft:rail", "state": {"shape": "east_west"}},
+          {"at": [1, 1, 0], "block": "copperrails:copper_rail", "state": {"shape": "east_west", "powered": "true"}},
+          {"at": [3, 1, 0], "block": "copperrails:copper_rail", "state": {"shape": "east_west", "powered": "true"}},
+          {"at": [4, 1, 0], "block": "minecraft:rail", "state": {"shape": "east_west"}}
+        ]
+      },
+      {
+        "title": "Set the crossing",
+        "text": "Set the crossing east-west for this run. Power its support from the side to switch routes. Stop the battery wagon on each machine to transfer its charge.",
+        "place": [
+          {"at": [2, 1, 0], "block": "copperrails:rail_crossing", "state": {"shape": "east_west"}}
+        ]
+      }
+    ]
+  },
+  "dispatch_bench": {
+    "title": "The dispatch bench",
+    "steps": [
+      {
+        "title": "Set the sender",
+        "text": "Set down an ordinary copper bulb. Touch its east face with the etched plate, then place a dropper at that face, pointing into a barrel.",
+        "place": [
+          {"at": [1, 0, 0], "block": "minecraft:copper_bulb"},
+          {"at": [2, 0, 0], "block": "minecraft:dropper", "state": {"facing": "east"}},
+          {"at": [3, 0, 0], "block": "minecraft:barrel"}
+        ]
+      },
+      {
+        "title": "Wire the receipt",
+        "text": "Run the receiving machine's acknowledgment to the rear. This lever stands in for its return signal. Start the relay empty-handed. Flick the lever on and off to send the next batch.",
+        "place": [
+          {"at": [1, 0, 0], "block": "afterhours_relics:sequence_relay", "state": {"facing": "east"}},
+          {"at": [0, 0, 0], "block": "minecraft:stone"},
+          {"at": [0, 1, 0], "block": "minecraft:lever", "state": {"face": "floor"}}
+        ]
+      }
+    ]
+  },
+  "goods_shed": {
+    "title": "The goods shed",
+    "steps": [
+      {
+        "title": "Unload the return cart",
+        "text": "Run rail across a hopper feeding down into the receiving chest. Stop a chest minecart over it.",
+        "place": [
+          {"at": [0, 0, 0], "block": "minecraft:chest"},
+          {"at": [0, 1, 0], "block": "minecraft:hopper", "state": {"facing": "down"}},
+          {"at": [0, 2, 0], "block": "minecraft:rail", "state": {"shape": "east_west"}}
+        ]
+      },
+      {
+        "title": "Set the store wall",
+        "text": "Set a full drawer against the drawer controller. Keep its face clear to read the goods.",
+        "place": [
+          {"at": [4, 0, 0], "block": "storagedrawers:controller"},
+          {"at": [5, 0, 0], "block": "storagedrawers:oak_full_drawers_1"}
+        ]
+      },
+      {
+        "title": "Wire the transfer",
+        "text": "Connect both endpoints and the XNet controller to the same color of cable. Power XNet. Set an item channel to extract from the chest and insert into the drawer controller.",
+        "place": [
+          {"at": [1, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [2, 0, 0], "item": "xnet:netcable_blue"},
+          {"at": [3, 0, 0], "item": "xnet:connector_blue"},
+          {"at": [2, 0, 1], "item": "xnet:connector_blue"},
+          {"at": [2, 0, 2], "block": "xnet:controller"}
+        ]
+      }
+    ]
+  },
+  "gap_rail": {
+    "title": "Gap Rail crossing",
+    "steps": [
+      {
+        "title": "Lay the two approaches",
+        "text": "Lay straight, level rails on each ledge. Keep the track axes aligned across the gap. The rails stop at the edge.",
+        "place": [
+          {
+            "at": [
+              0,
+              -1,
+              0
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              1
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              2
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              7
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              8
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              -1,
+              9
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              1
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              2
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              7
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              8
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          },
+          {
+            "at": [
+              0,
+              0,
+              9
+            ],
+            "block": "minecraft:rail",
+            "state": {
+              "shape": "north_south"
+            }
+          }
+        ]
+      },
+      {
+        "title": "Fit both collars",
+        "text": "Use a terminal on each middle rail. The open faces sit across the track. Support both feet and keep the opening clear.",
+        "place": [
+          {
+            "at": [
+              -1,
+              -1,
+              1
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              -1,
+              -1,
+              8
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              1,
+              -1,
+              1
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              1,
+              -1,
+              8
+            ],
+            "block": "hexagens:voidstone"
+          },
+          {
+            "at": [
+              -1,
+              0,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "0"
+            }
+          },
+          {
+            "at": [
+              1,
+              0,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "1"
+            }
+          },
+          {
+            "at": [
+              -1,
+              1,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "2"
+            }
+          },
+          {
+            "at": [
+              1,
+              1,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "3"
+            }
+          },
+          {
+            "at": [
+              -1,
+              2,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "4"
+            }
+          },
+          {
+            "at": [
+              0,
+              2,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "5"
+            }
+          },
+          {
+            "at": [
+              1,
+              2,
+              1
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "north",
+              "part": "6"
+            }
+          },
+          {
+            "at": [
+              1,
+              0,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "0"
+            }
+          },
+          {
+            "at": [
+              -1,
+              0,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "1"
+            }
+          },
+          {
+            "at": [
+              1,
+              1,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "2"
+            }
+          },
+          {
+            "at": [
+              -1,
+              1,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "3"
+            }
+          },
+          {
+            "at": [
+              1,
+              2,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "4"
+            }
+          },
+          {
+            "at": [
+              0,
+              2,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "5"
+            }
+          },
+          {
+            "at": [
+              -1,
+              2,
+              8
+            ],
+            "block": "hexagens:gap_rail",
+            "state": {
+              "facing": "south",
+              "part": "6"
+            }
+          }
+        ]
+      },
+      {
+        "title": "Mark the route",
+        "text": "Use a Survey Sight on both frames. Supply E and pulse either foot at the sending end. An Infinitum chassis carries the wagon and everyone riding it.",
+        "place": [
+          {
+            "at": [
+              2,
+              0,
+              1
+            ],
+            "block": "minecraft:lever",
+            "state": {
+              "face": "wall",
+              "facing": "east"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

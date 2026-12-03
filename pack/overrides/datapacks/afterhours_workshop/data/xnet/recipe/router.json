@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": "xnet:advanced_connector_blue",
+    "C": "minecraft:comparator",
+    "P": "deepresonance:resonating_plate",
+    "X": "xnet:controller",
+    "E": "minecraft:ender_pearl"
+  },
+  "pattern": [
+    "ACA",
+    "PXP",
+    " E "
+  ],
+  "result": {
+    "id": "xnet:router"
+  }
+}

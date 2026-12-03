@@ -1,0 +1,23 @@
+{
+  "title": "The listening gallery",
+  "region": "upland",
+  "hint": "A run of dark stone arches survives on the slope, with a pale cradle underneath.",
+  "floor": "polished_andesite",
+  "plan": ["__DDD__", "DD...DD", "D.1.2.D", ".P.@.3.", "__P.P__"],
+  "columns": {
+    "D": ["cobbled_deepslate", "deepslate_brick_wall"],
+    "P": ["polished_diorite_slab"]
+  },
+  "approach": [-8, 4, 14],
+  "fixtures": [
+    ["deepresonance:pedestal", [-2, 0, -2]],
+    ["smooth_basalt", [0, 0, -2]],
+    ["deepresonance:energy_collector", [2, 0, -2]]
+  ],
+  "worker": {"from": [-1, -0.5, -3], "to": [1, -0.5, -3], "beat": 3},
+  "beats": [
+    {"subject": "deepresonance:pedestal", "angle": "wide", "sound": "block.stone.place", "line": "A tap against the empty pedestal comes back from the far arch.", "from": [-2, 0, -2], "to": [-2, 0, -2]},
+    {"subject": "minecraft:amethyst_block", "angle": "low", "sound": "block.amethyst_cluster.hit", "line": "The crystal rises from its cradle. The note hangs between the arches.", "from": [-2, 0.86, -2], "to": [-2, 1.6, -2], "scale": 0.62},
+    {"subject": "deepresonance:energy_collector", "angle": "right", "sound": "block.amethyst_block.resonate", "line": "The collector at the far end takes up the note. The mason stops tapping.", "from": [2, 0, -2], "to": [2, 0, -2]}
+  ]
+}

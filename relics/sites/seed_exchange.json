@@ -1,0 +1,22 @@
+{
+  "title": "The seed exchange",
+  "region": "farmland",
+  "hint": "Half a market arcade still shades the threshing floor. Striped awnings mark the old stalls.",
+  "floor": "oak_planks",
+  "plan": ["PCCPCCP", "C1...2C", "P..@..P", "__3..__", "__...__"],
+  "columns": {
+    "P": ["stripped_oak_log", "oak_fence", "oak_slab"],
+    "C": ["oak_planks"]
+  },
+  "approach": [8, 3, 14],
+  "fixtures": [
+    ["oak_planks", [-2, 0, -2], [-1, 0, -2], [1, 0, -2], [2, 0, -2]],
+    ["storagedrawers:oak_full_drawers_4", [0, 0, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
+  "beats": [
+    {"subject": "minecraft:wheat", "angle": "high", "sound": "block.grass.place", "line": "A sheaf goes onto the threshing board. A few seeds always catch in the cracks.", "from": [-2, 0.8, -2], "to": [-1, 0.8, -2], "kind": "item"},
+    {"subject": "minecraft:wheat_seeds", "angle": "right", "sound": "block.barrel.open", "line": "Wheat in the top drawer. Beetroot in the one you have to kick.", "from": [-1, 0.86, -2], "to": [0, 0.76, -2], "kind": "item"},
+    {"subject": "minecraft:melon", "angle": "low", "sound": "block.wood.step", "line": "The stallholder rolls a melon across the counter in exchange. A fair trade, that summer.", "from": [2, 0.8, -2], "to": [1, 0.8, -2]}
+  ]
+}

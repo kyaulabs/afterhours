@@ -1,17 +1,39 @@
 {
   "schemaVersion": 1,
   "id": "afterhours_epochs",
-  "version": "0.2.0-alpha.1",
+  "version": "0.2.0-alpha.2",
   "name": "AfterHours Epochs",
   "description": "The AfterHours workshop journal, technology quests and crafting progression.",
   "authors": [
     "KYAU Labs"
   ],
   "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.kyaulabs.afterhours.WorkshopCriteria"
+    ],
+    "client": [
+      "net.kyaulabs.afterhours.client.EpochJournalClient"
+    ]
+  },
   "depends": {
+    "afterhours_relics": ">=0.1.0",
     "minecraft": "26.3",
     "fabricloader": ">=0.20.1",
     "fabric-api": "*",
-    "techreborn": "6.2.2"
-  }
+    "techreborn": "6.2.2",
+    "energizedpower": ">=3.0.11",
+    "redcraft": "0.1.0-alpha.2",
+    "rsmm_fabric": "1.17.0",
+    "xnet": "26.3-10.0.3-fabric",
+    "deepresonance": "26.3-9.0.0-fabric",
+    "alaindustrial": "0.1.241",
+    "java": ">=25",
+    "copperrails": "1.1.1+mc26.3",
+    "storagedrawers": "26.3.0.1",
+    "farmersdelight": "26.3-3.6.30+refabricated"
+  },
+  "mixins": [
+    "afterhours_epochs.mixins.json"
+  ]
 }

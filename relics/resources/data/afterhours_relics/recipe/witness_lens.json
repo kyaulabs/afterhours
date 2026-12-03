@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " BA",
+    " SG",
+    "B  "
+  ],
+  "key": {
+    "S": "minecraft:spyglass",
+    "B": "redcraft:brass_ingot",
+    "A": "minecraft:amethyst_shard",
+    "G": "minecraft:tinted_glass"
+  },
+  "result": {
+    "id": "afterhours_relics:witness_lens"
+  }
+}

@@ -11,6 +11,8 @@ from urllib.request import Request, urlopen
 from zipfile import ZipFile, ZipInfo
 
 from epochs import build_epochs
+from relics import build_relics
+from hexagens import build_hexagens
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,9 +47,9 @@ def check_files(index, verify_downloads):
                 raise ValueError(f"Invalid {algo} for {name}")
         url, = entry["downloads"]
         parts = urlsplit(url)
-        if (parts.scheme != "https" or parts.netloc != "cdn.modrinth.com"
+        if (parts.scheme != "https" or parts.netloc not in {"cdn.modrinth.com", "edge.forgecdn.net"}
                 or unquote(parts.path.split("/")[-1]) != path.name or entry["fileSize"] <= 0):
-            raise ValueError(f"Invalid Modrinth download for {name}")
+            raise ValueError(f"Invalid upstream download for {name}")
         if verify_downloads:
             request = Request(url, headers={"User-Agent": "kyaulabs/afterhours pack verification"})
             with urlopen(request, timeout=60) as response:
@@ -85,6 +87,14 @@ def build(tag, verify_downloads):
             journal.create_system = 3
             journal.external_attr = 0o100644 << 16
             archive.writestr(journal, build_epochs(ROOT / "epochs"))
+            relics = ZipInfo("overrides/mods/afterhours-relics.jar")
+            relics.create_system = 3
+            relics.external_attr = 0o100644 << 16
+            archive.writestr(relics, build_relics(ROOT))
+            hexagens = ZipInfo("overrides/mods/afterhours-hexagens.jar")
+            hexagens.create_system = 3
+            hexagens.external_attr = 0o100644 << 16
+            archive.writestr(hexagens, build_hexagens(ROOT))
             for path in sources:
                 member = ZipInfo(path.relative_to(PACK).as_posix())
                 member.create_system = 3
@@ -99,7 +109,7 @@ def build(tag, verify_downloads):
         sidecar.write_text(f"{checksum}  {name}\n", encoding="ascii", newline="\n")
         output.replace(DIST / name)
         sidecar.replace(DIST / sidecar.name)
-    print(f"Built {name} with {len(downloads)} pinned downloads and {len(sources) - 1} overrides and the built-in epoch journal")
+    print(f"Built {name} with {len(downloads)} pinned downloads, {len(sources) - 1} overrides, AfterHours Epochs, Echoes, and Hexagens")
 
 
 if __name__ == "__main__":

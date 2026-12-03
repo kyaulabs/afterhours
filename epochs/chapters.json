@@ -7,6 +7,14 @@
     "quests": [
       {
         "id": "bench",
+        "reward": {
+          "item": "minecraft:stick",
+          "count": 2
+        },
+        "story": "The rest of the oak is still up there, one block short.",
+        "materials": {
+          "minecraft:oak_planks": 4
+        },
         "title": "Build a workbench",
         "description": "Craft a table from four planks. Set it down to use the full crafting grid.",
         "icon": "minecraft:crafting_table",
@@ -16,6 +24,14 @@
       },
       {
         "id": "wooden_pick",
+        "reward": {
+          "experience": 5
+        },
+        "story": "Someone carved a little creeper face into the grip.",
+        "materials": {
+          "minecraft:oak_planks": 3,
+          "minecraft:stick": 2
+        },
         "title": "Make your first pick",
         "description": "Craft a wooden pickaxe. Keep it for the stone upgrade. A used pick works.",
         "icon": "minecraft:wooden_pickaxe",
@@ -33,6 +49,14 @@
     "quests": [
       {
         "id": "stone_pick",
+        "reward": {
+          "experience": 5
+        },
+        "story": "The mason tapped each stone and listened for silverfish.",
+        "materials": {
+          "minecraft:cobblestone": 3,
+          "minecraft:wooden_pickaxe": 1
+        },
         "title": "Fit a stone head",
         "description": "Lay three cobblestone, blackstone or cobbled deepslate across the top row. Put your wooden pick underneath the middle stone.",
         "icon": "minecraft:stone_pickaxe",
@@ -42,6 +66,14 @@
       },
       {
         "id": "kiln",
+        "reward": {
+          "item": "minecraft:coal",
+          "count": 2
+        },
+        "story": "The village cat has already claimed the warm side.",
+        "materials": {
+          "minecraft:cobblestone": 8
+        },
         "title": "Build the furnace",
         "description": "Craft a furnace from eight pieces of stone suitable for a furnace. You will reuse a furnace when you build the iron workshop.",
         "icon": "minecraft:furnace",
@@ -59,6 +91,14 @@
     "quests": [
       {
         "id": "first_copper",
+        "reward": {
+          "experience": 5
+        },
+        "story": "The ore came from a dripstone cave. So did the dent in the helmet.",
+        "materials": {
+          "minecraft:raw_copper": 1,
+          "minecraft:furnace": 1
+        },
         "title": "Smelt your first copper",
         "description": "Mine raw copper with a stone pick and smelt it. Carry a copper ingot.",
         "icon": "minecraft:copper_ingot",
@@ -68,6 +108,15 @@
       },
       {
         "id": "copper_pick",
+        "reward": {
+          "item": "minecraft:copper_helmet",
+          "count": 1
+        },
+        "story": "The toolsmith polished the copper until he could see both nostrils.",
+        "materials": {
+          "minecraft:copper_ingot": 3,
+          "minecraft:stone_pickaxe": 1
+        },
         "title": "Work a copper head",
         "description": "Place three copper ingots across the top row and a stone pick under the middle ingot.",
         "icon": "minecraft:copper_pickaxe",
@@ -85,6 +134,15 @@
     "quests": [
       {
         "id": "iron_pick",
+        "reward": {
+          "item": "minecraft:iron_sword",
+          "count": 1
+        },
+        "story": "Third new head. Same little creeper on the grip.",
+        "materials": {
+          "minecraft:iron_ingot": 3,
+          "minecraft:copper_pickaxe": 1
+        },
         "title": "Fit an iron head",
         "description": "Upgrade a copper pick at the crafting table with a row of three iron ingots.",
         "icon": "minecraft:iron_pickaxe",
@@ -94,6 +152,17 @@
       },
       {
         "id": "iron_furnace",
+        "reward": {
+          "item": "minecraft:redstone",
+          "count": 2,
+          "experience": 5
+        },
+        "story": "New iron lining. Same cat.",
+        "materials": {
+          "minecraft:furnace": 1,
+          "minecraft:copper_ingot": 1,
+          "minecraft:iron_ingot": 5
+        },
         "title": "Line the furnace",
         "description": "Fit a furnace with five iron ingots and a copper lining, or add the copper lining to a blast furnace. JEI shows both patterns.",
         "icon": "techreborn:iron_furnace",
@@ -114,6 +183,16 @@
     "quests": [
       {
         "id": "generator",
+        "reward": {
+          "item": "minecraft:flint",
+          "count": 3
+        },
+        "story": "When the generator started up, the cat moved in with the fletcher.",
+        "materials": {
+          "techreborn:iron_furnace": 1,
+          "techreborn:basic_machine_frame": 1,
+          "techreborn:red_cell_battery": 1
+        },
         "title": "Build a generator",
         "description": "Combine your iron furnace, a basic machine frame and a red cell battery. Find the frame and battery in JEI.",
         "icon": "techreborn:solid_fuel_generator",
@@ -123,6 +202,17 @@
       },
       {
         "id": "grinder",
+        "structure": "grinding",
+        "reward": {
+          "experience": 5
+        },
+        "story": "Sounds like a skeleton trying to chew gravel.",
+        "materials": {
+          "minecraft:flint": 3,
+          "minecraft:cobblestone": 2,
+          "techreborn:basic_machine_frame": 1,
+          "techreborn:electronic_circuit": 1
+        },
         "title": "Assemble a grinder",
         "description": "Craft a grinder using a basic machine frame, an electronic circuit, flint and cobblestone. Place it beside the generator.",
         "icon": "techreborn:grinder",
@@ -132,7 +222,16 @@
       },
       {
         "id": "first_batch",
-        "title": "Collect the first batch",
+        "structure": "grinding",
+        "reward": {
+          "experience": 5
+        },
+        "story": "Leaves a black thumbprint on every emerald in the till.",
+        "materials": {
+          "minecraft:coal": 1,
+          "techreborn:grinder": 1
+        },
+        "title": "Grind a batch of coal",
         "description": "Fuel the generator, feed a piece of coal into the powered grinder and collect coal dust. The journal checks for dust in your inventory.",
         "icon": "techreborn:coal_dust",
         "goal": {
@@ -149,11 +248,1364 @@
     "quests": [
       {
         "id": "charcoal",
+        "reward": {
+          "item": "minecraft:torch",
+          "count": 4
+        },
+        "story": "That birch spent its second night as four torches.",
+        "materials": {
+          "minecraft:oak_log": 1,
+          "minecraft:furnace": 1
+        },
         "title": "Fire a charcoal batch",
         "description": "Smelt a log in a furnace and collect the charcoal. It can fuel your workshop while you save coal for grinding.",
         "icon": "minecraft:charcoal",
         "goal": {
           "obtain": "minecraft:charcoal"
+        }
+      }
+    ]
+  },
+  {
+    "id": "machine_shop",
+    "title": "Machine Age",
+    "track": "main",
+    "requires": "first_batch",
+    "quests": [
+      {
+        "id": "press_frame",
+        "reward": {
+          "item": "minecraft:piston",
+          "count": 1,
+          "experience": 5
+        },
+        "story": "A sooty emerald props up the short corner.",
+        "materials": {
+          "techreborn:coal_dust": 4,
+          "techreborn:basic_machine_frame": 1,
+          "minecraft:copper_ingot": 4
+        },
+        "title": "Build a press frame",
+        "description": "Fit four copper ingots and four portions of Tech Reborn coal dust around a Tech Reborn basic machine frame. This frame fits Energized Power machines.",
+        "icon": "energizedpower:basic_machine_frame",
+        "goal": {
+          "craft": "energizedpower:crafting/basic_machine_frame"
+        }
+      },
+      {
+        "id": "metal_press",
+        "structure": "press",
+        "reward": {
+          "experience": 5
+        },
+        "story": "The iron golem saw what it did to the plate and took a step back.",
+        "materials": {
+          "energizedpower:iron_plate": 4,
+          "minecraft:piston": 1,
+          "minecraft:iron_ingot": 2,
+          "energizedpower:basic_machine_frame": 1,
+          "techreborn:electronic_circuit": 1
+        },
+        "title": "Assemble the metal press",
+        "description": "Fit the new frame with a piston, iron plates, two iron ingots and a Tech Reborn electronic circuit. Power the press with an Energized Power coal engine.",
+        "icon": "energizedpower:metal_press",
+        "goal": {
+          "craft": "energizedpower:crafting/metal_press"
+        }
+      },
+      {
+        "id": "pressed_gear",
+        "structure": "press",
+        "reward": {
+          "item": "minecraft:bricks",
+          "count": 2
+        },
+        "story": "The first one rolled under a double chest. This is the second.",
+        "materials": {
+          "energizedpower:iron_plate": 2,
+          "energizedpower:gear_press_mold": 1
+        },
+        "title": "Stamp an iron gear",
+        "description": "Use four clay balls in the press mold maker and fire the raw gear mold in a furnace. Fit the mold to the powered press, feed it two iron plates and collect the gear.",
+        "icon": "energizedpower:iron_gear",
+        "goal": {
+          "obtain": "energizedpower:iron_gear"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pneumatics",
+    "title": "Pneumatic Age",
+    "track": "main",
+    "requires": "pressed_gear",
+    "quests": [
+      {
+        "id": "alloy_kiln",
+        "reward": {
+          "experience": 5
+        },
+        "story": "From the village bell tower, you can see both chimneys now.",
+        "materials": {
+          "minecraft:bricks": 6,
+          "energizedpower:iron_gear": 1,
+          "techreborn:iron_furnace": 1,
+          "minecraft:copper_ingot": 1
+        },
+        "title": "Line an alloy furnace",
+        "description": "Surround a Tech Reborn iron furnace with six brick blocks, an Energized Power iron gear and a copper ingot. Keep the press running for the next gear.",
+        "icon": "redcraft:alloy_furnace",
+        "goal": {
+          "craft": "redcraft:alloy_furnace"
+        }
+      },
+      {
+        "id": "brass_batch",
+        "reward": {
+          "item": "minecraft:glass",
+          "count": 1
+        },
+        "story": "The piglin weighed it, sniffed it, and handed it back.",
+        "materials": {
+          "minecraft:copper_ingot": 3,
+          "techreborn:tin_ingot": 1
+        },
+        "title": "Cast a batch of brass",
+        "description": "Fuel the Blue Craft alloy furnace. Alloy three copper ingots with one tin ingot and take the brass.",
+        "icon": "redcraft:brass_ingot",
+        "goal": {
+          "obtain": "redcraft:brass_ingot"
+        }
+      },
+      {
+        "id": "air_tubes",
+        "structure": "transposer",
+        "reward": {
+          "experience": 5
+        },
+        "story": "The farmer asked for a glass section so he could watch his potatoes.",
+        "materials": {
+          "redcraft:brass_ingot": 2,
+          "minecraft:glass": 1
+        },
+        "title": "Make pneumatic tubes",
+        "description": "Place clear glass between two Blue Craft brass ingots in a row to make eight tubes.",
+        "icon": "redcraft:pneumatic_tube",
+        "goal": {
+          "craft": "redcraft:pneumatic_tube"
+        }
+      },
+      {
+        "id": "transposer",
+        "structure": "transposer",
+        "reward": {
+          "experience": 5
+        },
+        "story": "The first delivery was two sticks from that old oak.",
+        "materials": {
+          "minecraft:cobblestone": 4,
+          "redcraft:pneumatic_tube": 1,
+          "minecraft:oak_planks": 2,
+          "minecraft:piston": 1,
+          "energizedpower:iron_gear": 1
+        },
+        "title": "Build a transposer",
+        "description": "Use a pneumatic tube, a pressed iron gear, a piston, planks and cobblestone. Pulse the transposer with redstone to move items into a tube.",
+        "icon": "redcraft:transposer",
+        "goal": {
+          "craft": "redcraft:transposer"
+        }
+      }
+    ]
+  },
+  {
+    "id": "signal_work",
+    "title": "Signal workshop",
+    "track": "side",
+    "requires": "transposer",
+    "quests": [
+      {
+        "id": "signal_timer",
+        "reward": {
+          "item": "minecraft:redstone_lamp",
+          "count": 1
+        },
+        "story": "The fletcher sets his clock by the click from next door.",
+        "materials": {
+          "redcraft:stone_wafer": 4,
+          "redcraft:stone_anode": 2,
+          "redcraft:stone_pointer": 1,
+          "techreborn:electronic_circuit": 1,
+          "energizedpower:iron_gear": 1
+        },
+        "title": "Build a workshop timer",
+        "description": "Fit a Blue Craft stone pointer between an electronic circuit and a pressed iron gear. Use stone wafers for the corners and stone anodes on either side.",
+        "icon": "redcraft:timer",
+        "goal": {
+          "craft": "redcraft:timer"
+        }
+      },
+      {
+        "id": "lamp_trace",
+        "structure": "pulse",
+        "reward": {
+          "item": "minecraft:repeater",
+          "count": 2
+        },
+        "story": "One blink per cart. The farmer counts potatoes in the dark.",
+        "materials": {
+          "redcraft:timer": 1,
+          "minecraft:redstone_lamp": 1
+        },
+        "title": "Trace a lamp pulse",
+        "description": "Place your lamp beside a timer output. Aim at the lamp and press M to add a meter. When your meter group records power at the lamp, the trace is yours. Press Pause to inspect the pulse.",
+        "icon": "minecraft:redstone_lamp",
+        "goal": {
+          "meter_powered": "minecraft:redstone_lamp"
+        }
+      }
+    ]
+  },
+  {
+    "id": "automation",
+    "title": "Age of Automation",
+    "track": "main",
+    "requires": "transposer",
+    "quests": [
+      {
+        "id": "switchboard",
+        "structure": "switchboard",
+        "reward": {
+          "item": "minecraft:glass_pane",
+          "count": 4
+        },
+        "story": "The farmer labelled one switch POTATOES. Then he added two more.",
+        "materials": {
+          "redcraft:transposer": 1,
+          "minecraft:repeater": 2,
+          "techreborn:electronic_circuit": 1,
+          "energizedpower:copper_plate": 4
+        },
+        "title": "Wire the switchboard",
+        "description": "Fit a transposer between two repeaters. Seat the Tech Reborn circuit below it and brace the corners with copper plates.",
+        "icon": "xnet:controller",
+        "goal": {
+          "craft": "xnet:controller"
+        }
+      },
+      {
+        "id": "buffer_tank",
+        "structure": "switchboard",
+        "reward": {
+          "item": "minecraft:obsidian",
+          "count": 1
+        },
+        "story": "The first sight glass came from the brewer's back window.",
+        "materials": {
+          "minecraft:glass_pane": 4,
+          "redcraft:brass_ingot": 2,
+          "energizedpower:iron_gear": 1,
+          "techreborn:tin_ingot": 2
+        },
+        "title": "Buffer a fluid line",
+        "description": "Build a portable fluid tank with a pressed gear, four glass panes, two brass ingots and two tin ingots. XNet connectors of one color can route fluid between tanks.",
+        "icon": "alaindustrial:fluid_tank",
+        "goal": {
+          "craft": "alaindustrial:fluid_tank"
+        }
+      },
+      {
+        "id": "ore_smelter",
+        "structure": "smelter",
+        "reward": {
+          "item": "minecraft:quartz",
+          "count": 2
+        },
+        "story": "The ore hums loud enough to wake the bats in the roof.",
+        "materials": {
+          "deepresonance:resonating_plate": 2,
+          "energizedpower:iron_plate": 2,
+          "alaindustrial:fluid_tank": 1,
+          "minecraft:furnace": 1
+        },
+        "title": "Build an ore smelter",
+        "description": "Smelt resonating ore in a furnace for plates. Use two plates, a portable tank, two iron plates and a furnace for the smelter. Keep a lava tank at least a quarter full below the powered smelter and an empty tank above it.",
+        "icon": "deepresonance:smelter",
+        "goal": {
+          "craft": "deepresonance:smelter"
+        }
+      }
+    ]
+  },
+  {
+    "id": "industry",
+    "title": "Industrial Age",
+    "track": "main",
+    "requires": "ore_smelter",
+    "quests": [
+      {
+        "id": "crystal_grower",
+        "structure": "grower",
+        "reward": {
+          "experience": 5
+        },
+        "story": "Even the glassblower asked what kind of sand sings.",
+        "materials": {
+          "minecraft:glass": 2,
+          "minecraft:gold_ingot": 1,
+          "minecraft:quartz": 2,
+          "deepresonance:machine_frame": 1,
+          "minecraft:iron_ingot": 3
+        },
+        "title": "Assemble a crystallizer",
+        "description": "Fit a resonating machine frame between two quartz. Set gold between two glass blocks above it and line the base with iron.",
+        "icon": "deepresonance:crystallizer",
+        "goal": {
+          "craft": "deepresonance:crystallizer"
+        }
+      },
+      {
+        "id": "grown_crystal",
+        "structure": "grower",
+        "reward": {
+          "item": "minecraft:comparator",
+          "count": 1
+        },
+        "story": "The mason swears it rang before the pick touched it.",
+        "materials": {
+          "deepresonance:crystallizer": 1,
+          "deepresonance:tank": 1
+        },
+        "title": "Grow a resonating crystal",
+        "description": "Feed liquid from the ore smelter into a Deep Resonance tank beneath a powered crystallizer. Collect the crystal it grows. Cave crystals have their own grain.",
+        "icon": "deepresonance:resonating_crystal_generated",
+        "goal": {
+          "obtain": "deepresonance:resonating_crystal_generated"
+        }
+      },
+      {
+        "id": "crystal_power",
+        "structure": "generator",
+        "reward": {
+          "item": "minecraft:bucket",
+          "count": 1
+        },
+        "story": "The bell rope hangs still. Something downstairs is ringing.",
+        "materials": {
+          "minecraft:redstone_block": 2,
+          "minecraft:comparator": 1,
+          "minecraft:iron_ingot": 3,
+          "deepresonance:resonating_plate": 2,
+          "deepresonance:machine_frame": 1
+        },
+        "title": "Wire a crystal generator",
+        "description": "Build the generator controller around a resonating frame. Assemble it with a generator block, an energy collector and a nearby charged crystal to power the plant.",
+        "icon": "deepresonance:generator_controller",
+        "goal": {
+          "craft": "deepresonance:generator_controller"
+        }
+      },
+      {
+        "id": "oil_column",
+        "structure": "column",
+        "reward": {
+          "experience": 10
+        },
+        "story": "The chimney sweep came down smelling of lamp oil.",
+        "materials": {
+          "alaindustrial:fluid_tank": 1,
+          "redcraft:brass_ingot": 2,
+          "deepresonance:resonating_plate": 2,
+          "minecraft:iron_ingot": 3,
+          "techreborn:electronic_circuit": 1
+        },
+        "title": "Raise a distillation column",
+        "description": "One tank, two brass ingots, two resonating plates, three iron ingots and a circuit make three column sections. Stack all three, power the base and feed it crude oil.",
+        "icon": "alaindustrial:distillation_column",
+        "goal": {
+          "craft": "alaindustrial:distillation_column"
+        }
+      },
+      {
+        "id": "fuel_batch",
+        "structure": "column",
+        "reward": {
+          "item": "minecraft:ender_pearl",
+          "count": 1
+        },
+        "story": "Five buckets went up the ladder. One came down black.",
+        "materials": {
+          "alaindustrial:oil_bucket": 5,
+          "minecraft:bucket": 1,
+          "alaindustrial:distillation_column": 3
+        },
+        "title": "Draw the heavy fraction",
+        "description": "Distill five buckets of crude oil and collect a bucket of fuel oil from the heavy fraction. Save the diesel from the other outlet.",
+        "icon": "alaindustrial:fuel_oil_bucket",
+        "goal": {
+          "obtain": "alaindustrial:fuel_oil_bucket"
+        }
+      }
+    ]
+  },
+  {
+    "id": "atomic",
+    "title": "Atomic Age",
+    "track": "main",
+    "requires": "fuel_batch",
+    "quests": [
+      {
+        "id": "plant_router",
+        "structure": "router",
+        "reward": {
+          "item": "alaindustrial:machine_casing",
+          "count": 1
+        },
+        "story": "When the red line goes quiet, the blue line rings the bell.",
+        "materials": {
+          "xnet:controller": 1,
+          "xnet:advanced_connector_blue": 2,
+          "minecraft:comparator": 1,
+          "deepresonance:resonating_plate": 2,
+          "minecraft:ender_pearl": 1
+        },
+        "title": "Link the plant networks",
+        "description": "Fit a local controller into a router with two advanced blue connectors, a comparator, two resonating plates and an ender pearl. Routing cable links separate XNet networks.",
+        "icon": "xnet:router",
+        "goal": {
+          "craft": "xnet:router"
+        }
+      },
+      {
+        "id": "containment",
+        "structure": "reactor_shell",
+        "reward": {
+          "experience": 10
+        },
+        "story": "The mason left his initials on the outside this time.",
+        "materials": {
+          "alaindustrial:shielding_alloy_plate": 2,
+          "alaindustrial:machine_casing": 1,
+          "alaindustrial:tempered_iron_plate": 6
+        },
+        "title": "Plate the reactor wall",
+        "description": "Press shielding alloy plates. Fit two around a machine casing and cap both faces with tempered iron plates for eight reactor casings.",
+        "icon": "alaindustrial:reactor_casing",
+        "goal": {
+          "craft": "alaindustrial:reactor_casing"
+        }
+      },
+      {
+        "id": "reactor_controls",
+        "structure": "reactor_room",
+        "reward": {
+          "item": "deepresonance:radiation_monitor",
+          "count": 1
+        },
+        "story": "The lever has one label, in the foreman's neatest hand.",
+        "materials": {
+          "alaindustrial:reactor_circuit": 1,
+          "alaindustrial:control_rod_drive": 1,
+          "alaindustrial:advanced_machine_casing": 1,
+          "xnet:router": 1,
+          "alaindustrial:shielding_alloy_plate": 4,
+          "alaindustrial:shielding_alloy_reinforced_plate": 1
+        },
+        "title": "Fit the reactor controls",
+        "description": "Pair the reactor circuit and control rod drive with an advanced casing, a plant router, four shielding plates and a reinforced shielding plate. Use Ala's guide book to plan the reactor room.",
+        "icon": "alaindustrial:reactor_controller",
+        "goal": {
+          "craft": "alaindustrial:reactor_controller"
+        }
+      }
+    ]
+  },
+  {
+    "id": "pantry",
+    "title": "Village pantry",
+    "track": "side",
+    "requires": "wooden_pick",
+    "quests": [
+      {
+        "id": "pantry_drawer",
+        "title": "Fit the pantry drawer",
+        "story": "The baker keeps one drawer just for the good potatoes.",
+        "description": "Craft a full-depth single drawer with a wooden chest and six matching planks. Any stock wood recipe counts.",
+        "icon": "storagedrawers:oak_full_drawers_1",
+        "goal": {
+          "craft_any": [
+            "storagedrawers:acacia_full_drawers_1",
+            "storagedrawers:bamboo_full_drawers_1",
+            "storagedrawers:birch_full_drawers_1",
+            "storagedrawers:cherry_full_drawers_1",
+            "storagedrawers:crimson_full_drawers_1",
+            "storagedrawers:dark_oak_full_drawers_1",
+            "storagedrawers:jungle_full_drawers_1",
+            "storagedrawers:mangrove_full_drawers_1",
+            "storagedrawers:oak_full_drawers_1",
+            "storagedrawers:pale_oak_full_drawers_1",
+            "storagedrawers:spruce_full_drawers_1",
+            "storagedrawers:warped_full_drawers_1"
+          ]
+        },
+        "materials": {
+          "minecraft:oak_planks": 6,
+          "minecraft:chest": 1
+        },
+        "reward": {
+          "item": "minecraft:stick",
+          "count": 2
+        }
+      },
+      {
+        "id": "cutting_board",
+        "title": "Set the chopping board",
+        "story": "Three knife marks for supper. Four when the smith stays late.",
+        "description": "Make a cutting board with four planks and two sticks. Place it on the kitchen counter.",
+        "icon": "farmersdelight:cutting_board",
+        "goal": {
+          "craft": "farmersdelight:cutting_board"
+        },
+        "materials": {
+          "minecraft:oak_planks": 4,
+          "minecraft:stick": 2
+        },
+        "reward": {
+          "item": "farmersdelight:cabbage",
+          "count": 1
+        }
+      },
+      {
+        "id": "cabbage_leaves",
+        "title": "Put up the greens",
+        "story": "The outside leaves go to the rabbits. Usually.",
+        "description": "Place a cabbage on the board and cut it with a knife. Pick up a cabbage leaf for the soup pot.",
+        "icon": "farmersdelight:cabbage_leaf",
+        "goal": {
+          "obtain": "farmersdelight:cabbage_leaf"
+        },
+        "materials": {
+          "farmersdelight:cutting_board": 1,
+          "farmersdelight:flint_knife": 1,
+          "farmersdelight:cabbage": 1
+        },
+        "reward": {
+          "item": "minecraft:bowl",
+          "count": 2
+        }
+      }
+    ]
+  },
+  {
+    "id": "village_kitchen",
+    "title": "Village kitchen",
+    "track": "side",
+    "requires": "copper_pick",
+    "quests": [
+      {
+        "id": "kitchen_stove",
+        "title": "Brick in the stove",
+        "story": "That loose brick is where the baker hides the salt.",
+        "description": "Set a furnace in a surround of four brick blocks with a campfire below it and three iron ingots across the top.",
+        "icon": "farmersdelight:stove",
+        "goal": {
+          "craft": "farmersdelight:stove"
+        },
+        "materials": {
+          "minecraft:bricks": 4,
+          "minecraft:furnace": 1,
+          "minecraft:campfire": 1,
+          "minecraft:iron_ingot": 3
+        },
+        "reward": {
+          "item": "minecraft:brick",
+          "count": 2
+        },
+        "structure": "soup_stove"
+      },
+      {
+        "id": "lined_pot",
+        "title": "Line the soup pot",
+        "story": "The coppersmith was paid in stew for a week.",
+        "description": "Give the iron pot a copper base. Use two bricks for the handles, a wooden shovel for stirring and a water bucket in the middle.",
+        "icon": "farmersdelight:cooking_pot",
+        "goal": {
+          "craft": "farmersdelight:cooking_pot"
+        },
+        "materials": {
+          "minecraft:iron_ingot": 4,
+          "minecraft:copper_ingot": 1,
+          "minecraft:brick": 2,
+          "minecraft:wooden_shovel": 1,
+          "minecraft:water_bucket": 1
+        },
+        "reward": {
+          "item": "minecraft:beetroot",
+          "count": 1
+        },
+        "structure": "soup_stove"
+      },
+      {
+        "id": "village_soup",
+        "title": "Serve the noon pot",
+        "story": "You can hear the bowls come out before the bell rings.",
+        "description": "Set the pot over a lit stove. Cook a carrot, a potato, a beetroot and a cabbage leaf. Collect the vegetable soup in a bowl.",
+        "icon": "farmersdelight:vegetable_soup",
+        "goal": {
+          "obtain": "farmersdelight:vegetable_soup"
+        },
+        "materials": {
+          "farmersdelight:cooking_pot": 1,
+          "minecraft:carrot": 1,
+          "minecraft:potato": 1,
+          "minecraft:beetroot": 1,
+          "farmersdelight:cabbage_leaf": 1,
+          "minecraft:bowl": 1
+        },
+        "reward": {
+          "experience": 10
+        },
+        "structure": "soup_stove"
+      }
+    ]
+  },
+  {
+    "id": "freight",
+    "title": "Freight yard",
+    "track": "side",
+    "requires": "switchboard",
+    "quests": [
+      {
+        "id": "freight_crossing",
+        "title": "Signal the crossing",
+        "story": "The porter can tell which cart is coming by the click.",
+        "description": "Fit a Blue Craft timer between two pressed iron plates. Add a copper rail above and below. Redstone switches the crossing between its two straight routes.",
+        "icon": "copperrails:rail_crossing",
+        "goal": {
+          "craft": "copperrails:rail_crossing"
+        },
+        "materials": {
+          "copperrails:copper_rail": 2,
+          "redcraft:timer": 1,
+          "energizedpower:iron_plate": 2
+        },
+        "reward": {
+          "item": "copperrails:copper_rail",
+          "count": 6
+        },
+        "structure": "power_siding"
+      },
+      {
+        "id": "battery_wagon",
+        "title": "Fit the battery wagon",
+        "story": "The mine got its first light on four little wheels.",
+        "description": "Fit an Energized Power battery box to a minecart. Park the wagon in front of a powered minecart charger.",
+        "icon": "energizedpower:battery_box_minecart",
+        "goal": {
+          "craft": "energizedpower:crafting/battery_box_minecart"
+        },
+        "materials": {
+          "energizedpower:battery_box": 1,
+          "minecraft:minecart": 1
+        },
+        "reward": {
+          "item": "minecraft:powered_rail",
+          "count": 2
+        },
+        "structure": "power_siding"
+      },
+      {
+        "id": "power_receipt",
+        "title": "Sign for a live delivery",
+        "story": "Someone chalked FULL on the wagon. The foreman checks anyway.",
+        "description": "Send the charged wagon past the crossing to a basic minecart uncharger facing the track. Use the uncharger with an empty main hand while its buffer holds energy.",
+        "icon": "energizedpower:minecart_uncharger",
+        "goal": {
+          "inspect_workshop": "energizedpower:minecart_uncharger"
+        },
+        "materials": {
+          "energizedpower:battery_box_minecart": 1,
+          "energizedpower:minecart_charger": 1,
+          "energizedpower:minecart_uncharger": 1
+        },
+        "reward": {
+          "item": "minecraft:comparator",
+          "count": 1
+        },
+        "structure": "power_siding"
+      },
+      {
+        "id": "drawer_controller",
+        "title": "Wire the goods shed",
+        "story": "The storekeeper still keeps a tally behind his ear.",
+        "description": "Fit a full-depth drawer between brass and a blue XNet connector. Mount a comparator above and a pressed gear below. Connect the controller to the receiving chest through XNet.",
+        "icon": "storagedrawers:controller",
+        "goal": {
+          "craft": "storagedrawers:controller"
+        },
+        "materials": {
+          "storagedrawers:oak_full_drawers_1": 1,
+          "redcraft:brass_ingot": 1,
+          "xnet:connector_blue": 1,
+          "minecraft:comparator": 1,
+          "energizedpower:iron_gear": 1
+        },
+        "reward": {
+          "item": "minecraft:hopper",
+          "count": 1
+        },
+        "structure": "goods_shed"
+      },
+      {
+        "id": "copper_receipt",
+        "title": "Count the copper home",
+        "story": "Eight ingots on the board, eight strokes in the book.",
+        "description": "Unload copper from a chest minecart into the receiving chest. Route it to the drawer controller. Use the controller with an empty main hand when its drawers hold at least eight copper ingots.",
+        "icon": "minecraft:copper_ingot",
+        "goal": {
+          "inspect_workshop": "storagedrawers:controller"
+        },
+        "materials": {
+          "minecraft:chest_minecart": 1,
+          "minecraft:hopper": 1,
+          "storagedrawers:controller": 1,
+          "minecraft:copper_ingot": 8
+        },
+        "reward": {
+          "experience": 15
+        },
+        "structure": "goods_shed"
+      },
+      {
+        "id": "freight_overflow",
+        "title": "Fit the overflow outlet",
+        "story": "The foreman wrote KEEP on the copper drawer. Twice.",
+        "description": "Combine the three cans with a blue XNet connector. Filter the inlet. You can retrieve recent items from the outlet, but drained fluid and energy are gone.",
+        "icon": "trashcans:ultimate_trash_can",
+        "goal": {"craft": "trashcans:ultimate_trash_can"},
+        "materials": {
+          "trashcans:item_trash_can": 1,
+          "trashcans:energy_trash_can": 1,
+          "trashcans:liquid_trash_can": 1,
+          "xnet:connector_blue": 1
+        },
+        "reward": {"item": "minecraft:comparator", "count": 1}
+      }
+    ]
+  },
+  {
+    "id": "echoes",
+    "title": "Echoes",
+    "track": "side",
+    "requires": "transposer",
+    "quests": [
+      {
+        "id": "witness_lens",
+        "title": "Grind the witness lens",
+        "story": "There is a thumbprint on the far side of the glass.",
+        "description": "Fit a spyglass with brass, tinted glass and amethyst. Crouch and use the lens to open your field notes. For the dispatch plate, start at the timber ore lift.",
+        "icon": "afterhours_relics:witness_lens",
+        "goal": {
+          "craft": "afterhours_relics:witness_lens"
+        },
+        "materials": {
+          "redcraft:brass_ingot": 2,
+          "minecraft:spyglass": 1,
+          "minecraft:tinted_glass": 1,
+          "minecraft:amethyst_shard": 1
+        },
+        "reward": {
+          "item": "minecraft:redstone",
+          "count": 2
+        }
+      },
+      {
+        "id": "read_hoist",
+        "title": "Watch the last delivery",
+        "story": "The shift bell is gone. Someone still ducks at the sound.",
+        "description": "Aim into the lift and hold right-click for three seconds. Release when the camera draws back. Follow the ore and the last spark. Escape or switching items ends the memory early.",
+        "icon": "minecraft:raw_iron",
+        "goal": {
+          "witnessed": "afterhours_relics:archive_relay"
+        },
+        "materials": {
+          "afterhours_relics:witness_lens": 1
+        },
+        "reward": {
+          "item": "energizedpower:iron_plate",
+          "count": 1
+        }
+      },
+      {
+        "id": "record_dispatch",
+        "title": "Etch the return stroke",
+        "story": "The scratch ends exactly where the next one begins.",
+        "description": "Start the old dispatch box empty-handed. Restore a return pulse after ore reaches the landing. Stop and restart it for a fresh load. Use a blank glass plate on the working box.",
+        "icon": "afterhours_relics:sequence_plate",
+        "goal": {
+          "obtain": "afterhours_relics:sequence_plate"
+        },
+        "materials": {
+          "afterhours_relics:blank_plate": 1,
+          "minecraft:raw_iron": 1,
+          "minecraft:redstone": 1
+        },
+        "reward": {
+          "item": "minecraft:copper_bulb",
+          "count": 1
+        }
+      },
+      {
+        "id": "bind_dispatch",
+        "title": "Put the plate to work",
+        "story": "The old foreman would have wanted his bulb back.",
+        "description": "At home, touch a copper bulb with the etched plate. The clicked side sends and the opposite side receives. Put a machine at the front and use the relay empty-handed to begin.",
+        "icon": "minecraft:copper_bulb",
+        "goal": {
+          "bound": "afterhours_relics:sequence_relay"
+        },
+        "materials": {
+          "afterhours_relics:sequence_plate": 1,
+          "minecraft:copper_bulb": 1
+        },
+        "reward": {
+          "experience": 15
+        },
+        "structure": "dispatch_bench"
+      },
+      {
+        "id": "take_rubbing",
+        "title": "Take an impression",
+        "story": "The paper catches on a nick in the stone.",
+        "description": "Finish a memory, then use paper on its witness stone or on the ore lift’s dispatch box. Hang the rubbing in an item frame.",
+        "icon": "afterhours_relics:site_rubbing",
+        "goal": {"obtain": "afterhours_relics:site_rubbing"},
+        "materials": {"minecraft:paper": 1, "afterhours_relics:witness_lens": 1},
+        "reward": {"item": "minecraft:item_frame", "count": 2}
+      },
+      {
+        "id": "last_leaf",
+        "title": "Read the last leaf",
+        "story": "Two pencil lines cross on the back page.",
+        "description": "Witness all 25 sites. Follow the new bearing in your field notes, watch what the lens reveals, and open the keeper’s gift.",
+        "icon": "minecraft:compass",
+        "goal": {"opened_folio": "minecraft:ender_chest"},
+        "materials": {"afterhours_relics:witness_lens": 1},
+        "reward": {"item": "minecraft:glow_item_frame", "count": 4}
+      }
+    ]
+  },
+  {
+    "id": "starfield",
+    "title": "Age of the Void",
+    "track": "main",
+    "requires": "reactor_controls",
+    "quests": [
+      {
+        "id": "bedrock_bore",
+        "title": "Build the Bedrock Borer",
+        "story": "The mason left his last layer unmarked.",
+        "description": "Fit the auger, two bore collars and reactor drive. Bring a crossing rig, survey sight and diamond pick before you drill.",
+        "icon": "hexagens:bedrock_borer",
+        "goal": {
+          "craft": "hexagens:bedrock_borer"
+        },
+        "materials": {
+          "hexagens:bore_collar": 2,
+          "alaindustrial:reactor_circuit": 1,
+          "deepresonance:resonating_plate": 2,
+          "hexagens:regulator": 1,
+          "minecraft:netherite_pickaxe": 1
+        },
+        "reward": {
+          "item": "minecraft:torch",
+          "count": 8
+        }
+      },
+      {
+        "id": "first_crossing",
+        "title": "Step below bedrock",
+        "story": "The stars are under your boots.",
+        "description": "Center the Borer on bottom-layer bedrock in a flat 3×3 floor. Leave two blocks of headroom. After 32 seconds, step inside the gold rim to reach the Voidstone landing.",
+        "icon": "hexagens:survey_sight",
+        "goal": {
+          "travel": "hexagens:void"
+        },
+        "materials": {
+          "hexagens:bedrock_borer": 1
+        },
+        "reward": {
+          "experience": 30
+        }
+      },
+      {
+        "id": "infinity_seam",
+        "title": "Harvest an Infinity Crystal",
+        "story": "Four colors of starlight fit inside the fracture.",
+        "description": "Cross to an island and mine Infinity Ore with a diamond pick to free a crystal. Silk Touch keeps the ore intact. Smelt its host stone for a block as tough as obsidian.",
+        "icon": "hexagens:infinity_shard",
+        "goal": {
+          "obtain": "hexagens:infinity_shard"
+        },
+        "materials": {
+          "minecraft:diamond_pickaxe": 1,
+          "hexagens:survey_sight": 1,
+          "hexagens:crossing_rig": 1
+        },
+        "reward": {
+          "item": "techreborn:electronic_circuit",
+          "count": 2
+        }
+      },
+      {
+        "id": "vector_drive",
+        "title": "Wind the Vector drive",
+        "story": "For the first time the plumb line has nothing to say.",
+        "description": "Make the Vector Hex at the workbench. Fit it to an equipped Arc Mantle with right-click in the bench. Charge at the rack, enable it on the Hex Wheel and double-jump.",
+        "icon": "hexagens:vector_hex",
+        "goal": {
+          "obtain": "hexagens:vector_hex"
+        },
+        "materials": {
+          "hexagens:hex_cell": 1,
+          "techreborn:electronic_circuit": 1,
+          "minecraft:elytra": 1,
+          "hexagens:infinity_shard": 2
+        },
+        "reward": {
+          "experience": 75
+        }
+      }
+    ]
+  },
+  {
+    "id": "hexcraft",
+    "title": "Suit workshop",
+    "track": "side",
+    "requires": "switchboard",
+    "quests": [
+      {
+        "id": "hex_workbench",
+        "title": "Set the Hex Workbench",
+        "story": "One end carries a vise. The other still has room for your elbows.",
+        "description": "Craft one bench kit. Face any compass direction and place it with a free space on your right. Both ends open the same designs.",
+        "icon": "hexagens:hex_workbench",
+        "goal": {
+          "craft": "hexagens:hex_workbench"
+        },
+        "materials": {
+          "energizedpower:iron_plate": 2,
+          "minecraft:crafting_table": 1,
+          "redcraft:brass_ingot": 2,
+          "techreborn:electronic_circuit": 1,
+          "minecraft:iron_bars": 2
+        },
+        "reward": {
+          "item": "minecraft:amethyst_shard",
+          "count": 2
+        },
+        "structure": "hex_workbench"
+      },
+      {
+        "id": "arc_frame",
+        "title": "Fit the Arc Mantle",
+        "story": "The last rivet sits just clear of your shoulder.",
+        "description": "Build the mantle around a diamond chestplate. The visor, greaves and treads use the same frame with their matching diamond piece.",
+        "icon": "hexagens:arc_mantle",
+        "goal": {
+          "craft": "hexagens:arc_mantle"
+        },
+        "materials": {
+          "energizedpower:iron_plate": 2,
+          "redcraft:brass_ingot": 2,
+          "hexagens:regulator": 1,
+          "hexagens:hex_cell": 1,
+          "minecraft:diamond_chestplate": 1
+        },
+        "reward": {
+          "item": "minecraft:lead",
+          "count": 1
+        }
+      },
+      {
+        "id": "tether_hex",
+        "title": "Wind a tether",
+        "story": "There is a ladder somewhere in this shaft. This will do.",
+        "description": "At the bench left-click Tether to make it. Wear the mantle and right-click the design to fit it. Fit two utility Hexes per piece and remove them here the same way.",
+        "icon": "hexagens:tether_hex",
+        "goal": {
+          "obtain": "hexagens:tether_hex"
+        },
+        "materials": {
+          "hexagens:hex_cell": 1,
+          "techreborn:electronic_circuit": 1,
+          "minecraft:lead": 1
+        },
+        "reward": {
+          "item": "energizedpower:copper_plate",
+          "count": 2
+        }
+      },
+      {
+        "id": "charging_rack",
+        "title": "Charge the suit",
+        "story": "The copper contacts have polished spots where the gloves rest.",
+        "description": "Use a powered rack to charge worn armor. For hands-free charging, craft the rack into a Hex Charging Station, wire it from any side and stand on its brass contacts. Hold V to toggle Tether, then aim at rock and press the burst key.",
+        "icon": "hexagens:charging_rack",
+        "goal": {
+          "craft": "hexagens:charging_rack"
+        },
+        "materials": {
+          "energizedpower:copper_plate": 2,
+          "energizedpower:iron_plate": 2,
+          "hexagens:regulator": 1,
+          "minecraft:iron_bars": 3
+        },
+        "reward": {
+          "experience": 20
+        }
+      }
+    ]
+  },
+  {
+    "id": "infinitum",
+    "title": "Infinitum forge",
+    "track": "side",
+    "requires": "infinity_seam",
+    "quests": [
+      {
+        "id": "star_dust",
+        "title": "Grind the crystal",
+        "story": "The mortar shines long after the dust is gone.",
+        "description": "Feed one Infinity Crystal through a Tech Reborn grinder. Each crystal yields two pinches of Infinity Dust.",
+        "icon": "hexagens:infinity_dust",
+        "goal": {
+          "obtain": "hexagens:infinity_dust"
+        },
+        "materials": {
+          "hexagens:infinity_shard": 1
+        },
+        "reward": {
+          "item": "techreborn:tungstensteel_ingot",
+          "count": 1
+        }
+      },
+      {
+        "id": "infinitum",
+        "title": "Pour Infinitum",
+        "story": "The ingot rings twice on the anvil.",
+        "description": "Alloy one measure of Infinity Dust with a tungstensteel ingot in a Tech Reborn alloy smelter.",
+        "icon": "hexagens:infinitum_ingot",
+        "goal": {
+          "obtain": "hexagens:infinitum_ingot"
+        },
+        "materials": {
+          "hexagens:infinity_dust": 1,
+          "techreborn:tungstensteel_ingot": 1
+        },
+        "reward": {
+          "item": "energizedpower:copper_plate",
+          "count": 2
+        }
+      },
+      {
+        "id": "spare_charge",
+        "title": "Pack a reserve",
+        "story": "Deep underground, the last light is the one you packed.",
+        "description": "Insert the battery into a powered floor station. Take it out with an empty hand. A full battery in your inventory powers worn Hexagens after their cells run dry.",
+        "icon": "hexagens:infinity_battery",
+        "goal": {
+          "craft": "hexagens:infinity_battery"
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 4,
+          "energizedpower:copper_plate": 2,
+          "hexagens:high_capacity_cell": 2,
+          "hexagens:infinity_shard": 1
+        },
+        "reward": {
+          "item": "hexagens:hex_cell",
+          "count": 1
+        }
+      },
+      {
+        "id": "first_infinity_tool",
+        "title": "Temper a working edge",
+        "story": "Under the grindstone, a line of stars.",
+        "description": "Fit any one of the six Infinity tools or weapons. Charge it at a powered rack. The sword draws 4 E/t while energized. The bow marks its targets.",
+        "icon": "hexagens:infinity_pickaxe",
+        "goal": {
+          "craft_any": [
+            "hexagens:infinity_pickaxe",
+            "hexagens:infinity_axe",
+            "hexagens:infinity_shovel",
+            "hexagens:infinity_hoe",
+            "hexagens:infinity_sword",
+            "hexagens:infinity_bow"
+          ]
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 1,
+          "hexagens:infinity_shard": 2,
+          "hexagens:hex_cell": 1,
+          "minecraft:netherite_pickaxe": 1
+        },
+        "reward": {
+          "item": "hexagens:infinity_dust",
+          "count": 2
+        }
+      },
+      {
+        "id": "counterweight",
+        "title": "Assemble the Phase Cutter",
+        "story": "The pick throws sparks. The spade stays cold.",
+        "description": "Fit the four finished harvesting tools to one shaft. Hold the tool-wheel key and release over a mode. The working edge lights up. Match it to the block to cut six times faster for 24 E.",
+        "icon": "hexagens:counterweight",
+        "goal": {
+          "craft": "hexagens:counterweight"
+        },
+        "materials": {
+          "hexagens:infinity_pickaxe": 1,
+          "hexagens:infinity_axe": 1,
+          "hexagens:infinity_shovel": 1,
+          "hexagens:infinity_hoe": 1,
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:high_output_regulator": 1
+        },
+        "reward": {
+          "experience": 100
+        }
+      },
+      {
+        "id": "gap_rail",
+        "after": [
+          "infinitum"
+        ],
+        "title": "Bridge the gap",
+        "story": "The track ends at the lip. Its hum carries across.",
+        "description": "Craft two Gap Rail terminals. Face down a level track and use a terminal on the rail. Pair the frames with a Survey Sight. Feed E into either frame. A redstone pulse at either foot queues a departure from that end.",
+        "icon": "hexagens:gap_rail",
+        "goal": {
+          "craft": "hexagens:gap_rail"
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:regulator": 1,
+          "deepresonance:resonating_plate": 2,
+          "techreborn:electronic_circuit": 1,
+          "copperrails:copper_rail": 2
+        },
+        "structure": "gap_rail",
+        "reward": {
+          "item": "minecraft:minecart",
+          "count": 1
+        }
+      },
+      {
+        "id": "infinitum_cart",
+        "after": [
+          "gap_rail"
+        ],
+        "title": "Roll across the stars",
+        "story": "The chicken arrives on the next island, still sitting in its cart.",
+        "description": "Place an Infinitum Transfer Cart on rails to ride it. Use the cart item on an existing wagon to fit its chassis under the load. Park it inside the sending frame. Each trip costs 8,000 E plus 32 E per block of span. Leave a straight exit rail and room for every rider.",
+        "icon": "hexagens:infinitum_cart",
+        "goal": {
+          "craft": "hexagens:infinitum_cart"
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "energizedpower:copper_plate": 2,
+          "minecraft:minecart": 1,
+          "hexagens:hex_cell": 1
+        },
+        "reward": {
+          "item": "copperrails:copper_rail",
+          "count": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "end_game",
+    "title": "End Game",
+    "track": "main",
+    "requires": "vector_drive",
+    "materialSources": {
+      "hexagens:infinitum_ingot": "Alloy 1 Infinity Dust with 1 Tungstensteel Ingot in a Tech Reborn Alloy Smelter.",
+      "minecraft:flint": "Break gravel without Silk Touch, or feed gravel through an Energized Power Pulverizer.",
+      "hexagens:refined_voidstone": "Mine Voidstone on a Void island with a diamond pickaxe or better, then smelt it in a furnace.",
+      "minecraft:goat_horn": "Dodge a horned goat as it rams stone in the Overworld. Any horn will work.",
+      "hexagens:infinity_shard": "Mine Infinity Ore on a Void island with a diamond pickaxe or better. Leave Silk Touch at home.",
+      "minecraft:nautilus_shell": "Fish in open water for a Nautilus Shell. It comes from the treasure catch.",
+      "hexagens:infinity_dust": "Grind 1 Infinity Crystal in a Tech Reborn Grinder for 2 dust.",
+      "hexagens:angler_lure": "Draw a Void Angler over an island before you kill it. It drops one cyan lure from beneath its jaw.",
+      "hexagens:wyrm_heart": "Deal damage to the Void Wyrm and stay within 96 blocks when it falls. Each hunter who does so earns a Heart.",
+      "hexagens:regulator": "Craft a Regulator with 2 brass ingots, 2 Energized Power copper plates and 1 Tech Reborn electronic circuit.",
+      "deepresonance:energy_collector": "Place one Energy Collector on top of the Generator Parts. Fit a Generator Controller against the parts and give it a redstone signal.",
+      "hexagens:hollow_scute": "Defeat Old Flint with the Fault Hammer summon. Land a hit and stay within 96 blocks when it falls.",
+      "hexagens:forked_tine": "Defeat the Rift Hart with the Tine Whistle summon. Land a hit and stay within 96 blocks when it falls.",
+      "hexagens:infinity_pearl": "Defeat Evercoil with the Seam Bait summon. Land a hit and stay within 96 blocks when it falls."
+    },
+    "quests": [
+      {
+        "id": "hunt_old_flint",
+        "title": "Wake Old Flint",
+        "story": "One slab blinked. The miner put down his pick.",
+        "description": "Make a Fault Hammer at the Hex Workbench. Strike voidstone in The Void to summon Old Flint. Watch which feet it plants before it rolls.",
+        "icon": "hexagens:hollow_scute",
+        "after": [
+          "vector_drive"
+        ],
+        "goal": {
+          "hunt": "hexagens:old_flint"
+        },
+        "summon": "hexagens:fault_hammer",
+        "materials": {
+          "hexagens:infinitum_ingot": 1,
+          "minecraft:flint": 3,
+          "hexagens:refined_voidstone": 2
+        },
+        "reward": {
+          "item": "minecraft:golden_carrot",
+          "count": 2
+        }
+      },
+      {
+        "id": "hunt_rift_hart",
+        "title": "Call the Rift Hart",
+        "story": "Two purple eyes. A different hill between the tines.",
+        "description": "Make a Tine Whistle at the Hex Workbench and use it on voidstone. Watch the opening between the antlers to read its next charge.",
+        "icon": "hexagens:forked_tine",
+        "after": [
+          "vector_drive"
+        ],
+        "goal": {
+          "hunt": "hexagens:rift_hart"
+        },
+        "summon": "hexagens:tine_whistle",
+        "materials": {
+          "hexagens:infinitum_ingot": 1,
+          "minecraft:goat_horn": 1,
+          "hexagens:infinity_shard": 2
+        },
+        "reward": {
+          "item": "minecraft:spectral_arrow",
+          "count": 8
+        }
+      },
+      {
+        "id": "hunt_evercoil",
+        "title": "Draw up Evercoil",
+        "story": "Something below took the bait. The line went slack.",
+        "description": "Make Seam Bait at the Hex Workbench. Use it on voidstone near a clear island edge. Hit the arms as they settle after a sweep.",
+        "icon": "hexagens:infinity_pearl",
+        "after": [
+          "vector_drive"
+        ],
+        "goal": {
+          "hunt": "hexagens:evercoil"
+        },
+        "summon": "hexagens:seam_bait",
+        "materials": {
+          "hexagens:infinitum_ingot": 1,
+          "minecraft:nautilus_shell": 1,
+          "hexagens:infinity_dust": 2,
+          "hexagens:angler_lure": 1
+        },
+        "reward": {
+          "item": "hexagens:infinity_dust",
+          "count": 2
+        }
+      },
+      {
+        "id": "assemble_caller",
+        "title": "Hang the pearl",
+        "story": "The pearl rings before it touches the shell.",
+        "description": "At the Hex Workbench, fit the three trophies into an Infinitum frame. One Wyrm Caller summons one dragon.",
+        "icon": "hexagens:wyrm_caller",
+        "after": [
+          "hunt_old_flint",
+          "hunt_rift_hart",
+          "hunt_evercoil"
+        ],
+        "goal": {
+          "bench_assemble": "hexagens:wyrm_caller"
+        },
+        "summon": "hexagens:wyrm_caller",
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:hollow_scute": 1,
+          "hexagens:forked_tine": 1,
+          "hexagens:infinity_pearl": 1
+        },
+        "reward": {
+          "item": "minecraft:golden_apple",
+          "count": 2
+        }
+      },
+      {
+        "id": "hunt_void_wyrm",
+        "after": ["hunt_old_flint", "hunt_rift_hart", "hunt_evercoil"],
+        "title": "Bring down the Wyrm",
+        "story": "Four claw marks on a ledge no map remembers.",
+        "description": "Ring the Wyrm Caller on open voidstone near an island edge. The dragon climbs up. Read the wing joints, moving tail and light in its throat.",
+        "icon": "hexagens:wyrm_heart",
+        "goal": {
+          "hunt": "hexagens:void_wyrm"
+        },
+        "summon": "hexagens:wyrm_caller",
+        "materials": {
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:hollow_scute": 1,
+          "hexagens:forked_tine": 1,
+          "hexagens:infinity_pearl": 1
+        },
+        "reward": {
+          "experience": 350
+        }
+      },
+      {
+        "id": "crystal_current",
+        "after": [
+          "vector_drive"
+        ],
+        "title": "Mount an Infinity Crystal",
+        "story": "Two lamps shine where the old crystal lit one.",
+        "description": "Crouch-use a whole Infinity Crystal on a clear side of a Deep Resonance Energy Collector. Its generator can draw 512 E/t from the crystal, twice the output of a perfect grown crystal.",
+        "icon": "hexagens:infinity_shard",
+        "goal": {
+          "discharge": "deepresonance:energy_collector"
+        },
+        "materials": {
+          "deepresonance:energy_collector": 1,
+          "hexagens:infinity_shard": 1
+        },
+        "reward": {
+          "experience": 100
+        }
+      },
+      {
+        "id": "wyrmheart_crucible",
+        "after": [
+          "hunt_void_wyrm"
+        ],
+        "title": "Set the Heart beating",
+        "story": "A streak of violet crosses the stone. The Heart answers with another.",
+        "description": "Build the Wyrmheart Crucible at the Hex Workbench. Leave two blocks of height in The Void and place raw Voidstone against the side of its base. Each ore costs 8,640,000,000 E. At 120,000 E/t it takes one hour. A smaller supply takes longer. Use an empty hand to check progress.",
+        "icon": "hexagens:wyrmheart_crucible",
+        "goal": {
+          "bench_assemble": "hexagens:wyrmheart_crucible"
+        },
+        "materials": {
+          "hexagens:wyrm_heart": 1,
+          "hexagens:infinity_shard": 1,
+          "hexagens:infinitum_ingot": 4,
+          "hexagens:regulator": 1
+        },
+        "reward": {
+          "item": "hexagens:voidstone",
+          "count": 4
         }
       }
     ]

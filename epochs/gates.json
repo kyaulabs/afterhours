@@ -1,0 +1,318 @@
+{
+  "wooden_pick": [
+    "minecraft:stone_pickaxe",
+    "minecraft:stone_shovel",
+    "minecraft:stone_axe",
+    "minecraft:stone_hoe",
+    "minecraft:stone_sword",
+    "minecraft:stone_spear",
+    "farmersdelight:flint_knife",
+    "farmersdelight:cutting_board"
+  ],
+  "stone_pick": [
+    "minecraft:furnace"
+  ],
+  "kiln": [
+    "minecraft:copper_pickaxe",
+    "minecraft:copper_shovel",
+    "minecraft:copper_axe",
+    "minecraft:copper_hoe",
+    "minecraft:copper_sword",
+    "minecraft:copper_spear",
+    "minecraft:copper_helmet",
+    "minecraft:copper_chestplate",
+    "minecraft:copper_leggings",
+    "minecraft:copper_boots",
+    "copperrails:*",
+    "storagedrawers:copper_storage_upgrade"
+  ],
+  "copper_pick": [
+    "minecraft:iron_pickaxe",
+    "minecraft:iron_shovel",
+    "minecraft:iron_axe",
+    "minecraft:iron_hoe",
+    "minecraft:iron_sword",
+    "minecraft:iron_spear",
+    "minecraft:iron_helmet",
+    "minecraft:iron_chestplate",
+    "minecraft:iron_leggings",
+    "minecraft:iron_boots",
+    "farmersdelight:iron_knife",
+    "farmersdelight:skillet",
+    "farmersdelight:cooking_pot",
+    "farmersdelight:stove",
+    "storagedrawers:iron_storage_upgrade"
+  ],
+  "iron_pick": [
+    "trashcans:item_trash_can",
+    "minecraft:golden_pickaxe",
+    "minecraft:golden_shovel",
+    "minecraft:golden_axe",
+    "minecraft:golden_hoe",
+    "minecraft:golden_sword",
+    "minecraft:golden_spear",
+    "minecraft:diamond_pickaxe",
+    "minecraft:diamond_shovel",
+    "minecraft:diamond_axe",
+    "minecraft:diamond_hoe",
+    "minecraft:diamond_sword",
+    "minecraft:diamond_spear",
+    "minecraft:netherite_pickaxe",
+    "minecraft:netherite_shovel",
+    "minecraft:netherite_axe",
+    "minecraft:netherite_hoe",
+    "minecraft:netherite_sword",
+    "minecraft:netherite_spear",
+    "techreborn:iron_furnace",
+    "techreborn:basic_machine_frame",
+    "techreborn:refined_iron_ingot",
+    "techreborn:copper_cable",
+    "techreborn:insulated_copper_cable",
+    "techreborn:rubber",
+    "techreborn:sap",
+    "techreborn:treetap",
+    "techreborn:lead_ingot",
+    "techreborn:red_cell_battery",
+    "techreborn:electronic_circuit",
+    "minecraft:golden_helmet",
+    "minecraft:golden_chestplate",
+    "minecraft:golden_leggings",
+    "minecraft:golden_boots",
+    "minecraft:diamond_helmet",
+    "minecraft:diamond_chestplate",
+    "minecraft:diamond_leggings",
+    "minecraft:diamond_boots",
+    "minecraft:netherite_helmet",
+    "minecraft:netherite_chestplate",
+    "minecraft:netherite_leggings",
+    "minecraft:netherite_boots",
+    "farmersdelight:golden_knife",
+    "farmersdelight:diamond_knife",
+    "farmersdelight:netherite_knife",
+    "storagedrawers:gold_storage_upgrade"
+  ],
+  "iron_furnace": [
+    "techreborn:solid_fuel_generator"
+  ],
+  "generator": [
+    "trashcans:energy_trash_can",
+    "techreborn:grinder"
+  ],
+  "grinder": [
+    "techreborn:coal_dust"
+  ],
+  "first_batch": [
+    "energizedpower:basic_machine_frame",
+    "energizedpower:coal_engine",
+    "energizedpower:press_mold_maker",
+    "energizedpower:raw_gear_press_mold",
+    "energizedpower:gear_press_mold",
+    "energizedpower:wooden_hammer",
+    "energizedpower:stone_hammer",
+    "energizedpower:copper_hammer",
+    "energizedpower:iron_hammer",
+    "energizedpower:iron_plate",
+    "energizedpower:copper_plate",
+    "energizedpower:silicon",
+    "energizedpower:copper_wire",
+    "energizedpower:cable_insulator",
+    "energizedpower:copper_cable",
+    "energizedpower:tin_ingot",
+    "techreborn:tin_ingot"
+  ],
+  "press_frame": [
+    "energizedpower:metal_press"
+  ],
+  "metal_press": [
+    "energizedpower:iron_gear"
+  ],
+  "pressed_gear": [
+    "redcraft:alloy_furnace",
+    "redcraft:tin_ingot",
+    "storagedrawers:hopper_upgrade",
+    "storagedrawers:obsidian_storage_upgrade",
+    "storagedrawers:redstone_upgrade",
+    "storagedrawers:min_redstone_upgrade",
+    "storagedrawers:max_redstone_upgrade",
+    "storagedrawers:fill_level_upgrade"
+  ],
+  "alloy_kiln": [
+    "redcraft:brass_ingot"
+  ],
+  "brass_batch": [
+    "redcraft:pneumatic_tube"
+  ],
+  "air_tubes": [
+    "redcraft:transposer"
+  ],
+  "transposer": [
+    "afterhours_relics:*",
+    "energizedpower:*",
+    "redcraft:*",
+    "techreborn:*",
+    "xnet:controller",
+    "rftoolsbase:machine_frame"
+  ],
+  "switchboard": [
+    "trashcans:liquid_trash_can", "trashcans:ultimate_trash_can",
+    "hexagens:hex_workbench", "hexagens:charging_rack", "hexagens:hex_charging_station", "hexagens:hex_cell", "hexagens:regulator",
+    "hexagens:parallax_visor", "hexagens:arc_mantle", "hexagens:fulcrum_greaves", "hexagens:lodestone_treads",
+    "hexagens:silk_lining", "hexagens:survey_sight", "hexagens:crossing_rig",
+    "xnet:connector_blue",
+    "xnet:connector_green",
+    "xnet:connector_red",
+    "xnet:connector_yellow",
+    "xnet:netcable_blue",
+    "xnet:netcable_green",
+    "xnet:netcable_red",
+    "xnet:netcable_yellow",
+    "xnet:facade",
+    "alaindustrial:fluid_tank",
+    "rftoolsbase:smartwrench",
+    "redcraft:sorting_machine",
+    "redcraft:regulator",
+    "redcraft:retriever",
+    "copperrails:rail_crossing",
+    "storagedrawers:controller",
+    "storagedrawers:controller_io",
+    "storagedrawers:framed_controller",
+    "storagedrawers:framed_controller_io",
+    "storagedrawers:diamond_storage_upgrade",
+    "storagedrawers:balance_fill_upgrade",
+    "storagedrawers:magnet_upgrade",
+    "storagedrawers:compacting_drawers_2",
+    "storagedrawers:compacting_drawers_3",
+    "storagedrawers:compacting_half_drawers_2",
+    "storagedrawers:compacting_half_drawers_3",
+    "storagedrawers:framed_compacting_drawers_2",
+    "storagedrawers:framed_compacting_drawers_3",
+    "storagedrawers:framed_compacting_half_drawers_2",
+    "storagedrawers:framed_compacting_half_drawers_3",
+    "energizedpower:minecart_charger",
+    "energizedpower:minecart_uncharger",
+    "energizedpower:battery_box_minecart"
+  ],
+  "buffer_tank": [
+    "deepresonance:resonating_plate",
+    "deepresonance:smelter",
+    "deepresonance:tank",
+    "deepresonance:filter_material",
+    "redcraft:pump"
+  ],
+  "ore_smelter": [
+    "deepresonance:machine_frame",
+    "deepresonance:crystallizer",
+    "deepresonance:purifier",
+    "deepresonance:valve",
+    "redcraft:blulectric_alloy_furnace",
+    "redcraft:blulectric_furnace",
+    "techreborn:industrial_grinder",
+    "techreborn:industrial_electrolyzer",
+    "storagedrawers:emerald_storage_upgrade",
+    "storagedrawers:magnet_upgrade_2",
+    "storagedrawers:void_upgrade",
+    "energizedpower:advanced_minecart_charger",
+    "energizedpower:advanced_minecart_uncharger",
+    "energizedpower:advanced_battery_box_minecart"
+  ],
+  "crystal_grower": [
+    "deepresonance:resonating_crystal_generated"
+  ],
+  "grown_crystal": [
+    "deepresonance:generator_controller"
+  ],
+  "crystal_power": [
+    "deepresonance:*",
+    "alaindustrial:distillation_column",
+    "alaindustrial:pump",
+    "alaindustrial:oil_bucket",
+    "rftoolsbase:*",
+    "redcraft:accelerator",
+    "redcraft:blulectric_motor",
+    "redcraft:frame_motor",
+    "techreborn:advanced_solar_panel",
+    "energizedpower:solar_panel_4"
+  ],
+  "oil_column": [
+    "alaindustrial:fuel_oil_bucket",
+    "alaindustrial:diesel_bucket"
+  ],
+  "fuel_batch": [
+    "xnet:router",
+    "xnet:connector_upgrade",
+    "xnet:advanced_connector_blue",
+    "xnet:advanced_connector_green",
+    "xnet:advanced_connector_red",
+    "xnet:advanced_connector_yellow",
+    "alaindustrial:*",
+    "redcraft:sortron",
+    "techreborn:industrial_solar_panel",
+    "energizedpower:solar_panel_5",
+    "storagedrawers:netherite_storage_upgrade",
+    "storagedrawers:magnet_upgrade_3",
+    "energizedpower:elite_minecart_charger",
+    "energizedpower:elite_minecart_uncharger",
+    "energizedpower:elite_battery_box_minecart"
+  ],
+  "plant_router": [
+    "xnet:connector_routing",
+    "xnet:advanced_connector_routing",
+    "xnet:netcable_routing",
+    "alaindustrial:reactor_casing"
+  ],
+  "containment": [
+    "alaindustrial:reactor_controller",
+    "alaindustrial:reactor_circuit",
+    "alaindustrial:control_rod_drive"
+  ],
+  "reactor_controls": [
+    "hexagens:bedrock_borer", "hexagens:bore_collar",
+    "xnet:*",
+    "alaindustrial:teleporter",
+    "alaindustrial:teleporter_remote",
+    "alaindustrial:quantum_solar_panel",
+    "alaindustrial:quantum_lunar_panel",
+    "alaindustrial:ultimate_solar_panel",
+    "alaindustrial:ultimate_lunar_panel",
+    "alaindustrial:uranium_fuel_rod",
+    "alaindustrial:quarry_controller",
+    "energizedpower:teleporter",
+    "energizedpower:inventory_teleporter",
+    "energizedpower:teleporter_matrix",
+    "energizedpower:teleporter_processing_unit",
+    "energizedpower:solar_panel_6",
+    "energizedpower:solar_panel_7",
+    "energizedpower:quantum_processing_unit",
+    "techreborn:nuclear_reactor",
+    "techreborn:reactor_chamber",
+    "techreborn:fusion_control_computer",
+    "techreborn:fusion_coil",
+    "techreborn:fluid_replicator",
+    "techreborn:matter_fabricator",
+    "techreborn:quantum_solar_panel",
+    "techreborn:ultimate_solar_panel",
+    "techreborn:quantum_storage_unit",
+    "techreborn:quantum_tank_unit",
+    "techreborn:quantum_boots",
+    "techreborn:quantum_leggings",
+    "techreborn:quantum_chestplate",
+    "techreborn:quantum_helmet",
+    "storagedrawers:remote_upgrade",
+    "storagedrawers:remote_upgrade_bound",
+    "storagedrawers:remote_group_upgrade",
+    "storagedrawers:remote_group_upgrade_bound",
+    "storagedrawers:conversion_upgrade"
+  ],
+  "first_crossing": [
+    "hexagens:high_capacity_cell","hexagens:high_output_regulator","hexagens:vein_follower"
+  ],
+  "infinity_seam": [
+    "hexagens:gap_rail", "hexagens:infinitum_cart",
+    "hexagens:infinity_dust", "hexagens:infinitum_ingot", "hexagens:infinity_battery",
+    "hexagens:infinity_pickaxe", "hexagens:infinity_axe", "hexagens:infinity_shovel",
+    "hexagens:infinity_hoe", "hexagens:infinity_sword", "hexagens:infinity_bow", "hexagens:counterweight"
+  ],
+  "vector_drive": [
+    "hexagens:fault_hammer", "hexagens:tine_whistle", "hexagens:seam_bait", "hexagens:wyrm_caller"
+  ]
+}

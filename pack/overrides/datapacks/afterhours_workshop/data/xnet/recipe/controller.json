@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "P": "energizedpower:copper_plate",
+    "R": "minecraft:repeater",
+    "T": "redcraft:transposer",
+    "C": "techreborn:electronic_circuit"
+  },
+  "pattern": [
+    "P P",
+    "RTR",
+    "PCP"
+  ],
+  "result": {
+    "id": "xnet:controller"
+  }
+}

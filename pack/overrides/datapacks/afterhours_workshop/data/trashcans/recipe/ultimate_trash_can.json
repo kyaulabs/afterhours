@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "trashcans:item_trash_can",
+    "trashcans:liquid_trash_can",
+    "trashcans:energy_trash_can",
+    "xnet:connector_blue"
+  ],
+  "result": {
+    "id": "trashcans:ultimate_trash_can"
+  }
+}

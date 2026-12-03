@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:cobblestone",
+    "T": "redcraft:pneumatic_tube",
+    "W": "#minecraft:planks",
+    "P": "minecraft:piston",
+    "G": "energizedpower:iron_gear"
+  },
+  "pattern": [
+    "CTC",
+    "WPW",
+    "CGC"
+  ],
+  "result": {
+    "id": "redcraft:transposer"
+  }
+}

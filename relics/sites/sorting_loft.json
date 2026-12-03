@@ -1,0 +1,26 @@
+{
+  "title": "The sorting loft",
+  "region": "woodland",
+  "hint": "A birch granary still has its loading door, hoist beam and an opening in the loft floor.",
+  "floor": "birch_planks",
+  "plan": ["PTTTP__", "P.B.B.P", "B1.2.3B", "..@....", "___PP__"],
+  "columns": {
+    "P": ["stripped_birch_log", "stripped_birch_log", "birch_planks"],
+    "T": ["air", "air", "birch_planks"],
+    "B": ["birch_slab"]
+  },
+  "approach": [8, 5, 12],
+  "fixtures": [
+    ["birch_planks", [-2, 0, -2], [-2, 1, -2], [-1, 0, -2], [2, 0, -2]],
+    ["redcraft:sorting_machine", [0, 0, -2]],
+    ["storagedrawers:birch_full_drawers_2", [1, 0, -2]],
+    ["birch_slab", [-1, 1, -2], [-2, 2, -4]],
+    ["birch_stairs[facing=north]", [-2, 2, -5], [-2, 1, -3]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [-2, -0.5, -3], "beat": 1},
+  "beats": [
+    {"subject": "minecraft:pumpkin", "angle": "low", "sound": "block.wood.hit", "line": "A pumpkin rolls off the loft sill and down the chute. The sheets underneath have orange stains.", "from": [-2, 3, -5], "to": [0, 0.8, -2], "via": [-2, 1.8, -2]},
+    {"subject": "minecraft:redstone", "angle": "left", "sound": "block.dispenser.dispense", "line": "The sorter catches the pumpkin. Its red contact drops onto the plate below.", "from": [0, 1.35, -1.78], "to": [0, 0.85, -1.78], "kind": "item", "scale": 0.42},
+    {"subject": "minecraft:pumpkin_seeds", "angle": "right", "sound": "block.wooden_trapdoor.close", "line": "The seeds slide into the drawer marked for planting. The flesh goes to the kitchen.", "from": [0.5, 0.8, -2], "to": [1.65, 0.8, -2], "kind": "item"}
+  ]
+}

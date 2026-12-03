@@ -1,0 +1,23 @@
+{
+  "title": "The honey house",
+  "region": "farmland",
+  "hint": "Rows of hive stands run beneath the surviving half of a timber bee shelter.",
+  "floor": "packed_mud",
+  "plan": ["_YYY___", "PK.P..P", "Y1.2..Y", "..@..3.", "_P....P"],
+  "columns": {
+    "Y": ["yellow_terracotta"],
+    "K": ["oak_log", "oak_slab"],
+    "P": ["oak_fence", "oak_fence", "oak_slab"]
+  },
+  "approach": [-10, 4, 12],
+  "fixtures": [
+    ["oak_planks", [-2, 0, -2], [1, 0, -2], [2, 0, -2]],
+    ["alaindustrial:apiary_drone_station", [0, 0, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [0, -0.5, -3], "beat": 1},
+  "beats": [
+    {"subject": "minecraft:bee_nest", "angle": "left", "sound": "block.beehive.work", "line": "Under the eaves a hive keeps humming through the rain.", "from": [-2, 1, -2], "to": [-2, 1, -2]},
+    {"subject": "alaindustrial:apiary_drone_station", "angle": "wide", "sound": "block.wooden_button.click_on", "line": "The keeper opens the drone station beside the hive. Even here the lid is sticky.", "from": [0, 0, -2], "to": [0, 0, -2]},
+    {"subject": "minecraft:honey_bottle", "angle": "close", "sound": "block.honey_block.place", "line": "The full bottle goes to the shelf. A golden ring marks where the last one stood.", "from": [0, 1, -2], "to": [2, 0.8, -2], "kind": "item", "via": [1, 1.15, -2]}
+  ]
+}

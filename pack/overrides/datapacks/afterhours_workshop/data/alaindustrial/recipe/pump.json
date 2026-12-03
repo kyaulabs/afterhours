@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": "#c:ingots/iron",
+    "B": "minecraft:bucket",
+    "E": "techreborn:electronic_circuit"
+  },
+  "pattern": [
+    "IBI",
+    "IBI",
+    "IEI"
+  ],
+  "result": {
+    "id": "alaindustrial:pump"
+  }
+}

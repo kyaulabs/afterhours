@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " R ",
+    "PTP",
+    " R "
+  ],
+  "key": {
+    "R": "copperrails:copper_rail",
+    "P": "energizedpower:iron_plate",
+    "T": "redcraft:timer"
+  },
+  "result": {
+    "id": "copperrails:rail_crossing",
+    "count": 1
+  }
+}

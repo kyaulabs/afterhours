@@ -1,0 +1,24 @@
+{
+  "title": "The sun table",
+  "region": "upland",
+  "hint": "A few pale steps and the stump of a noon marker break the terrace grass.",
+  "floor": "smooth_stone",
+  "plan": ["__SPS__", "SS...SS", "S1.2.3S", "..@....", "__SSS__"],
+  "columns": {
+    "S": ["smooth_stone_slab"],
+    "P": ["sandstone_wall", "sandstone_wall", "sandstone_wall"]
+  },
+  "approach": [10, 5, 12],
+  "fixtures": [
+    ["cut_sandstone", [-2, 0, -2], [0, 0, -2], [2, 0, -2]],
+    ["cut_sandstone", [-1, 0, -2], [1, 0, -2]],
+    ["redstone_wire[east=side,west=side]", [-1, 1, -2], [1, 1, -2]],
+    ["energizedpower:battery_box", [2, 1, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [2, -0.5, -3], "beat": 3},
+  "beats": [
+    {"subject": "minecraft:daylight_detector", "angle": "high", "sound": "block.wooden_button.click_on", "line": "At noon the shadow slips off the detector. Its notch is one chisel stroke wide.", "from": [-2, 1, -2], "to": [-2, 1, -2]},
+    {"subject": "techreborn:basic_solar_panel", "angle": "left", "sound": "block.copper_bulb.turn_on", "line": "The panel feeds a wire laid in the sandstone. It ends at a battery under the test lamp.", "from": [0, 1, -2], "to": [0, 1, -2]},
+    {"subject": "minecraft:redstone_lamp", "switch": {"at": 0.74, "state": "minecraft:redstone_lamp[lit=true]"}, "angle": "close", "sound": "block.copper_bulb.turn_on", "line": "The keeper taps the battery contact. The test lamp catches, bright as a torch at noon.", "from": [2, 2, -2], "to": [2, 2, -2]}
+  ]
+}

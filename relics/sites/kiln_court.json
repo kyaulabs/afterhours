@@ -1,0 +1,23 @@
+{
+  "title": "The potters’ court",
+  "region": "dryland",
+  "hint": "One of two terracotta kilns still has its chimney and a deep firing mouth.",
+  "floor": "terracotta",
+  "plan": ["HHB.BHH", "H.....H", ".1.2.3.", "P..@..P", "_....._"],
+  "columns": {
+    "H": ["bricks", "terracotta", "terracotta"],
+    "B": ["bricks", "bricks"],
+    "P": ["flower_pot"]
+  },
+  "approach": [-10, 3, 12],
+  "fixtures": [
+    ["bricks", [-2, 0, -2], [-1, 0, -2], [1, 0, -2], [2, 0, -2]],
+    ["redcraft:alloy_furnace", [0, 0, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [1, -0.5, -3], "beat": 1},
+  "beats": [
+    {"subject": "minecraft:clay_ball", "angle": "low", "sound": "block.mud.place", "line": "A thumb presses the wet clay flat on the potter’s board.", "from": [-2, 0.8, -2], "to": [-1, 0.8, -2], "kind": "item"},
+    {"subject": "redcraft:alloy_furnace", "angle": "left", "sound": "block.furnace.fire_crackle", "line": "In the next fire the smith heats brass. Both chimneys lean away from the same wind.", "from": [0, 0, -2], "to": [0, 0, -2]},
+    {"subject": "minecraft:flower_pot", "angle": "close", "sound": "block.decorated_pot.place", "line": "The potter moves a fired pot to the cooling shelf. The thumbprint is still there.", "from": [1, 0.82, -2], "to": [2, 0.82, -2]}
+  ]
+}

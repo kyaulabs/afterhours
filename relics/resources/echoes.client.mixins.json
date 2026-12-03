@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "net.kyaulabs.relics.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["MemoryCameraMixin", "MemoryHudMixin", "MemoryHandMixin", "MemoryViewerMixin", "MemoryLayerMixin",
+    "FadeTexture", "FadeTexture$Setup", "FadeTexture$Binding", "LensScopeMixin", "LensFocusMixin", "MemoryEscapeMixin"],
+  "injectors": {"defaultRequire": 1}
+}

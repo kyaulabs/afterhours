@@ -1,0 +1,24 @@
+{
+  "title": "The oil seep",
+  "region": "dryland",
+  "hint": "One side of a timber derrick still braces a tall brick still.",
+  "floor": "red_sandstone",
+  "plan": ["__BB..H", "_B..B.H", "B1..2.H", "_B.@.3.", "__BB.__"],
+  "columns": {
+    "B": ["polished_blackstone_slab"],
+    "H": ["bricks", "bricks", "bricks", "brick_wall"]
+  },
+  "approach": [9, 5, 11],
+  "fixtures": [
+    ["alaindustrial:pump", [-2, 0, -2]],
+    ["alaindustrial:distillation_column", [0, 0, -2]],
+    ["alaindustrial:fluid_tank", [2, 0, -2]],
+    ["polished_andesite_slab", [-1, 0, -2], [1, 0, -2]]
+  ],
+  "worker": {"from": [-2, -0.5, -3], "to": [2, -0.5, -3], "beat": 3},
+  "beats": [
+    {"subject": "alaindustrial:pump", "angle": "left", "sound": "block.piston.extend", "line": "The pump draws from the dark seam. The driller follows its pipe back to the still.", "from": [-2, 0, -2], "to": [-2, 0, -2]},
+    {"subject": "alaindustrial:distillation_column", "angle": "low", "sound": "block.blastfurnace.fire_crackle", "line": "The still warms. A tap on each ledge draws a different cut.", "from": [0, 0, -2], "to": [0, 0, -2]},
+    {"subject": "minecraft:bucket", "angle": "high", "sound": "item.bucket.fill", "line": "A pail goes from the lowest tap to the shaded tank. The handle has polished the iron bright.", "from": [0.65, 0.66, -2], "to": [2, 0.78, -2], "kind": "item"}
+  ]
+}

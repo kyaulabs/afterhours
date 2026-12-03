@@ -1,0 +1,52 @@
+package net.kyaulabs.hexagens.client;
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.zip.GZIPInputStream;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+final class CreatureMesh {
+    record Triangle(int color, int[] xyz, float[] uv) {
+        void draw(float[] p, PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
+            int a=xyz[0], b=xyz[1], c=xyz[2];
+            float bx=p[b]-p[a], by=p[b+1]-p[a+1], bz=p[b+2]-p[a+2];
+            float cx=p[c]-p[a], cy=p[c+1]-p[a+1], cz=p[c+2]-p[a+2];
+            float nx=by*cz-bz*cy, ny=bz*cx-bx*cz, nz=bx*cy-by*cx;
+            float length=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
+            if (length < .000001f) return;
+            for (int i=0; i<4; i++) {
+                int corner=Math.min(i,2), at=xyz[corner];
+                out.addVertex(pose,p[at],p[at+1],p[at+2]).setColor(color).setUv(uv[2*corner],uv[2*corner+1])
+                        .setOverlay(overlay).setLight(light).setNormal(pose,nx/length,ny/length,nz/length);
+            }
+        }
+    }
+
+    record Mesh(List<List<Triangle>> groups, short[][] poses) {}
+    static Mesh load(String name) {
+        var asset = CreatureMesh.class.getResourceAsStream("/assets/hexagens/models/entity/"+name+".bin.gz");
+        if (asset == null) throw new IllegalStateException("Missing creature mesh: "+name);
+        try (var input = new DataInputStream(new BufferedInputStream(new GZIPInputStream(asset)))) {
+            if (input.readInt() != 0x414e4731) throw new IOException("Invalid creature mesh format");
+            int vertices=input.readUnsignedShort(), triangles=input.readUnsignedShort(), frames=input.readUnsignedShort();
+            List<List<Triangle>> groups=List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
+            for (int i=0; i<triangles; i++) {
+                int group=input.readUnsignedByte();
+                int color=0xff000000 | input.readUnsignedByte()<<16 | input.readUnsignedByte()<<8 | input.readUnsignedByte();
+                int[] xyz=new int[3];
+                float[] uv=new float[6];
+                for (int j=0; j<3; j++) {
+                    xyz[j]=3*input.readUnsignedShort();
+                    uv[j*2]=input.readFloat();
+                    uv[j*2+1]=input.readFloat();
+                }
+                groups.get(group).add(new Triangle(color,xyz,uv));
+            }
+            short[][] poses=new short[frames][3*vertices];
+            for (short[] frame : poses) for (int i=0; i<frame.length; i++) frame[i]=input.readShort();
+            return new Mesh(groups, poses);
+        } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+}

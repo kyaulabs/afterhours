@@ -78,11 +78,46 @@ Explicit user instructions for this task override the defaults below.
 
 ### Testing
 
+- Draw armor, tool and weapon inventory sprites at 24 × 24 pixels. Use 16 × 16
+  for other item sprites and journal tabs. Use hard pixel edges and
+  nearest-neighbor scaling. Ores, blocks and machines use their block models
+  in inventory. Use the RedCraft ingot silhouette and shading for pack metals.
+  Choose texture resolution for 3D models independently.
+
+- Use the actual item icons for ingredients, rewards, compatible gear and power
+  cells wherever players inspect them. Make names available on hover. Keep Hex
+  tooltips to the effect and energy draw, highlight the amount and its E or E/t
+  unit together, and show ingredients and compatible gear at the workbench.
+  Keep familiar mouse controls out of the workbench interface.
+
+- Whenever a mod is added or the epoch journal changes, review the entire journal
+  tree, including optional chapters. Check each chapter and quest name, icon,
+  flavor line, objective, prerequisite, material count and reward against actual
+  gameplay. Choose item rewards that help with later nodes and respect recipe
+  gates. Read the nodes in order for continuity, then open every tab in game and
+  check that its icons and tooltips communicate the intended progression.
+  Show multiblock placement in an in-game 3D view. Let players rotate the build
+  and inspect its assembly steps, including hidden layers. Verify the model
+  against the installed blocks and inspect it from more than one angle in game.
+
+- Integrate each new gameplay mod into the existing recipe and quest progression.
+  Design technology epochs around a new workshop capability. Combine machines,
+  materials and processes from several mods, and carry earlier equipment into
+  the next age. Unlock individual systems from a mod as the workshop needs them.
+  Audit stock, alternate, tagged, machine and automated recipes for epoch skips.
+  Verify locked and unlocked outcomes in game before merging a progression change.
+
 - Automate Minecraft checks when mods, world generation, graphics or pack settings change.
+  Run automated clients on a private Windows desktop. Keep test hover events
+  inside Minecraft and use screenshots for review. Keep the user's desktop,
+  mouse position and keyboard focus under their control.
   Build the archive and run `scripts/smoke_prism.py` against a cached Prism instance.
   Use a disposable single-player world, check the active renderer and settings, and
   let the test close its own client. Use the target display size for shader changes.
 - Verify the change and its impact. Complete required project checks.
+- Test changes to Epochs, Echoes and Hexagens in singleplayer and on a dedicated
+  server with two clients. Check what the owner and a bystander can see, earn
+  and control. For a Hex, exercise its ability and power draw in survival.
 - Reuse existing tests first. Add tests for real behavior and regression
   risks, not tests that mechanically repeat the implementation.
 - Temporary verification scripts need not become permanent test files.
