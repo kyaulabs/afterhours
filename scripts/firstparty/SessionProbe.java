@@ -77,7 +77,7 @@ public final class SessionProbe implements ModInitializer {
         var a=server.getPlayerList().getPlayerByName("HexTester");
         var b=server.getPlayerList().getPlayerByName("HexWitness");
         if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness"))) {
-            if (multiplayer && (signals.endsWith("air") || signals.endsWith("hunts"))) {
+            if (multiplayer && (signals.endsWith("air") || signals.endsWith("hunts") || stage==0 && signals.endsWith("modules"))) {
                 for (var player:server.getPlayerList().getPlayers()) player.setPermanentlyInvulnerable(true);
             }
             return;
@@ -106,7 +106,13 @@ public final class SessionProbe implements ModInitializer {
                 for(int x=-6;x<=8;x++) for(int z=-5;z<=8;z++)
                     home.setBlockAndUpdate(bench.offset(x,-1,z),Blocks.STONE.defaultBlockState());
                 at(a,home,bench.north(2));
-                if(b!=null) at(b,home,bench.east(3).north(2));
+                if(b!=null) {
+                    at(b,home,bench.east(3).north(2));
+                    if(signals.endsWith("modules")) {
+                        a.setPermanentlyInvulnerable(false);
+                        b.setPermanentlyInvulnerable(false);
+                    }
+                }
                 a.setGameMode(GameType.SURVIVAL);
                 var base=Hexagens.BENCH.defaultBlockState();
                 home.setBlockAndUpdate(bench,base);
