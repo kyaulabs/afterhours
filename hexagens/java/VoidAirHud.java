@@ -24,7 +24,7 @@ public final class VoidAirHud {
             int x = graphics.guiWidth() / 2 - 95 - game.font.width(time);
             int y = graphics.guiHeight() - 39;
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BUBBLE, x - 11, y, 9, 9);
-            graphics.text(game.font, time, x, y, color(seconds), true);
+            graphics.text(game.font, time, x, y + 1, color(seconds), true);
         });
     }
     private VoidAirHud() {}
