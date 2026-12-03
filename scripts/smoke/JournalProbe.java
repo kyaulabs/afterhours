@@ -28,7 +28,8 @@ class JournalProbe {
             {"Freight yard (optional)", "Count the copper home", "goods_shed"},
             {"Infinitum forge (optional)", "Bridge the gap", "gap_rail"}
     };
-    private int structure, angle;
+    private int structure, angle, mapWait;
+    private boolean mapSeen;
     private JsonArray chapters;
     private int visited, baitPreview;
     private int lastTabX = -1;
@@ -36,6 +37,24 @@ class JournalProbe {
 
     boolean visit(Minecraft game) {
         var screen = game.gui.screen();
+        if (!mapSeen) {
+            if (screen instanceof journeymap.client.ui.fullscreen.Fullscreen) {
+                screen.onClose();
+                mapSeen = true;
+                System.out.println("AFTERHOURS_JOURNEYMAP_OK");
+                return false;
+            }
+            if (mapWait == 0 && screen != null) return false;
+            if (++mapWait > 15) throw new IllegalStateException("Z did not open JourneyMap: " + screen);
+            if (mapWait == 1) {
+                var map = Arrays.stream(game.options.keyMappings)
+                        .filter(k -> k.getName().equals("key.journeymap.map_toggle_alt")).findFirst().orElseThrow();
+                if (!map.saveString().equals("key.keyboard.z"))
+                    throw new IllegalStateException("Fullscreen map key: " + map.saveString());
+                KeyMapping.click(InputConstants.getKey("key.keyboard.z"));
+            }
+            return false;
+        }
         if (chapters == null) {
             if (screen != null) return false;
             var trades=jeresources.registry.VillagerRegistry.getInstance().getVillagers();
