@@ -72,7 +72,8 @@ public final class EpochGates {
                 && type != RecipeType.SMOKING && type != RecipeType.CAMPFIRE_COOKING
                 && type != RecipeType.STONECUTTING && type != RecipeType.SMITHING) {
             var id = BuiltInRegistries.RECIPE_TYPE.getKey(type);
-            if (!PRESS.equals(id) && !ALLOY.equals(id) && !id.getNamespace().equals("alaindustrial")) return true;
+            if (!PRESS.equals(id) && !ALLOY.equals(id) && !id.getNamespace().equals("alaindustrial")
+                    && !id.getNamespace().equals("bclib") && !id.getNamespace().equals("betterend")) return true;
         }
         return workshopAllows(server, recipe.assemble(input));
     }
