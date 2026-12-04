@@ -1,5 +1,11 @@
 [
   {
+    "file": "mixinextras-fabric-0.5.5.jar",
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+    "member": "META-INF/jars/mixinextras-fabric-0.5.5.jar",
+    "sha256": "5da883dc4bfb16e4ceca3f16d8c4ad937bdfb1ce337ed5ba15472d4d81dd6242"
+  },
+  {
     "file": "fabric-networking-api-v1-6.4.2+c58129785d.jar",
     "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-networking-api-v1/6.4.2+c58129785d/fabric-networking-api-v1-6.4.2+c58129785d.jar",
     "sha256": "28186f76783c2c8a6bf6dbebf65c418ec0245852143716404c92434da0387711"

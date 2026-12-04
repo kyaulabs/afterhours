@@ -1,0 +1,16 @@
+_version = 5
+
+[common.worldGenerator]
+# Use the active world's terrain generator and skip distant biome decoration.
+generatorPlan = "CHUNKS_ONLY"
+chunkGeneratorMode = "SURFACE"
+
+[common.multiThreading]
+numberOfThreads = 3
+threadRunTimeRatio = "0.67"
+
+[client.advanced.autoUpdater]
+enableAutoUpdater = false
+
+[client.advanced.graphics.quality]
+lodChunkRenderDistanceRadius = 128

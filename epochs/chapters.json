@@ -360,7 +360,25 @@
         }
       },
       {
+        "id": "end_stone_smelter",
+        "optional": true,
+        "after": ["alloy_kiln"],
+        "title": "Fire an End stone smelter (optional)",
+        "story": "The first ingot rang like an enderman setting down a block.",
+        "description": "Mine thallasium on the outer End islands. Fit your Blue Craft alloy furnace between two furnaces and line it with thallasium and End stone bricks. The smelter alloys iron and Ender Dust into terminite.",
+        "icon": "betterend:end_stone_smelter",
+        "materials": {
+          "betterend:thallasium_ingot": 4,
+          "minecraft:end_stone_bricks": 2,
+          "minecraft:furnace": 2,
+          "redcraft:alloy_furnace": 1
+        },
+        "goal": { "craft": "betterend:end_stone_smelter" },
+        "reward": { "item": "minecraft:iron_ingot", "count": 2 }
+      },
+      {
         "id": "brass_batch",
+        "after": ["alloy_kiln"],
         "reward": {
           "item": "minecraft:glass",
           "count": 1
