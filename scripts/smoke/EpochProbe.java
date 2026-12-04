@@ -8,6 +8,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -18,6 +19,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.betterx.bclib.recipes.AlloyingRecipe;
+import org.betterx.bclib.recipes.AlloyingRecipeInput;
 import redstone.multimeter.common.DimPos;
 import redstone.multimeter.common.meter.MeterProperties;
 import redstone.multimeter.interfaces.mixin.IServerLevel;
@@ -34,7 +37,11 @@ class EpochProbe {
     private BlockPos moldMaker;
     private BlockPos timerPos;
     private boolean finished;
+    private final RecipeManager.CachedCheck<AlloyingRecipeInput, AlloyingRecipe> endSmelter =
+            RecipeManager.createCheck(AlloyingRecipe.TYPE);
     private static final String EP = "energizedpower:", BC = "redcraft:";
+    private static final String[] END_SMELTER = {"betterend:thallasium_ingot", "end_stone_bricks", "betterend:thallasium_ingot",
+            "furnace", BC + "alloy_furnace", "furnace", "betterend:thallasium_ingot", "end_stone_bricks", "betterend:thallasium_ingot"};
     private static final String[] DEPLOYER = {"cobblestone","chest","cobblestone",
             "cobblestone","piston","cobblestone","cobblestone","redstone","cobblestone"};
     private static final String[] FRAME = {"copper_ingot","techreborn:coal_dust","copper_ingot",
@@ -58,6 +65,15 @@ class EpochProbe {
 
     void expect(String quest, boolean value) {
         if (done(quest) != value) throw new IllegalStateException("Unexpected quest state: " + quest);
+    }
+
+    private void checkTerminite(boolean unlocked) {
+        var input = new AlloyingRecipeInput(stack("iron_ingot"), stack("betterend:ender_dust"));
+        var alloy = endSmelter.getRecipeFor(input, server.overworld());
+        if (alloy.isPresent() != unlocked || (unlocked && !alloy.orElseThrow().value().assemble(input)
+                .is(stack("betterend:terminite_ingot").getItem()))) {
+            throw new IllegalStateException("Unexpected terminite recipe availability: unlocked=" + unlocked);
+        }
     }
 
     ItemStack stack(String name) {
@@ -87,6 +103,9 @@ class EpochProbe {
         String battery = tr + "red_cell_battery", frame = tr + "basic_machine_frame";
         expect("journal", true);
         village.checkEarlyGates();
+        grid(null, 3, END_SMELTER);
+        if (crafterHas(END_SMELTER)) throw new IllegalStateException("Crafter bypassed the End stone smelter gate");
+        checkTerminite(false);
         echoes.locked();
         try (var gates = getClass().getResourceAsStream("/gates.json");
              var reader = new java.io.InputStreamReader(gates, java.nio.charset.StandardCharsets.UTF_8)) {
@@ -336,6 +355,10 @@ class EpochProbe {
         if (!blocked.get(0).getItem().is(stack("stone").getItem()) || !blocked.get(10).getItem().isEmpty())
             throw new IllegalStateException("Alloy furnace made an early stone wafer");
         expect("brass_batch", true);
+        expect("end_stone_smelter", false);
+        grid("betterend:end_stone_smelter", 3, END_SMELTER);
+        expect("end_stone_smelter", true);
+        checkTerminite(true);
         grid(null, 3, TIMER);
         if (crafterHas(TIMER)) throw new IllegalStateException("Crafter made a timer before the transposer");
         grid(BC+"pneumatic_tube", 3, BC+"brass_ingot","glass",BC+"brass_ingot");

@@ -378,6 +378,7 @@
       },
       {
         "id": "brass_batch",
+        "after": ["alloy_kiln"],
         "reward": {
           "item": "minecraft:glass",
           "count": 1
