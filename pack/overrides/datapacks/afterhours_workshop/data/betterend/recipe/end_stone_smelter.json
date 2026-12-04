@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TBT",
+    "FAF",
+    "TBT"
+  ],
+  "key": {
+    "T": "betterend:thallasium_ingot",
+    "B": "minecraft:end_stone_bricks",
+    "F": "minecraft:furnace",
+    "A": "redcraft:alloy_furnace"
+  },
+  "result": {
+    "id": "betterend:end_stone_smelter"
+  }
+}
