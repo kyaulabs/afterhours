@@ -50,7 +50,9 @@ final class MachinedModel {
                     var direction = Direction.getApproximateNearest(normal.x,normal.y,normal.z);
                     var material = baker.materials().resolveSlot(slots,facet.material,name);
                     int light = switch (facet.material) {
-                        case "borer_ice", "borer_glass", "pad_lamp", "cyan", "ore_cyan", "ore_ice" -> 15;
+                        case "borer_ice", "borer_glass", "pad_lamp", "cyan", "ore_cyan", "ore_ice",
+                                "phase_arc_0", "phase_arc_1", "phase_arc_2", "phase_arc_3",
+                                "phase_arc_4", "phase_arc_5", "phase_arc_6", "phase_arc_7" -> 15;
                         case "ore_amethyst", "ore_azure", "phase_edge", "heart_cleft" -> 13;
                         case "heart_glint" -> 14;
                         case "heart_violet" -> 12;

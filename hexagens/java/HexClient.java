@@ -23,6 +23,7 @@ public final class HexClient implements ClientModInitializer {
         AttachmentMotion.register();
         VoidAirHud.register();
         MachinedModel.register();
+        PhasePipeModel.register();
         BorerDeploymentRenderer.register();
         GapProjection.register();
         VoidAnglerRenderer.register();

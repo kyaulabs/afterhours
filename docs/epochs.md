@@ -12,28 +12,44 @@ Press **J** again or **Esc** to close. To change the shortcut, find **Open epoch
 
 | Epoch | Workshop milestone |
 | --- | --- |
-| Wood | Craft a workbench and a wooden pick. Save the pick, even if it is worn. |
+| Wood | Craft a workbench and a wooden pick. The pick opens Stone Age and becomes part of your stone pick. **Back for your gear** is available from spawn. The first time you take an item back from your own grave, you earn four torches for the walk home. |
 | Stone | Refit the pick with a stone head and build a furnace. |
 | Copper | Collect a copper ingot and use three ingots to refit the stone pick. |
 | Iron | Refit the copper pick with iron. Use copper to line a furnace or blast furnace and make a Tech Reborn iron furnace. |
 | Electricity | Use the iron furnace in a solid-fuel generator. Craft a grinder and collect a batch of coal dust. |
 | Machines | Build an Energized Power frame around a Tech Reborn frame. Fit an electronic circuit to the metal press, make a gear mold, and press two iron plates into an iron gear. |
-| Pneumatics | Line a Blue Craft 3 alloy furnace with the pressed gear and a Tech Reborn iron furnace. Alloy copper and tin into brass, craft eight pneumatic tubes, and use one tube and another gear in a transposer. |
+| Pneumatics | Build a Blue Craft 3 alloy furnace from a pressed gear and a Tech Reborn iron furnace. Alloy copper and tin into brass, craft eight pneumatic tubes, and fit one to a transposer. If you explore the outer End islands, a second alloy furnace can become a BetterEnd smelter. Crafting it earns two iron ingots for your first batch of terminite. |
 | Automation | Put a Blue Craft transposer in the XNet controller. Place same-color connectors on the controller and a destination, then join them with cable. Build an Ala fluid tank and fit it to a Deep Resonance ore smelter. |
 | Industrial | Grow a crystal from molten ore. Assemble its generator, raise an Ala distillation column, then draw a bucket of heavy fuel oil. A cave crystal cannot earn the growing milestone. |
-| Atomic | Link the plant's networks with an XNet router. Press shielding plates for the containment wall, then fit the reactor controls. The Ala guide book covers constructing and operating the reactor room. |
+| Atomic | Link the plant's networks with an XNet router. Press shielding plates for the containment wall, then fit the reactor controls. This unlocks the Ala quarry controller, quarry head, and its Fortune and Silk Touch modules. The Ala guide book covers constructing and operating the reactor room. |
 | Void | Build the Borer with two shielding collars and a reactor circuit. Drill the top of exposed bedrock within five blocks of the Overworld floor. Step onto the opening to cross. The same pad brings you home. |
 
-The six optional workshops follow the ten main ages on the tab strip, in the order their prerequisites open.
+Building the Deep Resonance ore smelter earns the two quartz for your first crystallizer. For another, look for Nether quartz ore in Incendium’s Quartz Flats.
+
+The optional workshops follow the main ages on the tab strip, in the order their prerequisites open.
 
 | Branch | Opens after | What to build |
 | --- | --- | --- |
 | Village pantry | Wooden pick | Make a single full-depth drawer from any stock wood. Use the reward sticks for a cutting board. Slice the cabbage with a flint knife and save the leaves and bowls for lunch. |
 | Charcoal burning | Stone furnace | Fire a batch of charcoal for the workshop. |
 | Village kitchen | Copper pick | Set a furnace into a brick stove. Fit a copper base to the iron cooking pot and place it on the lit stove. Cook a carrot, potato, beetroot, and cabbage leaf. Put a bowl in the container slot to serve the soup. |
-| Signal workshop | Transposer | Set the reward lamp beside a timer output. Aim at it and press **M**. The quest checks your subscribed Redstone Multimeter group for the lamp’s first power-on event. **Pause** freezes the timeline and **F7** opens the meter. |
+| Signal workshop | Transposer | Set the reward lamp beside a timer output. Aim at it and press **Z**. The quest checks your subscribed Redstone Multimeter group for the lamp’s first power-on event. **Pause** freezes the timeline and **F7** opens the meter. |
 | Echoes | Transposer | Survey 25 ruins through a witness lens. Restore the ore lift to bring its dispatch circuit home. |
 | Freight yard | XNet switchboard | Use a Blue Craft timer and Energized Power plates to signal a copper rail crossing. Send out a battery wagon, then unload a chest minecart through a hopper and route its copper into the warehouse. |
+
+In **Infinitum forge**, connect a Phase Rack to your warehouse with Item Pipes. Chests, barrels and drawer banks keep their contents. Search at the rack to take items, or shift-click your inventory to put them away.
+
+Carry a blank Phase Pattern to the Pattern Encoder. **Crafting** reads a crafting-table layout. **Processing** records the input stacks and expected output of one machine cycle. You keep the samples. Choose **Write pattern**, then fit the card in a Slab Autocrafter. Each slab holds ten cards. Use a written card on the encoder to read its recipe or copy it to a blank. To rewrite a card, pick it up on your cursor and write the new pattern over it.
+
+With the encoder open, shift-click a recipe on its JEI page, use **+**, or drag the recipe onto the top half of the encoder. From the JEI sidebar, shift-click a product or drop it on the output slot. JEI lets you choose if several recipes make the same item. Drag individual ingredients into the nine input slots to edit the layout. Choose **Write pattern** to save one batch to your card.
+
+For a machine recipe, place the slab on the machine, set the machine's top face to accept ingredients, and run an Interface Pipe from an output face back to the network. Place more slabs on top of the first and open each slab from its front to install its cards. Three slabs give the machine thirty patterns through the same pipe. The rack runs requests in queue order and collects each batch before sending the next. External automation can pull warehouse stock or return items through an Interface Pipe. A furnace takes cobblestone from above, uses its own fuel and releases stone underneath. A north-facing Blue Craft Alloy Furnace takes fuel on the east and releases brass on the west.
+
+For Infinitum, put the crystal-to-two-dust card over the grinder and the dust-plus-Tungstensteel card over the alloy smelter. At the rack, installed recipes appear first. Stored items follow with their quantities. Select the unnumbered Infinitum Ingot, type a quantity from 1 to 64 or use the arrows, then choose **Craft**. While another order is running, choose **Queue** to add yours. The rack spends 32 E per batch. Each machine draws its own power.
+
+Right-click your order beside the rack window to cancel it. The rack returns unused ingredients to storage and drops any overflow at its base. A batch already in a machine finishes there.
+
+Item Pipes also move loose stacks between inventories. Use an empty hand on the pipe beside the source to choose the extraction face. Liquid and Energy Pipes use the same control for tanks and power storage. Sneak-use the pipe with an empty hand to clear its extraction setting.
 
 The optional **Suit workshop** opens at the XNet switchboard. A Hex Workbench kit unfolds sideways into the space on your right. Turn a quarter turn before placing to change its facing. Both ends work. Mining either end returns the kit. Open its journal node for a rotatable placement guide.
 

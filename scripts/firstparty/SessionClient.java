@@ -63,6 +63,8 @@ public final class SessionClient implements ClientModInitializer {
         // Let the first world render before the air trial transfers both players to another dimension.
         if(game.gui.screen()==null && (!(signals.endsWith("air") || signals.endsWith("hunts")) || p.tickCount>=80))mark("joined-"+name);
         if(!has("joined-"+name))return;
+        if (signals.endsWith("graves")) return;
+        if (signals.endsWith("rack")) { PhaseRackView.tick(game,name); return; }
         if (signals.endsWith("gap")) { GapRailView.tick(game,name); return; }
         if (signals.endsWith("hunts")) { HuntView.tick(game,name);return; }
         if (signals.endsWith("air")) { LifeSupportView.tick(game,name); return; }

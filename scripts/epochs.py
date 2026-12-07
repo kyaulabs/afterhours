@@ -35,7 +35,7 @@ def evidence(goal):
     targets = value if kind == "craft_any" else [value]
     if not isinstance(targets, list) or not targets or not all(RESOURCE.fullmatch(v) for v in targets):
         raise ValueError(f"Invalid quest goal: {goal}")
-    if kind in ("hunt", "bench_assemble", "discharge"):
+    if kind in ("hunt", "bench_assemble", "discharge", "recover_gear"):
         return {"trigger": "minecraft:impossible"}  # Server-side gameplay records this evidence.
     if kind == "obtain":
         return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": value}]}}
@@ -110,8 +110,8 @@ def compile_journal(chapters, gates):
             qid = quest["id"]
             if not ID.fullmatch(qid) or qid in owners or not RESOURCE.fullmatch(quest["icon"]):
                 raise ValueError(f"{cid}: duplicate or invalid quest {qid}")
-            parents = quest.get("after", [prev])
-            if not parents or any(parent not in owners for parent in parents):
+            parents = quest.get("after", [prev]) or [requires or ROOT]
+            if any(parent not in owners for parent in parents):
                 raise ValueError(f"{qid}: prerequisites must precede the quest")
             owners[qid] = track
             earned_stage[qid] = main_order.get(qid, earned_stage[prev])
@@ -177,7 +177,7 @@ def compile_journal(chapters, gates):
                 states = {requires or ROOT: True, **{q["id"]: bool(stage & (1 << i)) for i,q in enumerate(quests)}}
                 body = [message(f"{stage.bit_count()} of {len(quests)} complete", "green")]
                 for i,q in enumerate(quests):
-                    parents = q.get("after", [quests[i-1]["id"] if i else requires])
+                    parents = q.get("after", [quests[i-1]["id"] if i else (requires or ROOT)]) or [requires or ROOT]
                     if states[q["id"]]:
                         body.append(message("✓ " + q["title"], "green"))
                     elif all(states[parent] for parent in parents):
@@ -288,6 +288,8 @@ def build_epochs(source):
                 entries[name + ".mcmeta"] = json.dumps({"gui": {"scaling": scaling}}).encode()
             else:
                 entries[name + ".mcmeta"] = b'{"texture":{"blur":true,"clamp":true}}'
+    for asset in (source / "assets" / NS / "textures/gui/workshop/loops").glob("*.zip"):
+        entries[asset.relative_to(source).as_posix()] = asset.read_bytes()
     for chapter in chapters:
         for variant in ("", "locked/"):
             name = f"assets/{NS}/textures/gui/sprites/chapters/{variant}{chapter['id']}.png"

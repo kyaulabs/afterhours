@@ -70,7 +70,11 @@ class IndustryProbe {
         workshop.grid(null, 3, reactor);
         workshop.grid(A+"reactor_casing", 3, wall);
         workshop.grid(null, 2, A+"empty_fuel_rod",A+"refined_uranium");
+        String[] quarryFortune={"lapis_lazuli","emerald","lapis_lazuli",A+"advanced_circuit",A+"module_blank",A+"advanced_circuit",
+                "lapis_lazuli","emerald","lapis_lazuli"};
+        workshop.grid(null,3,quarryFortune);
         workshop.grid(A+"reactor_controller", 3, reactor);
+        workshop.grid(A+"quarry_fortune_module",3,quarryFortune);
         workshop.grid(A+"uranium_fuel_rod", 2, A+"empty_fuel_rod",A+"refined_uranium");
         workshop.expect("reactor_controls", true);
         System.out.println("AFTERHOURS_INDUSTRY_OK");

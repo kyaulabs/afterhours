@@ -44,6 +44,8 @@ public final class SessionProbe implements ModInitializer {
 
     private int stage, hexIndex, ticks;
     private boolean failed;
+    private final PhaseRackTrial phaseRack=new PhaseRackTrial();
+    private final GraveTrial graves=new GraveTrial();
     private final GapRailTrial gap=new GapRailTrial();
     private HexTrial trial;
     private AnglerTrial angler;
@@ -78,11 +80,13 @@ public final class SessionProbe implements ModInitializer {
         var a=server.getPlayerList().getPlayerByName("HexTester");
         var b=server.getPlayerList().getPlayerByName("HexWitness");
         if(a==null || !has("joined-HexTester") || multiplayer && (b==null || !has("joined-HexWitness"))) {
-            if (multiplayer && (signals.endsWith("air") || signals.endsWith("hunts") || stage==0 && signals.endsWith("modules"))) {
+            if (multiplayer && (signals.endsWith("air") || signals.endsWith("hunts") || signals.endsWith("rack") || stage==0 && signals.endsWith("modules"))) {
                 for (var player:server.getPlayerList().getPlayers()) player.setPermanentlyInvulnerable(true);
             }
             return;
         }
+        if (signals.endsWith("graves")) { graves.tick(server,a,b); return; }
+        if (signals.endsWith("rack")) { phaseRack.tick(server,a,b); return; }
         if (signals.endsWith("gap")) { gap.tick(server,a,b); return; }
         if (signals.endsWith("hunts")) { hunts.tick(server,a,b); return; }
         if (signals.endsWith("air")) { air.tick(server,a,b); return; }

@@ -10,7 +10,8 @@
     "farmersdelight:cutting_board"
   ],
   "stone_pick": [
-    "minecraft:furnace"
+    "minecraft:furnace",
+    "universal_graves:visual_grave"
   ],
   "kiln": [
     "minecraft:copper_pickaxe",
@@ -328,6 +329,9 @@
     "alaindustrial:ultimate_lunar_panel",
     "alaindustrial:uranium_fuel_rod",
     "alaindustrial:quarry_controller",
+    "alaindustrial:quarry_head",
+    "alaindustrial:quarry_fortune_module",
+    "alaindustrial:quarry_silk_module",
     "energizedpower:teleporter",
     "energizedpower:inventory_teleporter",
     "energizedpower:teleporter_matrix",
@@ -359,6 +363,8 @@
     "hexagens:high_capacity_cell","hexagens:high_output_regulator","hexagens:vein_follower"
   ],
   "infinity_seam": [
+    "hexagens:phase_rack", "hexagens:pattern_encoder", "hexagens:phase_pattern", "hexagens:phase_autocrafter",
+    "hexagens:item_pipe", "hexagens:liquid_pipe", "hexagens:energy_pipe", "hexagens:interface_pipe",
     "hexagens:gap_rail", "hexagens:infinitum_cart",
     "hexagens:infinity_dust", "hexagens:infinitum_ingot", "hexagens:infinity_battery",
     "hexagens:infinity_pickaxe", "hexagens:infinity_axe", "hexagens:infinity_shovel",

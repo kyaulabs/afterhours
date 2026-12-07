@@ -67,12 +67,14 @@ public class WorldProbe implements ClientModInitializer {
         }
         if (game.player != null && seconds >= 3 && !journalSeen) {
             try {
+                if (epochs != null) epochs.markLamps(game);
                 if (journal.visit(game)) {
+                    PowerReadoutProbe.read(game);
                     journalSeen = true;
                     System.out.println("AFTERHOURS_JOURNAL_OK");
                     if (Boolean.getBoolean("afterhours.journalOnly")) { game.stop(); return; }
                 }
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | java.io.IOException e) {
                 e.printStackTrace();
                 game.stop();
                 return;

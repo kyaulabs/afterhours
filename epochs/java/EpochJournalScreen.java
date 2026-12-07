@@ -72,7 +72,7 @@ public final class EpochJournalScreen extends Screen {
                     .orElseGet(() -> ages.stream().filter(c -> !completed.contains(c.quests().getLast().id()))
                             .findFirst().orElse(ages.getLast()));
         }
-        if (selected == null) selected = chapter.quests().stream().filter(q -> !completed.contains(q.id()))
+        if (selected == null) selected = chapter.quests().stream().filter(q -> !q.optional() && !completed.contains(q.id()))
                 .findFirst().orElse(chapter.quests().getLast());
         story = font.split(Component.literal(selected.story()), 224);
         if (selected.structure() != null) {
@@ -156,7 +156,7 @@ public final class EpochJournalScreen extends Screen {
 
     private int nodeX(int index) {
         int n = chapter.quests().size();
-        int spacing = Math.min(52, 224 / n);
+        int spacing = Math.min(52, (WIDTH - 36) / Math.max(1, n - 1));
         return left + (WIDTH - (n - 1) * spacing - 26) / 2 + index * spacing;
     }
 
@@ -166,7 +166,7 @@ public final class EpochJournalScreen extends Screen {
 
     private java.util.List<String> prerequisites(Chapter c, Quest q) {
         int i = c.quests().indexOf(q);
-        if(q.after()!=null)return q.after();
+        if (q.after() != null) return q.after().isEmpty() && c.requires() != null ? java.util.List.of(c.requires()) : q.after();
         String prior=i==0?c.requires():c.quests().get(i-1).id();
         return prior==null?java.util.List.of():java.util.List.of(prior);
     }

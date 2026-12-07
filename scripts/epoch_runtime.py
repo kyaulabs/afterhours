@@ -12,7 +12,7 @@ from zipfile import ZipFile
 from io import BytesIO
 
 
-def compile_runtime(source, libraries=None, extra_libraries=()):
+def compile_runtime(source, libraries=None, extra_libraries=(), compile_only=()):
     cache = source.parent / "dist/epoch-compiler"
     cache.mkdir(parents=True, exist_ok=True)
     javac = shutil.which("javac", path=str(Path(os.environ["JAVA_HOME"]) / "bin")
@@ -38,5 +38,5 @@ def compile_runtime(source, libraries=None, extra_libraries=()):
             jars.append(str(jar))
         subprocess.run([javac, "--release", "25", "-proc:none", "-g:none", "-encoding", "UTF-8",
                         "-classpath", os.pathsep.join(jars), "-d", str(work),
-                        *sorted((source / "java").glob("*.java"))], check=True)
+                        *compile_only, *sorted((source / "java").glob("*.java"))], check=True)
         return {p.relative_to(work).as_posix(): p.read_bytes() for p in work.rglob("*.class")}

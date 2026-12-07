@@ -5,6 +5,9 @@
   "mixins": [
     "CompactingDrawerMixin",
     "CraftingMenuMixin",
+    "GraveGuiAccess",
+    "GraveMenuMixin",
+    "GraveQuickEquipMixin",
     "MeterLogMixin",
     "MultimeterOptionsMixin",
     "PressMoldMakerMixin",

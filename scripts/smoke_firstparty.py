@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import socket
 import subprocess
@@ -45,6 +46,12 @@ def server_classpath(prism, loader):
 def probe_jar(tmp, jdk, cp, game):
     libraries = [cp, *(jar.as_posix() for jar in (game / "mods").glob("*.jar"))]
     libraries.extend(p.as_posix() for p in (DIST / "epoch-compiler").glob("*.jar"))
+    tech = next((game / "mods").glob("TechReborn-*.jar"))
+    with ZipFile(tech) as packed:
+        core = next(path for path in packed.namelist() if path.startswith("META-INF/jars/RebornCore-"))
+        nested = tmp / "reborncore.jar"
+        nested.write_bytes(packed.read(core))
+        libraries.append(nested.as_posix())
     classes = tmp / "classes"
     classes.mkdir()
     sources = sorted((ROOT / "scripts/firstparty").glob("*.java"))
@@ -57,7 +64,8 @@ def probe_jar(tmp, jdk, cp, game):
             jar.write(file, file.relative_to(classes).as_posix())
         jar.writestr("fabric.mod.json", json.dumps({
             "schemaVersion": 1, "id": "afterhours_local_qa", "version": "1.0.0", "environment": "*",
-            "entrypoints": {"main": ["net.kyaulabs.hexagens.SessionProbe"], "client": ["net.kyaulabs.hexagens.SessionClient"]},
+            "entrypoints": {"main": ["net.kyaulabs.hexagens.SessionProbe"], "client": ["net.kyaulabs.hexagens.SessionClient"],
+                            "jei_mod_plugin": ["net.kyaulabs.hexagens.EncoderJeiTrial"]},
             "mixins": [{"config": "exhaust-probe.mixins.json", "environment": "client"}],
         }))
         jar.writestr("exhaust-probe.mixins.json", json.dumps({
@@ -103,7 +111,7 @@ def wait_for(test, processes, timeout, signals):
         time.sleep(.5)
 
 
-def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_only=False, hunts_only=False, gap_only=False):
+def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_only=False, hunts_only=False, gap_only=False, rack_only=False, graves_only=False):
     prism = instance.parent.parent
     cp, assets, jdk = classpath(prism, instance, True)
     index = json.loads((PACK / "modrinth.index.json").read_text())
@@ -121,7 +129,7 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
         with (game / "options.txt").open("a", encoding="utf-8") as options:
             options.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:5\nsimulationDistance:5\nmaxFps:35\n')
         # Inspect the suit's blended exhaust under the pack shaders and on two vanilla-rendered clients.
-        if not angler_only and (dedicated or not (modules_only or air_only or hunts_only or gap_only)):
+        if not angler_only and (dedicated or not (modules_only or air_only or hunts_only or gap_only or rack_only)):
             with (game / "config/iris.properties").open("a", encoding="utf-8") as iris:
                 iris.write("\nenableShaders=false\n")
         games[name] = game
@@ -146,7 +154,7 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
             "white-list=true\nenforce-whitelist=true\n"
             "spawn-protection=0\nview-distance=5\nsimulation-distance=5\nlevel-seed=8723101\n"
             "enable-rcon=false\nenable-query=false\nmanagement-server-enabled=false\n")
-    phases = (["gap"] if gap_only else ["hunts"] if hunts_only else ["air"] if air_only else ["angler"] if angler_only else ["modules", "air"] if modules_only
+    phases = (["graves"] if graves_only else ["rack"] if rack_only else ["gap"] if gap_only else ["hunts"] if hunts_only else ["air"] if air_only else ["angler"] if angler_only else ["modules", "air"] if modules_only
               else ["play", "reload", "air"] if dedicated else ["play", "air"])
     for phase in phases:
         signals = tmp / phase
@@ -168,8 +176,8 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
                     "-cp", cp, "net.fabricmc.loader.impl.launch.knot.KnotClient", "--username", name,
                     "--uuid", f"0000000000004000800000000000000{i+1}", "--accessToken", "0", "--version", deps["minecraft"],
                     "--gameDir", game.as_posix(), "--assetsDir", (prism / "assets").as_posix(), "--assetIndex", assets,
-                    "--width", "960" if i == 0 or angler_only else "720",
-                    "--height", "540" if i == 0 or angler_only else "405"], log, client=True)
+                    "--width", "1280" if rack_only and i==0 else "960" if i == 0 or angler_only or rack_only or graves_only else "720",
+                    "--height", "720" if rack_only else "540" if i == 0 or angler_only or graves_only else "405"], log, client=True)
                 if dedicated and i == 0:
                     wait_for(lambda: (signals / f"joined-{name}").exists(), processes, 240, signals)
             wait_for(lambda: (signals / "passed").is_file(), processes, 1500 if atlas else 510, signals)
@@ -182,7 +190,13 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
                 proc.stdin.flush()
                 if proc.wait(60):
                     raise RuntimeError("Dedicated server did not save and stop cleanly")
-        if phase == "gap":
+        if phase == "rack":
+            for name in players:
+                capture = DIST / "phase-rack" / mode / name
+                capture.mkdir(parents=True, exist_ok=True)
+                for shot in (games[name] / "screenshots").glob("phase-*.png"):
+                    shutil.copyfile(shot, capture / shot.name)
+        elif phase == "gap":
             for name in players:
                 capture = DIST / "gap-rail" / mode / name
                 capture.mkdir(parents=True, exist_ok=True)
@@ -206,7 +220,7 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
                 capture.mkdir(parents=True, exist_ok=True)
                 for shot in (games[name] / "screenshots").glob("angler-*.png"):
                     shutil.copyfile(shot, capture / shot.name)
-        elif phase != "reload":
+        elif phase not in ("reload", "graves"):
             if phase == "modules":
                 for name in players:
                     capture = DIST / "hex-attachments" / mode / name
@@ -228,6 +242,8 @@ if __name__ == "__main__":
     scope.add_argument("--atlas", action="store_true", help="Also complete every Echo and the Meridian reward with a second player present")
     scope.add_argument("--modules-only", action="store_true", help="Stop after exercising the 17 Hexes, four upgrades and fall controls")
     scope.add_argument("--angler-only", action="store_true", help="Check exclusive Void spawns and record the synchronized bite with pack shaders")
+    scope.add_argument("--rack-only", action="store_true", help="Exercise warehouse storage and real machine patterns")
+    scope.add_argument("--graves-only", action="store_true", help="Check first-death recovery and multiplayer ownership")
     scope.add_argument("--gap-only", action="store_true", help="Transfer occupied and loaded carts through paired Gap Rails")
     scope.add_argument("--hunts-only", action="store_true", help="Craft, summon and defeat the four End Game bosses")
     scope.add_argument("--air-only", action="store_true", help="Check the passive visor seal, exposure, HUD and private countdown")
@@ -235,8 +251,11 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.dedicated and not args.accept_eula:
         parser.error("The dedicated server requires --accept-eula")
+    if args.dedicated and args.graves_only:
+        # This inventory test runs two clients and does not need the host's audio device.
+        os.environ.setdefault("ALSOFT_DRIVERS", "null")
     if args.atlas and not args.dedicated:
         parser.error("Use --dedicated with --atlas, or smoke_prism.py for the singleplayer discovery atlas")
     DIST.mkdir(exist_ok=True)
     with single_client(), tempfile.TemporaryDirectory(dir=DIST, prefix="firstparty-") as tmp:
-        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas, args.modules_only, args.angler_only, args.air_only, args.hunts_only, args.gap_only)
+        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas, args.modules_only, args.angler_only, args.air_only, args.hunts_only, args.gap_only, args.rack_only, args.graves_only)

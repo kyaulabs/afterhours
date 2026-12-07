@@ -246,17 +246,18 @@ def run(args, tmp):
     world_markers = () if args.journal_only else ("AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain")
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
                    "AFTERHOURS_JOURNEYMAP_OK", "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_JER_TRADES_OK", "AFTERHOURS_OVERFLOW_OK",
+                   "AFTERHOURS_POWER_UNITS_OK",
                    *world_markers):
         if marker not in result:
             raise ValueError(f"Missing {marker!r} in {log}")
     if error := re.search(r"Mod \S+ provides a broken implementation of ModMenuApi", result):
         raise ValueError(f"{error.group()}. See {log}")
     previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room",
-                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench","gap_rail")
+                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench","gap_rail","phase_factory")
                 for angle in ("", "-turned")]
     for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
                     "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum",
-                    "end_game", "seam-bait-source", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
+                    "end_game", "seam-bait-source", "end-smelter", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     if args.journal_only:

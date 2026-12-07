@@ -26,7 +26,8 @@ class JournalProbe {
             {"Suit workshop (optional)", "Set the Hex Workbench", "hex_workbench"},
             {"Freight yard (optional)", "Sign for a live delivery", "power_siding"},
             {"Freight yard (optional)", "Count the copper home", "goods_shed"},
-            {"Infinitum forge (optional)", "Bridge the gap", "gap_rail"}
+            {"Infinitum forge (optional)", "Bridge the gap", "gap_rail"},
+            {"Infinitum forge (optional)", "Teach the workshop", "phase_factory"}
     };
     private int structure, angle, mapWait;
     private boolean mapSeen, mapWelcomeSeen;
@@ -51,13 +52,13 @@ class JournalProbe {
                 return false;
             }
             if (mapWait == 0 && screen != null) return false;
-            if (++mapWait > 15) throw new IllegalStateException("Z did not open JourneyMap: " + screen);
+            if (++mapWait > 15) throw new IllegalStateException("M did not open JourneyMap: " + screen);
             if (mapWait == 1) {
                 var map = Arrays.stream(game.options.keyMappings)
                         .filter(k -> k.getName().equals("key.journeymap.map_toggle_alt")).findFirst().orElseThrow();
-                if (!map.saveString().equals("key.keyboard.z"))
+                if (!map.saveString().equals("key.keyboard.m"))
                     throw new IllegalStateException("Fullscreen map key: " + map.saveString());
-                KeyMapping.click(InputConstants.getKey("key.keyboard.z"));
+                KeyMapping.click(InputConstants.getKey("key.keyboard.m"));
             }
             return false;
         }
@@ -71,7 +72,7 @@ class JournalProbe {
             if (!key.saveString().equals("key.keyboard.j")) throw new IllegalStateException("Journal key conflict or missing J");
             long bindings = Arrays.stream(game.options.keyMappings).filter(k -> k.saveString().equals(key.saveString())).count();
             if (bindings != 1) throw new IllegalStateException("J has " + bindings + " active bindings");
-            if (!redstone.multimeter.client.Keybinds.TOGGLE_METER.saveString().equals("key.keyboard.m")
+            if (!redstone.multimeter.client.Keybinds.TOGGLE_METER.saveString().equals("key.keyboard.z")
                     || !redstone.multimeter.client.Keybinds.PAUSE_TIMELINE.saveString().equals("key.keyboard.pause")
                     || !redstone.multimeter.client.Keybinds.OPEN_MULTIMETER_SCREEN.saveString().equals("key.keyboard.f7"))
                 throw new IllegalStateException("Incorrect multimeter hotkeys");
@@ -105,6 +106,7 @@ class JournalProbe {
         if (screen == null || !screen.getTitle().getString().equals("Epoch journal")) return false;
         if (!closed && visited > 0 && structure == 0 && baitPreview == 0) {
             String prior = chapters.get(visited - 1).getAsJsonObject().get("id").getAsString();
+            if (prior.equals("pneumatics")) capture(game, "end-smelter");
             if (java.util.Set.of("wood", "iron", "charcoal", "signal_work", "automation", "industry", "atomic",
                     "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum", "end_game").contains(prior))
                 capture(game, prior);
@@ -144,7 +146,7 @@ class JournalProbe {
                     throw new IllegalStateException("Flavor text overlaps the materials row: " + story);
                 String detail = screen.getNarrationMessage().getString();
                 for (String part : new String[]{title, story, quest.get("description").getAsString(),
-                        quest.get("id").getAsString().equals("bench") ? "Available" : "Locked"}) {
+                        java.util.Set.of("bench","recover_gear").contains(quest.get("id").getAsString()) ? "Available" : "Locked"}) {
                     if (!detail.contains(part)) throw new IllegalStateException("Missing " + part + " in " + detail);
                 }
                 if (quest.has("summon")) {
@@ -188,7 +190,11 @@ class JournalProbe {
                     preview.onClose();
                 }
             }
-            click(screen, c.getAsJsonArray("quests").get(0).getAsJsonObject().get("title").getAsString());
+            click(screen, switch (c.get("id").getAsString()) {
+                case "wood" -> "Back for your gear (optional)";
+                case "pneumatics" -> "Fire an End stone smelter (optional)";
+                default -> c.getAsJsonArray("quests").get(0).getAsJsonObject().get("title").getAsString();
+            });
         } else if (baitPreview == 0) {
             openChapter(screen, "End Game");
             click(screen, "Draw up Evercoil");
