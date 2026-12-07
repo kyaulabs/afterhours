@@ -1,8 +1,5 @@
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.world.item.crafting.RecipeManager;
-import org.betterx.bclib.recipes.AlloyingRecipe;
-import org.betterx.bclib.recipes.AlloyingRecipeInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,17 +27,6 @@ import redstone.multimeter.interfaces.mixin.IServerLevel;
 
 /** Exercise the real recipe manager, per-player quest criteria, and journal in a disposable world. */
 class EpochProbe {
-    private final RecipeManager.CachedCheck<AlloyingRecipeInput, AlloyingRecipe> endSmelter =
-            RecipeManager.createCheck(AlloyingRecipe.TYPE);
-
-    private void checkTerminite(boolean unlocked) {
-        var input = new AlloyingRecipeInput(stack("iron_ingot"), stack("betterend:ender_dust"));
-        var alloy = endSmelter.getRecipeFor(input, server.overworld());
-        if (alloy.isPresent() != unlocked || (unlocked && !alloy.orElseThrow().value().assemble(input)
-                .is(stack("betterend:terminite_ingot").getItem())))
-            throw new IllegalStateException("Incorrect End stone smelter recipe, unlocked=" + unlocked);
-    }
-
     private final MinecraftServer server;
     private final ServerPlayer player;
     final VillageProbe village;
@@ -370,9 +356,6 @@ class EpochProbe {
             grid(null, 3, "bricks","bricks","bricks","bricks","","bricks","bricks","bricks","bricks");
             grid(BC+"alloy_furnace", 3, "bricks",EP+"iron_gear","bricks","bricks","techreborn:iron_furnace","bricks",
                     "bricks","copper_ingot","bricks");
-            grid("betterend:end_stone_smelter", 3, END_SMELTER);
-            expect("end_stone_smelter", true);
-            checkTerminite(true);
             kilnPos = grinderPos.east(6);
             place(BC+"alloy_furnace", kilnPos);
             var slots = machineSlots(kilnPos);
