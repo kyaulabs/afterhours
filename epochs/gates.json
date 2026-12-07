@@ -55,7 +55,20 @@
     "farmersdelight:skillet",
     "farmersdelight:cooking_pot",
     "farmersdelight:stove",
-    "storagedrawers:iron_storage_upgrade"
+    "storagedrawers:iron_storage_upgrade",
+    "betterend:iron_hammer",
+    "betterend:thallasium_pickaxe",
+    "betterend:thallasium_axe",
+    "betterend:thallasium_shovel",
+    "betterend:thallasium_hoe",
+    "betterend:thallasium_sword",
+    "betterend:thallasium_spear",
+    "betterend:thallasium_hammer",
+    "betterend:thallasium_helmet",
+    "betterend:thallasium_chestplate",
+    "betterend:thallasium_leggings",
+    "betterend:thallasium_boots",
+    "betterend:thallasium_anvil"
   ],
   "iron_pick": [
     "betterend:golden_hammer",
@@ -112,7 +125,16 @@
     "farmersdelight:golden_knife",
     "farmersdelight:diamond_knife",
     "farmersdelight:netherite_knife",
-    "storagedrawers:gold_storage_upgrade"
+    "storagedrawers:gold_storage_upgrade",
+    "betterend:golden_hammer",
+    "betterend:diamond_hammer",
+    "betterend:netherite_hammer",
+    "betterend:crystalite_helmet",
+    "betterend:crystalite_chestplate",
+    "betterend:crystalite_leggings",
+    "betterend:crystalite_boots",
+    "betterend:elytra_armored",
+    "betterend:elytra_crystalite"
   ],
   "iron_furnace": [
     "techreborn:solid_fuel_generator"
@@ -160,6 +182,7 @@
     "storagedrawers:fill_level_upgrade"
   ],
   "alloy_kiln": [
+    "redcraft:brass_ingot",
     "betterend:end_stone_smelter",
     "betterend:terminite_ingot",
     "betterend:terminite_block",
@@ -189,8 +212,7 @@
     "betterend:aeternium_chestplate",
     "betterend:aeternium_leggings",
     "betterend:aeternium_boots",
-    "betterend:aeternium_anvil",
-    "redcraft:brass_ingot"
+    "betterend:aeternium_anvil"
   ],
   "brass_batch": [
     "redcraft:pneumatic_tube"

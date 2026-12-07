@@ -12,3 +12,4 @@ key_key.journeymap.map_toggle_alt:key.keyboard.m
 key_key.wover.story_journal:key.keyboard.apostrophe
 key_rsmm.keybind.toggleMeter:key.keyboard.z
 key_key.journeymap.minimap_toggle_alt:key.keyboard.backslash
+key_key.wover.story_journal:key.keyboard.apostrophe
