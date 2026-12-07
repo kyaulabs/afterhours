@@ -9,6 +9,10 @@ import struct
 from pathlib import Path
 from mathutils import Vector, Quaternion
 from math import sin, cos, pi, radians
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evercoil_model
+import wyrm_model
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'resources/assets/hexagens'
@@ -19,18 +23,26 @@ PALETTE={'hide':'504a58','deep':'322f39','rim':'716876','stone':'726e79','shade'
          'quill':'493762','mantle':'61586f','belly':'8b7998','scale':'66606e','ridge':'817782',
          'ivory':'cfbfaa','amethyst':'884ee6','facet':'c2aeff','ice':'86e7ff','pearl':'acabb9','glass':'67419b','membrane':'312a3c'}
 EMIT={'gold','violet','blue','ice','amethyst','facet'}
+PALETTE.update(wyrm_model.PALETTE)
+EMIT.update(wyrm_model.EMISSIVE)
+PALETTE.update(evercoil_model.PALETTE)
+EMIT.update(evercoil_model.EMISSIVE)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 materials={}
 swatches=bpy.data.images.load(str(ASSETS/'textures/entity/hunt_skin.png'))
 swatches.pack()
+wyrm_skin_path = ASSETS / 'textures/entity/wyrm_skin.png'
+wyrm_model.write_skin(wyrm_skin_path)
+wyrm_skin = bpy.data.images.load(str(wyrm_skin_path))
+wyrm_skin.pack()
 for key,col in PALETTE.items():
     rgb=tuple(int(col[i:i+2],16)/255 for i in (0,2,4))
     m=bpy.data.materials.new(key)
     m.diffuse_color=tuple((v/12.92 if v<.04045 else ((v+.055)/1.055)**2.4) for v in rgb)+(1,)
     m.use_nodes=True
     nodes=m.node_tree.nodes
-    tex=nodes.new('ShaderNodeTexImage');tex.image=swatches;tex.interpolation='Closest'
+    tex=nodes.new('ShaderNodeTexImage');tex.image=wyrm_skin if key.startswith('wyrm_') else swatches;tex.interpolation='Closest'
     tint=nodes.new('ShaderNodeMixRGB');tint.blend_type='MULTIPLY'
     tint.inputs[0].default_value=1;tint.inputs[2].default_value=m.diffuse_color
     links=m.node_tree.links;links.new(tex.outputs['Color'],tint.inputs[1])
@@ -201,140 +213,13 @@ def hart():
     return c
 
 def coil():
-    c=Creature('evercoil')
-    c.link('tapered mantle','body',(0,-2.25,1.48),(0,-.46,1.27),(.35,.44),(2.24,1.72),'hide')
-    c.link('brow','body',(0,-.58,1.25),(0,.76,.99),(2.30,1.75),(1.65,1.08),'shade')
-    c.link('dorsal shield','body',(0,-2,1.65),(0,-.72,2.03),(.43,.18),(1.82,.28),'rim')
-    for s in (-1,1):
-        c.link('brow ridge','body',(s*.87,-.32,1.62),(s*.73,.97,1.27),(.52,.33),(.30,.21),'rim')
-        c.link('mantle skirt','body',(s*.7,-1.24,1.21),(s*.91,.12,.77),(.46,.44),(.49,.39),'shade')
-    c.plate('spiral plate','body',(0,-.5,2.10),(1.60,1.58,.18),'deep')
-    for i in range(28):
-        a=i*pi/5; b=(i+1)*pi/5; r=.71*(1-i/32);q=.71*(1-(i+1)/32)
-        c.link('infinity spiral','body',(r*cos(a),-.5+r*sin(a),2.208),(q*cos(b),-.5+q*sin(b),2.208),(.08,.08),(.08,.08),'blue' if i%6<3 else 'violet')
-    for s in (-1,1):
-        c.link('orbital hood','body',(s*.94,-.13,1.61),(s*.75,.91,1.29),(.57,.42),(.53,.23),'mantle')
-        c.plate('recessed eye','body',(s*.83,.72,1.08),(.62,.34,.49),'deep')
-        c.plate('iris border','body',(s*.83,.905,1.09),(.44,.062,.36),'violet')
-        c.plate('iris','body',(s*.83,.944,1.09),(.31,.045,.25),'blue')
-        c.plate('slit pupil','body',(s*.83,.975,1.09),(.14,.034,.24),'deep')
-        c.plate('eye glint','body',(s*.83-.08,1.0,1.16),(.07,.035,.07),'ice')
-        for j in range(3):
-            c.link('mantle ridge','body',(s*(.22+j*.27),-1.91+j*.12,1.69-j*.13),
-                   (s*(.45+j*.28),-.62,2.1-j*.23),(.23,.26),(.35,.21),'mantle' if j!=1 else 'scale')
-        for j in range(4):
-            name=f'arm{j}_{s}'
-            x=(.42+j*.12)*s;y=.48-j*.20
-            tip=(4.65,2.75,.55,-1.76)[j]
-            side=(1.85,3.70,4.0,3.05)[j]*s
-            stem=Vector((side,tip,0)).normalized()
-            cross=Vector((stem.y,-stem.x,0))*s
-            base=Vector((side*.79,tip*.77,.64+.13*(j%2)))
-            radius=.51+.08*(j%3)
-            pts=[Vector((x,y,.82)),Vector((s*(1+j*.12),y+.46,.48)),
-                 Vector((side*.60,tip*.52,.49)),base]
-            # A hooked silhouette with a hollow center reads from the platform above.
-            for deg in (-55,5,65,125,186):
-                a=radians(deg)
-                pts.append(base+radius*(stem*(1+sin(a))+cross*(1-cos(a)))+Vector((0,0,.14+.30*(1+sin(a)))))
-            widths=[.69,.64,.54,.44,.35,.28,.21,.15,.07]
-            c.chain(name,'body',pts,[(w,w*.84) for w in widths],'mantle')
-            for k in range(1,7):
-                delta=Vector(pts[k+1])-Vector(pts[k]);w=widths[k]
-                sleeve=name+str(k)
-                for step in (.3,.75) if delta.length>.64 else (.48,):
-                    mid=delta*step;mid.z-=w*.27
-                    # Offset the suckers up the inner flank so a standing hunter can read them.
-                    mid.x-=s*w*.32
-                    c.plate('sucker rim',sleeve,mid,(w*.55,w*.59,w*.32),'belly')
-                    c.plate('sucker hollow',sleeve,mid+Vector((-s*w*.125,0,w*.12)),(w*.27,w*.28,w*.17),'quill')
-    for s in (-1,1):
-        c.link('fold of siphon','body',(s*.44,.52,.91),(s*.26,1.06,.65),(.37,.44),(.31,.29),'quill')
-        c.link('lower beak','body',(s*.12,.66,.77),(s*.07,1.1,.54),(.24,.27),(.08,.11),'bone')
-    return c
+    return evercoil_model.model(Creature, materials)
+
 
 def wyrm():
-    c=Creature('void_wyrm')
-    c.link('haunch','body',(0,-2.5,1.55),(0,-.4,2.02),(1.85,1.8),(2.5,2.25),'hide')
-    c.link('chest','body',(0,-.4,2.02),(0,1.54,2.19),(2.5,2.25),(2.23,2.44),'shade')
-    c.chain('neck','body',[(0,1.12,2.32),(0,2.04,2.96),(0,2.85,3.59)],[(1.65,1.64),(1.22,1.38),(.98,.99)],'hide')
-    c.joint('skull','neck1',(0,.81,.63))
-    c.link('brow','skull',(0,-.42,.12),(0,.84,.05),(1.42,1.03),(1.14,.73),'shade')
-    c.link('muzzle','skull',(0,.62,.04),(0,1.58,-.02),(1.10,.70),(.82,.43),'hide')
-    c.joint('jaw','skull',(0,.34,-.34))
-    for s in (-1,1):
-        c.link('split mandible','jaw',(s*.37,0,.01),(s*.23,1.16,-.05),(.32,.29),(.29,.19),'rim')
-        c.link('fang','skull',(s*.37,1.28,-.15),(s*.34,1.3,-.55),(.15,.19),(.03,.04),'bone')
-        c.link('horn','skull',(s*.52,-.12,.44),(s*.96,-1.25,.96),(.41,.43),(.06,.08),'bone')
-        c.plate('eye','skull',(s*.65,.31,.18),(.10,.32,.16),'violet')
-        for j in range(4):
-            c.plate('ore between ribs','body',(s*(1.16-.07*j),.76-j*.73,2.1),(.21,.24,.61),'glass' if j%2 else 'violet')
-        wing=f'wing{s}';c.joint(wing,'body',(s*.90,.44,2.76))
-        pts=[(0,0,0),(s*1.2,.12,.78),(s*2.68,.35,1.96),(s*4.16,-.24,1.46),(s*5.25,-1.07,.72)]
-        for j,(a,b) in enumerate(zip(pts,pts[1:])):
-            c.link('wing spar',wing,a,b,(.25,.30),(.19,.23),'glass' if j in (0,2) else 'rim')
-        wrist=pts[2];edges=[(s*.56,-1.68,-.24),(s*2.30,-2.0,-.19),(s*3.76,-1.85,.21),pts[-1]]
-        for j in range(3):
-            a,b,d=map(Vector,(wrist,edges[j],edges[j+1]))
-            top=[a,b,d]; bottom=[p-Vector((0,0,.07)) for p in top]
-            c.mesh('wing membrane',wing,top+bottom,[(0,1,2),(5,4,3),(0,3,4,1),(1,4,5,2),(2,5,3,0)],'membrane')
-            c.link('wing finger',wing,wrist,edges[j],(.14,.17),(.06,.07),'rim')
-        c.link('crystal wrist',wing,(s*2.3,.28,1.75),wrist,(.26,.24),(.16,.15),'violet')
-    legs(c,[(.90,1.10,1.88,1.65,.86),(.87,-1.65,1.7,1.5,.96)])
-    pts=[(0,-1.93,1.63),(0,-3.15,1.27),(0,-4.45,.91),(0,-5.64,.62),(0,-6.75,.39),(0,-7.60,.23)]
-    c.chain('tail','body',pts,[(1.44,1.31),(1.21,.98),(.87,.70),(.62,.52),(.40,.34),(.10,.11)],'hide')
-    for s in (-1,1):
-        for j in range(5):
-            y=1.42-j*.66;z=2.15-max(0,-y)*.20
-            c.link('overlapping flank scale','body',(s*1.04,y-.22,z),(s*1.23,y+.28,z+.13),(.39,.68),(.47,.87),'rim' if j%3==0 else 'hide')
-        for j in range(3):
-            c.link('neck plate','neck0',(s*.54,j*.26,.05+j*.16),(s*.77,j*.26-.22,.14+j*.16),(.39,.34),(.21,.21),'rim')
-        c.link('brow ridge','skull',(s*.49,-.12,.43),(s*.68,.53,.29),(.32,.19),(.20,.16),'rim')
-        c.link('jaw ore','skull',(s*.57,.45,-.21),(s*.55,.77,-.16),(.12,.17),(.09,.11),'violet')
-        for j in range(3):
-            c.link('toe claw','leg0_'+str(s)+'1',(j*.17-.18,.40,-.63),(j*.17-.18,.72,-.66),(.13,.15),(.04,.06),'bone')
-    for j in range(7):
-        y=1.32-j*.54;z=3.15-max(0,-y)*.22
-        c.link('infinitum scute','body',(0,y,z),(0,y-.39,z+.52-j*.03),(.35,.39),(.075,.095),'violet' if j%2 else 'blue')
-    for j in range(3):
-        c.plate('throat scute','neck0',(0,.25+j*.23,-.48+j*.13),(.92-j*.07,.31,.13),'bone')
-    # The ore breaks through the spine in clusters with broad roots and dark host rock between them.
-    for j in range(6):
-        y=1.0-j*.62;z=3.12-.18*max(0,-y)
-        for s in (-1,1):
-            base=(s*.47,y,z-.05)
-            c.shard('spinal ore cluster','body',base,(s*(.84+.14*(j%2)),y-.46,z+(.70-j*.07)),.23-j*.013,
-                    ('amethyst','glass','blue')[(j+(s==1))%3])
-    for s in (-1,1):
-        c.link('horn spur','skull',(s*.79,-.73,.65),(s*1.04,-1.12,1.25),(.28,.29),(.08,.10),'ivory')
-        c.link('nostril','skull',(s*.36,1.21,.19),(s*.28,1.43,.16),(.11,.09),(.13,.09),'deep')
-        for j in range(3):
-            c.link('teeth','skull',(s*.49,.67+j*.22,-.19),(s*.46,.71+j*.22,-.39),(.14,.15),(.06,.06),'ivory')
-        for j in range(4):
-            c.plate('angular rib shield','body',(s*1.08,.89-j*.61,2.50-j*.07),(.44,.51,.39),'scale')
-        for i in range(2):
-            bone=f'leg{i}_{s}0'
-            c.link('shoulder guard',bone,(s*.14,-.04,.18),(s*.22,.11,-.49),(.77,.77),(.61,.45),'scale')
-            c.plate('elbow plate',f'leg{i}_{s}1',(s*.18,0,-.04),(.45,.52,.42),'ridge')
-        wing=f'wing{s}'
-        c.shard('wing root infection',wing,(s*.25,.0,.22),(s*.51,-.16,1.08),.24,'glass')
-        c.link('carpal plate',wing,(s*2.33,.31,1.72),(s*2.80,.29,1.95),(.37,.38),(.45,.45),'scale')
-        c.link('wing thumb',wing,(s*2.70,.34,1.90),(s*2.85,.73,2.26),(.28,.25),(.08,.10),'ivory')
-        for j,(ey,ez,ex) in enumerate([(-1.75,-.04,1.35),(-1.94,.04,3.0),(-1.52,.47,4.48)]):
-            wrist=Vector((s*2.68,.35,1.96));end=Vector((s*ex,ey,ez))
-            c.link('membrane fold',wing,wrist.lerp(end,.22),end,(.17,.14),(.08,.07),'quill')
-        for j in range(4):
-            w=1-j*.15;bone='tail'+str(j)
-            c.plate('tail armor',bone,(s*.42*w,-.4,.22*w),(.35*w,.64,.30*w),'scale')
-            c.shard('tail ore',bone,(s*.12,-.38,.30*w),(s*.35*w,-.69,.66*w),.12*w,'glass')
-    for j in range(3):
-        c.link('keel plate','neck0',(0,.38+j*.23,-.48+j*.13),(0,.56+j*.23,-.30+j*.13),
-               (.82-j*.08,.16),(.71-j*.08,.13),'ridge' if j!=1 else 'bone')
-    return c
+    return wyrm_model.model(Creature, materials)
 
-import sys
-sys.path.insert(0,str(Path(__file__).resolve().parent))
-from hunt_motion import animate
+from hunt_motion import COIL_SWIMS, EVERCOIL_INTERVALS, WYRM_INTERVALS, animate
 import bmesh
 for fn in (flint,hart,coil,wyrm):
     creature=fn()
@@ -342,6 +227,9 @@ for fn in (flint,hart,coil,wyrm):
         bm=bmesh.new();bm.from_mesh(obj.data)
         assert all(edge.is_manifold for edge in bm.edges),obj.name
         assert all(face.calc_area()>1e-8 for face in bm.faces),obj.name
+        if creature.name in ('evercoil', 'void_wyrm'):
+            bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+            bm.to_mesh(obj.data)
         bm.free()
     animate(creature,MOVES,ASSETS,PALETTE,EMIT)
     # Collections open as a lineup. Packed geometry was sampled at the entity origin.
@@ -349,5 +237,9 @@ for fn in (flint,hart,coil,wyrm):
 scene.frame_set(1)
 for i,name in enumerate(MOVES):
     scene.timeline_markers.new(name,frame=1+i*9)
+scene.timeline_markers.new('Wyrm ledge climb', frame=1 + 2*(WYRM_INTERVALS+1))
+scene.timeline_markers.new('Wyrm display wing fan', frame=1 + 15*(WYRM_INTERVALS+1))
+for index, move in enumerate(COIL_SWIMS, start=15):
+    scene.timeline_markers.new('Evercoil ' + move.replace('_', ' '), frame=1+index*(EVERCOIL_INTERVALS+1))
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art/void_hunts.blend'),compress=True)

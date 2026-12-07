@@ -4,23 +4,27 @@ import json
 from zipfile import ZipFile, ZipInfo
 
 from crucible_model import crucible_models
+from phase_models import DEVICES, PIPES, models as phase_models
+from phase_textures import textures as phase_textures
 from epoch_runtime import compile_runtime
 
 
 HEXES = "threat surveyor assay lowlight aegis repulsor bore tether impulse brace hauler cruise anchor brake recall quiet_step vector life_support".split()
 ARMOR = "parallax_visor arc_mantle fulcrum_greaves lodestone_treads".split()
 PARTS = "infinity_shard hex_cell regulator high_capacity_cell high_output_regulator silk_lining vein_follower bore_collar survey_sight crossing_rig".split()
-PARTS += ["infinity_dust", "infinitum_ingot", "angler_lure", "infinitum_cart"]
+PARTS += ["infinity_dust", "infinitum_ingot", "angler_lure", "infinitum_cart", "phase_pattern"]
 PARTS += "fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart".split()
 TOOLS = ["pickaxe", "axe", "shovel", "hoe"]
 INFINITY = ["infinity_" + kind for kind in [*TOOLS, "sword", "bow", "battery"]] + ["counterweight"]
-BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal", "wyrmheart_crucible", "gap_rail"]
+BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal", "wyrmheart_crucible", "gap_rail", *DEVICES, *PIPES]
 
 
 def build_hexagens(root):
     source = root / "hexagens"
     extras = json.loads((source / "compiler-libraries.json").read_text())
-    entries = compile_runtime(source, root / "epochs/compiler-libraries.json", extras)
+    entries = compile_runtime(source, root / "epochs/compiler-libraries.json", extras,
+                              compile_only=[root / "epochs/java/EpochGates.java"])
+    entries.pop("net/kyaulabs/afterhours/EpochGates.class")
     entries["LICENSE"] = (root / "LICENSE").read_bytes().replace(b"\r\n", b"\n")
     for path in (source / "resources").rglob("*"):
         if path.is_file():
@@ -79,6 +83,9 @@ def build_hexagens(root):
              "on_false":item_model("infinity_bow"),"on_true":{"type":"minecraft:range_dispatch","property":"minecraft:use_duration",
              "scale":.05,"fallback":item_model("infinity_bow_pulling_0"),"entries":[{"threshold":t,"model":item_model("infinity_bow_pulling_"+str(i))}
              for i,t in enumerate((.65,.9),1)]}}})
+    names.update({"menu.hexagens.phase_rack":"Phase Rack", "menu.hexagens.phase_crafter":"Slab Autocrafter",
+                  "menu.hexagens.phase_encoder":"Pattern Encoder", "block.hexagens.phase_autocrafter":"Slab Autocrafter",
+                  "item.hexagens.written_pattern":"Pattern · %s"})
     names.update({"mode.hexagens."+kind:kind.title() for kind in TOOLS})
     names.update({"item.hexagens.counterweight":"Phase Cutter",
                   "item.hexagens.infinity_sword":"Echoes of the Infinite",
@@ -106,7 +113,11 @@ def build_hexagens(root):
         "type": "minecraft:select", "property": "minecraft:display_context",
         "cases": [{"when": "gui", "model": {"type": "minecraft:model", "model": "hexagens:item/wyrm_heart"}}],
         "fallback": {"type": "minecraft:model", "model": "hexagens:item/wyrm_heart_held"}}})
+    phase_textures(entries)
+    phase_models(resource)
     for block in BLOCKS:
+        if block in DEVICES or block in PIPES:
+            continue
         if block == "gap_rail":
             resource("assets/hexagens/blockstates/gap_rail", {"variants": {
                 f"facing={f},part={i}": {"model":f"hexagens:block/gap_rail_{i}", "y":angle}
@@ -144,11 +155,17 @@ def build_hexagens(root):
             {"type": "minecraft:item", "name": "hexagens:infinity_shard", "modifier": {"type": "minecraft:explosion_decay"}}
         ]}]}]
     })
-    for name in ("voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench", "wyrmheart_crucible", "gap_rail"):
+    for name in ("voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "hex_workbench", "wyrmheart_crucible", "gap_rail", *DEVICES, *PIPES):
+        if name=="phase_autocrafter":
+            resource("data/hexagens/loot_table/blocks/"+name,{"type":"minecraft:block","pools":[{"rolls":1,"entries":[{
+                "type":"minecraft:item","name":"hexagens:"+name,"modifier":[
+                    {"type":"minecraft:set_count","count":2,"condition":{"type":"minecraft:match_block",
+                     "blocks":"hexagens:"+name,"state":{"upper":"true"}}},{"type":"minecraft:explosion_decay"}]}]}]})
+            continue
         resource("data/hexagens/loot_table/blocks/" + name, {"type":"minecraft:block","pools":[{"rolls":1,"entries":[
                  {"type":"minecraft:item","name":"hexagens:"+name}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]})
     stone = ["infinity_ore", "voidstone", "refined_voidstone"]
-    for tag,values in {"mineable/pickaxe": [*stone, "gap_rail", "wyrmheart_crucible", "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
+    for tag,values in {"mineable/pickaxe": [*stone, *DEVICES, *PIPES, "gap_rail", "wyrmheart_crucible", "charging_rack","hex_charging_station","hex_workbench"], "needs_diamond_tool": stone}.items():
         resource("data/minecraft/tags/block/"+tag, {"replace": False, "values":["hexagens:"+v for v in values]})
 
     resource("data/hexagens/recipe/refined_voidstone", {"type":"minecraft:smelting","category":"blocks",
@@ -171,7 +188,7 @@ def build_hexagens(root):
     alloy = "hexagens:infinitum_ingot"
     for name,process,ingredients,count,power,time in [
             ("infinity_dust","grinder",[shard],2,16,160),
-            ("infinitum_ingot","alloy_smelter",[dust,"techreborn:tungstensteel_ingot"],1,64,240)]:
+            ("infinitum_ingot","alloy_smelter",[dust,"techreborn:tungstensteel_ingot"],1,32,480)]:
         resource("data/hexagens/recipe/"+name,{"type":"techreborn:"+process,
                  "ingredients":[{"ingredient":item} for item in ingredients],"outputs":[{"id":"hexagens:"+name,"count":count}],
                  "power":power,"time":time})
@@ -206,9 +223,19 @@ def build_hexagens(root):
     recipes["infinity_battery"]=(["IPI","CSC","IPI"],dict(I=alloy,P=copper,C="hexagens:high_capacity_cell",S=shard))
     recipes["counterweight"]=(["PA ","ICI"," SH"],dict(P="hexagens:infinity_pickaxe",A="hexagens:infinity_axe",
                              I=alloy,C="hexagens:high_output_regulator",S="hexagens:infinity_shovel",H="hexagens:infinity_hoe"))
+    recipes.update({
+        "phase_rack": (["IGI","CXC","IEI"],dict(I=alloy,G="minecraft:tinted_glass",C=shard,X="xnet:controller",E=reg)),
+        "phase_autocrafter": (["IPI","BCB"],dict(I=alloy,P="minecraft:crafter",B=brass,C=circuit)),
+        "pattern_encoder": ([" G ","ICI"," T "],dict(G="minecraft:glass",I=alloy,C=circuit,T="minecraft:crafting_table")),
+        "phase_pattern": (["IG","PC"],dict(I=alloy,G="minecraft:glass_pane",P="minecraft:paper",C="minecraft:copper_ingot")),
+        "item_pipe": (["IGI"," T "],dict(I=alloy,G="minecraft:glass",T="redcraft:pneumatic_tube")),
+        "liquid_pipe": (["IGI"," B "],dict(I=alloy,G="minecraft:glass",B="minecraft:bucket")),
+        "energy_pipe": (["IGI"," C "],dict(I=alloy,G="minecraft:glass",C="energizedpower:copper_cable")),
+        "interface_pipe": ([" P ","ISI"," C "],dict(P="hexagens:item_pipe",I=alloy,S=shard,C=circuit))
+    })
     for name,(pattern,key) in recipes.items():
         resource("data/hexagens/recipe/"+name,{"type":"minecraft:crafting_shaped","category":"equipment","pattern":pattern,
-                 "key":key,"result":{"id":"hexagens:"+name}})
+                 "key":key,"result":{"id":"hexagens:"+name,"count":8 if name in PIPES else 1}})
     resource("data/hexagens/advancement/entered_void",{"criteria":{"crossed":{"trigger":"minecraft:changed_dimension",
              "conditions":{"to":"hexagens:void"}}}})
     resource("data/hexagens/dimension/void",{"type":"hexagens:void","generator":{"type":"hexagens:archipelago",

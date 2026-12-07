@@ -1,13 +1,32 @@
 [
   {
-    "file": "fabric-networking-api-v1-6.4.2+c58129785d.jar",
-    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-networking-api-v1/6.4.2+c58129785d/fabric-networking-api-v1-6.4.2+c58129785d.jar",
-    "sha256": "28186f76783c2c8a6bf6dbebf65c418ec0245852143716404c92434da0387711"
+    "file": "graves-3.13.0+26.3.jar",
+    "url": "https://cdn.modrinth.com/data/yn9u3ypm/versions/r9hY06vQ/graves-3.13.0%2B26.3.jar",
+    "sha256": "8df3f188e1511ebf69ffc720059b3508bedff1bd2e87f13057989c096b3ed33b"
   },
   {
-    "file": "fabric-rendering-v1-27.3.2+28694c565d.jar",
-    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-rendering-v1/27.3.2+28694c565d/fabric-rendering-v1-27.3.2+28694c565d.jar",
-    "sha256": "c0b356fb60afecc7997d2a2da17022621c8f6c846923d835c8bdc795650feaa1"
+    "file": "sgui-2.2.0+26.3.jar",
+    "url": "https://cdn.modrinth.com/data/yn9u3ypm/versions/r9hY06vQ/graves-3.13.0%2B26.3.jar",
+    "member": "META-INF/jars/sgui-2.2.0+26.3.jar",
+    "sha256": "25ae1b62ae304729fcd902833f940c08ad727a4f2cd363d7175103e26a5ab1a5"
+  },
+  {
+    "file": "mixinextras-fabric-0.5.5.jar",
+    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-loader/0.20.1/fabric-loader-0.20.1.jar",
+    "member": "META-INF/jars/mixinextras-fabric-0.5.5.jar",
+    "sha256": "5da883dc4bfb16e4ceca3f16d8c4ad937bdfb1ce337ed5ba15472d4d81dd6242"
+  },
+  {
+    "file": "fabric-networking-api-v1-6.4.3+c58129785d.jar",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar",
+    "sha256": "00f0b599e4d407143880c0adbc410ed7fee331fe8a97d40313290c17917caceb",
+    "member": "META-INF/jars/fabric-networking-api-v1-6.4.3+c58129785d.jar"
+  },
+  {
+    "file": "fabric-rendering-v1-27.3.3+934dc7515d.jar",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar",
+    "sha256": "239daded309245faa765ca82645374329da661ab237072e2b0c294acef8d7c31",
+    "member": "META-INF/jars/fabric-rendering-v1-27.3.3+934dc7515d.jar"
   },
   {
     "file": "netty-buffer-4.2.16.Final.jar",
@@ -65,19 +84,22 @@
     "sha256": "d0c5a082e07410aaff9de7ab196aa6b4236002870f9ba3ad5c1260fcce5110ad"
   },
   {
-    "file": "fabric-api-base-2.0.7+fcdff87f5d.jar",
-    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api-base/2.0.7+fcdff87f5d/fabric-api-base-2.0.7+fcdff87f5d.jar",
-    "sha256": "10123a07d4be3a0317af5a2e1d29a1bd9528927ecbf47d717fc191b9ce5b55e4"
+    "file": "fabric-api-base-2.1.0+83db0abb5d.jar",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar",
+    "sha256": "7fa396b3839c1fc1b325067eef8fbb91b080f5bf03c49928dbfec32f28e59b72",
+    "member": "META-INF/jars/fabric-api-base-2.1.0+83db0abb5d.jar"
   },
   {
-    "file": "fabric-key-mapping-api-v1-2.1.0+eef706a05d.jar",
-    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-key-mapping-api-v1/2.1.0+eef706a05d/fabric-key-mapping-api-v1-2.1.0+eef706a05d.jar",
-    "sha256": "22d20ee7bbf5d75effcf5a1208c2bf560387736571520593224b853980c4b2cb"
+    "file": "fabric-key-mapping-api-v1-2.1.1+eef706a05d.jar",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar",
+    "sha256": "22766b3e1e10cd85a6448f252234e927b05b39eb037b7e933cf91d019c871515",
+    "member": "META-INF/jars/fabric-key-mapping-api-v1-2.1.1+eef706a05d.jar"
   },
   {
-    "file": "fabric-lifecycle-events-v1-4.1.10+ffef5f675d.jar",
-    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-lifecycle-events-v1/4.1.10+ffef5f675d/fabric-lifecycle-events-v1-4.1.10+ffef5f675d.jar",
-    "sha256": "7d6488d52fff65d7b5b4e1afbecb4fd7b4fca62eb4c8c5b03789fd44f6275aae"
+    "file": "fabric-lifecycle-events-v1-4.1.11+ffef5f675d.jar",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar",
+    "sha256": "675ef29f3ae008731ab71eb2559956f41614e75af1545ce206a2ca219cdb0486",
+    "member": "META-INF/jars/fabric-lifecycle-events-v1-4.1.11+ffef5f675d.jar"
   },
   {
     "file": "redstone-multimeter-fabric-mc26.3-1.17.0.jar",
@@ -85,9 +107,9 @@
     "sha256": "d9ef80ed45cc78b1c89ce69a0f86fecb5717cd59a49a96c77794f5bd93969bc5"
   },
   {
-    "file": "alaindustrial-fabric-26.3-0.1.241.jar",
-    "url": "https://cdn.modrinth.com/data/ACLWFBlU/versions/tTRb1zGB/alaindustrial-fabric-26.3-0.1.241.jar",
-    "sha256": "1ddfcba38f841dcf2c621fa77e16a005fcef93547d63c3f64a83bbd06c193bcf"
+    "file": "alaindustrial-fabric-26.3-0.1.243.jar",
+    "url": "https://cdn.modrinth.com/data/ACLWFBlU/versions/zLOSa9eK/alaindustrial-fabric-26.3-0.1.243.jar",
+    "sha256": "c9eaa84e67dfea13930b885a3c73046849adbb9796e9bd8d69a452f3f1df23c2"
   },
   {
     "file": "StorageDrawers-fabric-26.3.0.1.jar",
@@ -100,8 +122,9 @@
     "sha256": "09d8b9406cdc6f43b98b72b039465e125d9702211bb804a142b2983fe2455245"
   },
   {
-    "file": "fabric-events-interaction-v0-5.3.11+b9b88df45d.jar",
-    "url": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-events-interaction-v0/5.3.11+b9b88df45d/fabric-events-interaction-v0-5.3.11+b9b88df45d.jar",
-    "sha256": "3ca19bdf4a53fb8b64ea519607b99b329ee964b07a2cad681b785c2e746f0e81"
+    "file": "fabric-events-interaction-v0-5.3.12+b9b88df45d.jar",
+    "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/MkVuWdxf/fabric-api-0.168.0%2B26.3.jar",
+    "sha256": "e42faef72c2fd667e5c8a801509dc7f44fc5528280c487817ea4ad1a6cb7e412",
+    "member": "META-INF/jars/fabric-events-interaction-v0-5.3.12+b9b88df45d.jar"
   }
 ]

@@ -23,7 +23,20 @@
         }
       },
       {
+        "id": "recover_gear",
+        "optional": true,
+        "after": [],
+        "title": "Back for your gear (optional)",
+        "story": "The last torch is still burning where you left it.",
+        "description": "Follow your grave compass or check /graves. Take an item from your own grave, or crouch and use it with an empty hand to recover your kit.",
+        "icon": "universal_graves:grave_compass",
+        "materials": { "universal_graves:grave_compass": 1 },
+        "goal": { "recover_gear": "universal_graves:grave" },
+        "reward": { "item": "minecraft:torch", "count": 4 }
+      },
+      {
         "id": "wooden_pick",
+        "after": ["bench"],
         "reward": {
           "experience": 5
         },
@@ -360,7 +373,25 @@
         }
       },
       {
+        "id": "end_stone_smelter",
+        "optional": true,
+        "after": ["alloy_kiln"],
+        "title": "Fire an End stone smelter (optional)",
+        "story": "The first ingot rang like an enderman setting down a block.",
+        "description": "Mine thallasium on the outer End islands. Fit your Blue Craft alloy furnace between two furnaces and line it with thallasium and End stone bricks. The smelter alloys iron and Ender Dust into terminite.",
+        "icon": "betterend:end_stone_smelter",
+        "materials": {
+          "betterend:thallasium_ingot": 4,
+          "minecraft:end_stone_bricks": 2,
+          "minecraft:furnace": 2,
+          "redcraft:alloy_furnace": 1
+        },
+        "goal": { "craft": "betterend:end_stone_smelter" },
+        "reward": { "item": "minecraft:iron_ingot", "count": 2 }
+      },
+      {
         "id": "brass_batch",
+        "after": ["alloy_kiln"],
         "reward": {
           "item": "minecraft:glass",
           "count": 1
@@ -458,7 +489,7 @@
           "minecraft:redstone_lamp": 1
         },
         "title": "Trace a lamp pulse",
-        "description": "Place your lamp beside a timer output. Aim at the lamp and press M to add a meter. When your meter group records power at the lamp, the trace is yours. Press Pause to inspect the pulse.",
+        "description": "Place your lamp beside a timer output. Aim at the lamp and press Z to add a meter. When your meter group records power at the lamp, the trace is yours. Press Pause to inspect the pulse.",
         "icon": "minecraft:redstone_lamp",
         "goal": {
           "meter_powered": "minecraft:redstone_lamp"
@@ -1422,6 +1453,54 @@
         "reward": {
           "item": "copperrails:copper_rail",
           "count": 8
+        }
+      },
+      {
+        "id": "phase_rack",
+        "after": [
+          "infinitum"
+        ],
+        "title": "A shelf for every chest",
+        "story": "The barrel is three rooms away. Its last carrot is right here.",
+        "description": "Craft a Phase Rack. Run Item Pipes from either half to chests, barrels or drawers. Open the rack to search their contents. Feed E into the rack and power each machine separately.",
+        "icon": "hexagens:phase_rack",
+        "goal": {
+          "craft": "hexagens:phase_rack"
+        },
+        "materials": {
+          "hexagens:infinitum_ingot": 4,
+          "minecraft:tinted_glass": 1,
+          "hexagens:infinity_shard": 2,
+          "xnet:controller": 1,
+          "hexagens:regulator": 1
+        },
+        "reward": {
+          "item": "hexagens:item_pipe",
+          "count": 2
+        }
+      },
+      {
+        "id": "phase_patterns",
+        "after": [
+          "phase_rack"
+        ],
+        "title": "Teach the workshop",
+        "story": "One card still has sawdust in the socket.",
+        "description": "Craft a Pattern Encoder. Carry a blank Phase Pattern and copy a crafting grid, or record a machine’s inputs and output per batch. Install the card in a Slab Autocrafter. Request its output at the rack. The 3D plan shows the two cards for Infinitum.",
+        "icon": "hexagens:pattern_encoder",
+        "goal": {
+          "craft": "hexagens:pattern_encoder"
+        },
+        "materials": {
+          "minecraft:glass": 1,
+          "hexagens:infinitum_ingot": 2,
+          "techreborn:electronic_circuit": 1,
+          "minecraft:crafting_table": 1
+        },
+        "structure": "phase_factory",
+        "reward": {
+          "item": "hexagens:phase_pattern",
+          "count": 1
         }
       }
     ]

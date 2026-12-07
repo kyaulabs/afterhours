@@ -1,12 +1,14 @@
 version:5023
 graphicsPreset:"custom"
 preferredGraphicsBackend:"opengl"
-renderDistance:16
+renderDistance:12
 simulationDistance:8
-maxFps:90
+maxFps:50
 enableVsync:false
 soundCategory_ambient:0.65
 soundCategory_weather:0.55
 key_key.alaindustrial.toggle_drill_hud:key.keyboard.f10
-key_key.journeymap.map_toggle_alt:key.keyboard.z
+key_key.journeymap.map_toggle_alt:key.keyboard.m
+key_key.wover.story_journal:key.keyboard.apostrophe
+key_rsmm.keybind.toggleMeter:key.keyboard.z
 key_key.journeymap.minimap_toggle_alt:key.keyboard.backslash

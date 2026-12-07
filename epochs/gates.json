@@ -10,7 +10,8 @@
     "farmersdelight:cutting_board"
   ],
   "stone_pick": [
-    "minecraft:furnace"
+    "minecraft:furnace",
+    "universal_graves:visual_grave"
   ],
   "kiln": [
     "minecraft:copper_pickaxe",
@@ -27,6 +28,19 @@
     "storagedrawers:copper_storage_upgrade"
   ],
   "copper_pick": [
+    "betterend:iron_hammer",
+    "betterend:thallasium_pickaxe",
+    "betterend:thallasium_axe",
+    "betterend:thallasium_shovel",
+    "betterend:thallasium_hoe",
+    "betterend:thallasium_sword",
+    "betterend:thallasium_spear",
+    "betterend:thallasium_hammer",
+    "betterend:thallasium_helmet",
+    "betterend:thallasium_chestplate",
+    "betterend:thallasium_leggings",
+    "betterend:thallasium_boots",
+    "betterend:thallasium_anvil",
     "minecraft:iron_pickaxe",
     "minecraft:iron_shovel",
     "minecraft:iron_axe",
@@ -44,6 +58,15 @@
     "storagedrawers:iron_storage_upgrade"
   ],
   "iron_pick": [
+    "betterend:golden_hammer",
+    "betterend:diamond_hammer",
+    "betterend:netherite_hammer",
+    "betterend:crystalite_helmet",
+    "betterend:crystalite_chestplate",
+    "betterend:crystalite_leggings",
+    "betterend:crystalite_boots",
+    "betterend:elytra_armored",
+    "betterend:elytra_crystalite",
     "trashcans:item_trash_can",
     "minecraft:golden_pickaxe",
     "minecraft:golden_shovel",
@@ -137,6 +160,36 @@
     "storagedrawers:fill_level_upgrade"
   ],
   "alloy_kiln": [
+    "betterend:end_stone_smelter",
+    "betterend:terminite_ingot",
+    "betterend:terminite_block",
+    "betterend:terminite_nugget",
+    "betterend:terminite_pickaxe",
+    "betterend:terminite_axe",
+    "betterend:terminite_shovel",
+    "betterend:terminite_hoe",
+    "betterend:terminite_sword",
+    "betterend:terminite_spear",
+    "betterend:terminite_hammer",
+    "betterend:terminite_helmet",
+    "betterend:terminite_chestplate",
+    "betterend:terminite_leggings",
+    "betterend:terminite_boots",
+    "betterend:terminite_anvil",
+    "betterend:aeternium_ingot",
+    "betterend:aeternium_block",
+    "betterend:aeternium_pickaxe",
+    "betterend:aeternium_axe",
+    "betterend:aeternium_shovel",
+    "betterend:aeternium_hoe",
+    "betterend:aeternium_sword",
+    "betterend:aeternium_spear",
+    "betterend:aeternium_hammer",
+    "betterend:aeternium_helmet",
+    "betterend:aeternium_chestplate",
+    "betterend:aeternium_leggings",
+    "betterend:aeternium_boots",
+    "betterend:aeternium_anvil",
     "redcraft:brass_ingot"
   ],
   "brass_batch": [
@@ -276,6 +329,9 @@
     "alaindustrial:ultimate_lunar_panel",
     "alaindustrial:uranium_fuel_rod",
     "alaindustrial:quarry_controller",
+    "alaindustrial:quarry_head",
+    "alaindustrial:quarry_fortune_module",
+    "alaindustrial:quarry_silk_module",
     "energizedpower:teleporter",
     "energizedpower:inventory_teleporter",
     "energizedpower:teleporter_matrix",
@@ -307,6 +363,8 @@
     "hexagens:high_capacity_cell","hexagens:high_output_regulator","hexagens:vein_follower"
   ],
   "infinity_seam": [
+    "hexagens:phase_rack", "hexagens:pattern_encoder", "hexagens:phase_pattern", "hexagens:phase_autocrafter",
+    "hexagens:item_pipe", "hexagens:liquid_pipe", "hexagens:energy_pipe", "hexagens:interface_pipe",
     "hexagens:gap_rail", "hexagens:infinitum_cart",
     "hexagens:infinity_dust", "hexagens:infinitum_ingot", "hexagens:infinity_battery",
     "hexagens:infinity_pickaxe", "hexagens:infinity_axe", "hexagens:infinity_shovel",

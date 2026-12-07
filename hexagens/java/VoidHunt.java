@@ -17,19 +17,21 @@ import net.minecraft.world.phys.Vec3;
 
 /** One bench design and one deliberately invoked encounter per quarry. */
 public enum VoidHunt {
-    FLINT("old_flint","fault_hammer","hollow_scute",3.4f,2.05f,230,13),
-    HART("rift_hart","tine_whistle","forked_tine",1.45f,2.95f,185,12),
-    COIL("evercoil","seam_bait","infinity_pearl",3.8f,2.9f,255,11),
-    WYRM("void_wyrm","wyrm_caller","wyrm_heart",4.6f,4.3f,700,19);
+    FLINT("old_flint","fault_hammer","hollow_scute",3.4f,2.05f,1,230,13),
+    HART("rift_hart","tine_whistle","forked_tine",1.45f,2.95f,1,185,12),
+    COIL("evercoil","seam_bait","infinity_pearl",3.8f,2.9f,2.45f,255,11),
+    WYRM("void_wyrm","wyrm_caller","wyrm_heart",4.6f,4.3f,2.2f,700,19);
 
     public final String id, lure, trophy;
+    public final float scale;
     final float width,height;
     final int health,damage;
     public EntityType<HuntBoss> type;
     public Item summonItem, prize;
     public static final int FIRST_SLOT = 23;
-    VoidHunt(String id,String lure,String trophy,float width,float height,int health,int damage) {
-        this.id=id; this.lure=lure; this.trophy=trophy; this.width=width; this.height=height;
+    VoidHunt(String id,String lure,String trophy,float width,float height,float scale,int health,int damage) {
+        this.id=id; this.lure=lure; this.trophy=trophy; this.width=width*scale; this.height=height*scale;
+        this.scale=scale;
         this.health=health; this.damage=damage;
     }
 

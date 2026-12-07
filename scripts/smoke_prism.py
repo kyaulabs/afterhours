@@ -207,7 +207,16 @@ def run(args, tmp):
     pauses = sorted(int(ns) / 1e6 for ns in re.findall(r'Safepoint "(?:G1|Z)[^"]*".*Total: (\d+) ns', result))
     if pauses:
         print(f"GC safepoints ({len(pauses)}): p95 {pauses[(len(pauses) * 95 - 1) // 100]:.2f} ms, max {pauses[-1]:.2f} ms")
-    selected = next(file["path"].split("/")[-1] for file in index["files"] if file["path"].startswith("shaderpacks/"))
+    iris_config = PACK / "client-overrides/config/iris.properties"
+    selected = dict(line.split("=", 1) for line in iris_config.read_text().splitlines() if "=" in line)["shaderPack"]
+    if not (game / "shaderpacks" / selected / "shaders/world0/dh_terrain.vsh").is_file():
+        raise ValueError(f"Missing patched shader for Distant Horizons: {selected}")
+    for marker in ("Distant Horizons client Initialized.", "Using graphics backend OpenGL",
+                   "Using shaderpack: " + selected, "Profile: ULTRA", "Creating pipeline for dimension minecraft:overworld"):
+        if marker not in result:
+            raise ValueError(f"Missing {marker!r} in {log}")
+    if re.search("falling back to vanilla|failed to create shader rendering pipeline", result, re.I):
+        raise ValueError(f"Shader fallback in {log}")
     if args.hexagens_only:
         if "-Dafterhours.showHexes=true" in (args.jvm_arg or []):
             shown=set(re.findall(r"AFTERHOURS_HEX_TOOLTIP (\w+)",result))
@@ -222,7 +231,6 @@ def run(args, tmp):
         for marker in ["AFTERHOURS_HEXAGENS_OK", "AFTERHOURS_BORER_CUT elapsed_ticks=80", "AFTERHOURS_BORER_OPEN elapsed_ticks=720", "AFTERHOURS_PORTAL_EDGE_OK",
                        "AFTERHOURS_VOID_ROCKS_OK", "AFTERHOURS_REFINED_VOIDSTONE_OK", "AFTERHOURS_INFINITY_CRYSTAL_OK", "AFTERHOURS_CHARGING_STATION_OK",
                        "AFTERHOURS_POWER_UNITS_OK", "AFTERHOURS_INFINITY_OK", "AFTERHOURS_ORE_MESH_OK", "AFTERHOURS_OMEGA_OK",
-                       "Profile: HIGH", "Using shaderpack: " + selected,
                        *("AFTERHOURS_HEX_BENCH_OK " + face for face in ("north", "east", "south", "west"))]:
             if marker not in result:
                 raise ValueError(f"Missing {marker!r} in {log}")
@@ -231,29 +239,25 @@ def run(args, tmp):
         print("Bench placement, crafting, two-way bore, islands, suit power and Vector flight verified")
         return
     if args.menu_only:
-        for marker in ("AFTERHOURS_MENU_OK", "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
-                       "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
-            if marker not in result:
-                raise ValueError(f"Missing {marker!r} in {log}")
+        if "AFTERHOURS_MENU_OK" not in result:
+            raise ValueError(f"Missing title screen verification in {log}")
         print(f"Title controls, resource reload and terrain entry verified at {args.size}")
         return
     world_markers = () if args.journal_only else ("AFTERHOURS_ECHOES_OK", "AFTERHOURS_CINEMA_OK", "AFTERHOURS_ATLAS_OK", "AFTERHOURS_WORLD_OK", "Set the weather to rain")
     for marker in ("AFTERHOURS_EPOCHS_OK", "AFTERHOURS_METER_OK", "AFTERHOURS_INDUSTRY_OK", "AFTERHOURS_VILLAGE_OK",
                    "AFTERHOURS_JOURNEYMAP_OK", "AFTERHOURS_JOURNAL_OK", "AFTERHOURS_JER_TRADES_OK", "AFTERHOURS_OVERFLOW_OK",
-                   *world_markers, "Using graphics backend OpenGL", f"Using shaderpack: {selected}",
-                   "Profile: HIGH", "Creating pipeline for dimension minecraft:overworld"):
+                   "AFTERHOURS_POWER_UNITS_OK",
+                   *world_markers):
         if marker not in result:
             raise ValueError(f"Missing {marker!r} in {log}")
-    if re.search("falling back to vanilla|failed to create shader rendering pipeline", result, re.I):
-        raise ValueError(f"Shader fallback in {log}")
     if error := re.search(r"Mod \S+ provides a broken implementation of ModMenuApi", result):
         raise ValueError(f"{error.group()}. See {log}")
     previews = [f"3d-{scene}{angle}" for scene in ("pulse", "switchboard", "smelter", "column", "reactor_room",
-                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench","gap_rail")
+                                                   "soup_stove", "power_siding", "goods_shed", "dispatch_bench","hex_workbench","gap_rail","phase_factory")
                 for angle in ("", "-turned")]
     for chapter in ("wood", "iron", "charcoal", "pneumatics", "signal_work", "automation", "industry", "atomic",
                     "pantry", "village_kitchen", "freight", "echoes", "hexcraft", "starfield", "infinitum",
-                    "end_game", "seam-bait-source", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
+                    "end_game", "seam-bait-source", "end-smelter", "starfield-unlocked", "atomic-complete", "wood-complete", *previews):
         name = f"journal-{chapter}.png"
         shutil.copyfile(game / "screenshots" / name, DIST / name)
     if args.journal_only:

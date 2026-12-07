@@ -1,7 +1,9 @@
 package net.kyaulabs.afterhours.mixin;
 
 import com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen;
+import net.kyaulabs.afterhours.client.MenuFootage;
 import net.kyaulabs.afterhours.client.WorkshopMenu;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.LogoRenderer;
@@ -23,6 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class WorkshopTitleMixin extends Screen {
     @Shadow private SplashRenderer splash;
     @Unique private boolean afterhours$placeControls;
+    @Unique private MenuFootage afterhours$footage;
 
     protected WorkshopTitleMixin(Component title) { super(title); }
 
@@ -46,8 +49,25 @@ abstract class WorkshopTitleMixin extends Screen {
             }
             afterhours$placeControls = false;
         }
-        WorkshopMenu.foundry(g);
+        boolean ready = Minecraft.getInstance().gui.overlay() == null;
+        if (ready && afterhours$footage == null) afterhours$footage = new MenuFootage();
+        if (ready && afterhours$footage.draw(g)) {
+            int fadeWidth = Math.max(center + 105, width * 3 / 5);
+            int strips = 24;
+            for (int strip = 0; strip < strips; strip++) {
+                float shade = 1f - (float) strip / strips;
+                g.fill(strip * fadeWidth / strips, 0, (strip + 1) * fadeWidth / strips, height,
+                        ARGB.colorFromFloat(.62f * shade * shade, .025f, .035f, .055f));
+            }
+        } else {
+            WorkshopMenu.foundry(g);
+        }
         g.fillGradient(0, height - 34, width, height, 0, 0xad0b1116);
+    }
+
+    @Inject(method = "removed", at = @At("TAIL"))
+    private void afterhours$releaseFootage(CallbackInfo ci) {
+        if (afterhours$footage != null) afterhours$footage.close();
     }
 
     @Redirect(method = "extractRenderState", at = @At(value = "INVOKE",

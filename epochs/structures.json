@@ -79,7 +79,7 @@
       },
       {
         "title": "Meter the lamp",
-        "text": "Place a lamp beside an output. Aim at the lamp and press M to record the next pulse.",
+        "text": "Place a lamp beside an output. Aim at the lamp and press Z to record the next pulse.",
         "place": [
           {"at": [0, 1, -1], "block": "minecraft:redstone_lamp", "state": {"lit": "true"}}
         ]
@@ -691,6 +691,45 @@
               "facing": "east"
             }
           }
+        ]
+      }
+    ]
+  },
+  "phase_factory": {
+    "title": "An Infinitum order",
+    "steps": [
+      {
+        "title": "Connect the warehouse",
+        "text": "Leave two blocks of height for the rack. An Item Pipe against a barrel makes its contents available. Supply the rack with E.",
+        "place": [
+          {"at": [0, 0, 0], "block": "hexagens:phase_rack", "state": {"facing": "north", "upper": "false"}},
+          {"at": [0, 1, 0], "block": "hexagens:phase_rack", "state": {"facing": "north", "upper": "true"}},
+          {"at": [1, 1, 0], "block": "hexagens:item_pipe", "state": {"west": "true", "east": "true", "south": "true"}},
+          {"at": [1, 1, 1], "block": "minecraft:barrel"},
+          {"at": [2, 1, 0], "block": "hexagens:item_pipe", "state": {"west": "true", "east": "true", "north": "true"}}
+        ]
+      },
+      {
+        "title": "Install the cards",
+        "text": "Set a slab on each powered machine. In Processing mode record one Infinity Crystal for two Dust at the grinder. On the other card, record one Dust and one Tungstensteel Ingot for one Infinitum Ingot.",
+        "place": [
+          {"at": [2, 0, -1], "block": "techreborn:grinder"},
+          {"at": [2, 1, -1], "block": "hexagens:phase_autocrafter"},
+          {"at": [3, 0, 0], "block": "techreborn:alloy_smelter"},
+          {"at": [3, 1, 0], "block": "hexagens:phase_autocrafter"},
+          {"at": [-1, 0, 0], "block": "hexagens:pattern_encoder"}
+        ]
+      },
+      {
+        "title": "Bring the ingots home",
+        "text": "Set the machine tops to accept ingredients. Connect an Interface Pipe to each output face and back to the rack. Store crystals and Tungstensteel, then choose Infinitum in the rack’s Patterns view.",
+        "place": [
+          {"at": [0, 0, -1], "block": "hexagens:interface_pipe", "state": {"south": "true", "east": "true"}},
+          {"at": [1, 0, -1], "block": "hexagens:interface_pipe", "state": {"west": "true", "east": "true", "north": "true"}},
+          {"at": [1, 0, -2], "block": "hexagens:interface_pipe", "state": {"south": "true", "east": "true"}},
+          {"at": [2, 0, -2], "block": "hexagens:interface_pipe", "state": {"west": "true", "east": "true", "south": "true"}},
+          {"at": [3, 0, -2], "block": "hexagens:interface_pipe", "state": {"west": "true", "south": "true"}},
+          {"at": [3, 0, -1], "block": "hexagens:interface_pipe", "state": {"north": "true", "south": "true", "west": "true"}}
         ]
       }
     ]

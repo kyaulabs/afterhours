@@ -72,6 +72,17 @@ final class HuntView {
             mark("portrait-"+boss.hunt.id);
         }
         HuntMove move=boss.motion();int age=boss.age();String key=boss.hunt.id+"-"+move+"-"+name;
+        if (boss.hunt == VoidHunt.WYRM && move == HuntMove.BREATH && age >= WyrmBreath.FIRE
+                && age < WyrmBreath.END && boss.breathRay().lengthSqr() > 0 && !has("breath-ray-"+name)) {
+            Screenshot.grab(game.gameDirectory,"hunt-void_wyrm-beam.png",game.gameRenderer.mainRenderTarget(),1,c->{});
+            mark("breath-ray-"+name);
+        }
+        if (boss.hunt == VoidHunt.COIL && move == HuntMove.WALK && age >= 10
+                && boss.coilStroke(move, age) != HuntBoss.CoilStroke.LIFT
+                && !has("evercoil-glide-" + name)) {
+            Screenshot.grab(game.gameDirectory, "hunt-evercoil-glide.png", game.gameRenderer.mainRenderTarget(), 1, c -> {});
+            mark("evercoil-glide-" + name);
+        }
         if(move==HuntMove.REST || move==HuntMove.WALK || age<move.ticks*.4 || age>move.ticks*.86 || has(key))return;
         Screenshot.grab(game.gameDirectory,"hunt-"+boss.hunt.id+"-"+move.name().toLowerCase(java.util.Locale.ROOT)+".png",
                 game.gameRenderer.mainRenderTarget(),1,c->{});
