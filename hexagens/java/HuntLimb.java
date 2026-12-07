@@ -14,7 +14,7 @@ import net.minecraft.world.level.storage.*;
 public final class HuntLimb extends Entity {
     private static final ResourceKey<EntityType<?>> KEY=ResourceKey.create(Registries.ENTITY_TYPE,Hexagens.id("hunt_limb"));
     public static final EntityType<HuntLimb> TYPE=Registry.register(BuiltInRegistries.ENTITY_TYPE,KEY,
-            EntityType.Builder.<HuntLimb>of(HuntLimb::new,MobCategory.MISC).sized(1.5f,1.4f)
+            EntityType.Builder.<HuntLimb>of(HuntLimb::new,MobCategory.MISC).sized(3.3f,3.1f)
                     .noSave().noSummon().updateInterval(1).clientTrackingRange(14).build(KEY));
     HuntBoss owner;
     HuntLimb(EntityType<? extends HuntLimb> type,Level level){super(type,level);noPhysics=true;}

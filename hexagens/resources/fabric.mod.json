@@ -7,7 +7,7 @@
   "authors": ["KYAU Labs"],
   "license": "AGPL-3.0-only",
   "environment": "*",
-  "entrypoints": {"main": ["net.kyaulabs.hexagens.Hexagens"], "client": ["net.kyaulabs.hexagens.client.HexClient"]},
+  "entrypoints": {"main": ["net.kyaulabs.hexagens.Hexagens"], "client": ["net.kyaulabs.hexagens.client.HexClient"], "jei_mod_plugin": ["net.kyaulabs.hexagens.client.PhaseJeiPlugin"]},
   "mixins": ["hexagens.mixins.json"],
   "depends": {"minecraft": "26.3", "fabricloader": ">=0.20.1", "fabric-api": "*", "afterhours_epochs": "*", "deepresonance": ">=9.0.0", "java": ">=25"}
 }

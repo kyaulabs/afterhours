@@ -1,3 +1,4 @@
+rsmm.keybind.toggleMeter=key.keyboard.z
 rsmm.keybind.openMultimeterScreen=key.keyboard.f7
 rsmm.keybind.openMeterControlsScreen=key.keyboard.f8
 rsmm.keybind.openOptionsScreen=key.keyboard.f9

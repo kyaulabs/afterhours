@@ -10,15 +10,28 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 final class CreatureMesh {
     record Triangle(int color, int[] xyz, float[] uv) {
         void draw(float[] p, PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
+            draw(p, pose, out, light, overlay, 0);
+        }
+
+        void draw(float[] p, PoseStack.Pose pose, VertexConsumer out, int light, int overlay, float fill) {
             int a=xyz[0], b=xyz[1], c=xyz[2];
             float bx=p[b]-p[a], by=p[b+1]-p[a+1], bz=p[b+2]-p[a+2];
             float cx=p[c]-p[a], cy=p[c+1]-p[a+1], cz=p[c+2]-p[a+2];
             float nx=by*cz-bz*cy, ny=bz*cx-bx*cz, nz=bx*cy-by*cx;
             float length=(float)Math.sqrt(nx*nx+ny*ny+nz*nz);
             if (length < .000001f) return;
+            int tint = color;
+            if (fill > 0) {
+                // Model-space fill catches upward planes and stays quieter under the neck and wing.
+                float gain = fill * (.70f + .30f * Math.max(0, ny / length));
+                int red = Math.min(255, Math.round((color >> 16 & 255) * gain));
+                int green = Math.min(255, Math.round((color >> 8 & 255) * gain));
+                int blue = Math.min(255, Math.round((color & 255) * gain));
+                tint = 0xff000000 | red << 16 | green << 8 | blue;
+            }
             for (int i=0; i<4; i++) {
                 int corner=Math.min(i,2), at=xyz[corner];
-                out.addVertex(pose,p[at],p[at+1],p[at+2]).setColor(color).setUv(uv[2*corner],uv[2*corner+1])
+                out.addVertex(pose,p[at],p[at+1],p[at+2]).setColor(tint).setUv(uv[2*corner],uv[2*corner+1])
                         .setOverlay(overlay).setLight(light).setNormal(pose,nx/length,ny/length,nz/length);
             }
         }

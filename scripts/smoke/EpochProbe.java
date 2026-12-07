@@ -36,6 +36,8 @@ class EpochProbe {
     private BlockPos kilnPos;
     private BlockPos moldMaker;
     private BlockPos timerPos;
+    private volatile List<BlockPos> meterTargets = List.of();
+    private int meterWait;
     private boolean finished;
     private final RecipeManager.CachedCheck<AlloyingRecipeInput, AlloyingRecipe> endSmelter =
             RecipeManager.createCheck(AlloyingRecipe.TYPE);
@@ -135,7 +137,17 @@ class EpochProbe {
         if (owned("stick") != sticks + 2) throw new IllegalStateException("Repeated item reward");
         grid("minecraft:wooden_pickaxe", 3, plank,plank,plank,"","stick","","","stick","");
         if (player.totalExperience != startingXp + 5) throw new IllegalStateException("Missing XP-only reward");
+        expect("recover_gear", false);
+        String[] marker = {"stone_bricks","stone_bricks","stone_bricks","stone_bricks","oak_sign","stone_bricks"};
+        grid(null, 3, marker);
         grid("minecraft:stone_pickaxe", 3, cobble,cobble,cobble, "", "wooden_pickaxe","");
+        expect("stone_pick", true);
+        expect("recover_gear", false);
+        grid("universal_graves:gravestone", 3, marker);
+        int torches = owned("torch");
+        grid("minecraft:chest", 3, plank,plank,plank,plank,"",plank,plank,plank,plank);
+        expect("recover_gear", false);
+        if (owned("torch") != torches) throw new IllegalStateException("A chest awarded recovery torches");
         grid("minecraft:furnace", 3, cobble,cobble,cobble,cobble,"",cobble,cobble,cobble,cobble);
         expect("kiln", true);
         expect("charcoal", false);
@@ -315,6 +327,17 @@ class EpochProbe {
     void advanceWorkshop() {
         if (finished || pressOutput == null) return;
         if (timerPos != null) {
+            if (server.overworld().isEmptyBlock(timerPos)) {
+                var level = server.overworld();
+                var group = ((IServerLevel)level).getMultimeter().getSubscription(player);
+                if (group.getMeterAt(new DimPos(level, timerPos.north())) == null ||
+                        group.getMeterAt(new DimPos(level, timerPos.south())) == null) {
+                    if (++meterWait > 20) throw new IllegalStateException("Z did not register both lamp meters");
+                    return;
+                }
+                placeItem(BC+"timer", timerPos);
+                System.out.println("AFTERHOURS_TIMER_STARTED");
+            }
             if (!done("lamp_trace")) return;
             if (owned("repeater") != 2) throw new IllegalStateException("Wrong lamp trace reward");
             System.out.println("AFTERHOURS_METER_OK");
@@ -406,15 +429,27 @@ class EpochProbe {
         place("redstone_block", control.east());
         place("redstone_block", door.east());
         expect("lamp_trace", false);
-        for (var lamp : List.of(timerPos.north(), timerPos.south())) {
-            place("redstone_lamp", lamp);
-            var pos = new DimPos(level, lamp);
-            multimeter.addMeter(player, new MeterProperties(pos, null, null, null, null));
-            if (group.getMeterAt(pos) == null) throw new IllegalStateException("Meter missing from lamp");
-        }
+        var lamps = List.of(timerPos.north(), timerPos.south());
+        for (var lamp : lamps) place("redstone_lamp", lamp);
         expect("lamp_trace", false);
-        placeItem(BC+"timer", timerPos);
-        System.out.println("AFTERHOURS_TIMER_STARTED");
+        meterTargets = lamps;
+    }
+
+    void markLamps(net.minecraft.client.Minecraft game) {
+        var targets = meterTargets;
+        if (targets.isEmpty() || game.gui.screen() != null || game.level == null) return;
+        if (targets.stream().anyMatch(pos -> !game.level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.REDSTONE_LAMP))) return;
+        var original = game.hitResult;
+        try {
+            for (var lamp : targets) {
+                game.hitResult = new BlockHitResult(Vec3.atCenterOf(lamp), Direction.UP, lamp, false);
+                net.minecraft.client.KeyMapping.click(com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.z"));
+                redstone.multimeter.client.MultimeterClient.INSTANCE.getInputHandler().handleKeybinds();
+            }
+            meterTargets = List.of();
+        } finally {
+            game.hitResult = original;
+        }
     }
 
     void placeItem(String item, BlockPos pos) {

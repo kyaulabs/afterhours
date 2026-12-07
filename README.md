@@ -15,6 +15,8 @@ The village grows alongside the workshop. Fit a Storage Drawers pantry, cut cabb
 
 ## Play
 
+If you die carrying gear, your grave keeps it and 75% of your XP points. Follow the compass you receive on respawn, or use `/graves` for the location. Take an item from your grave, or crouch and use it with an empty hand to recover your kit. Your first recovery earns four torches. Your wooden pick unlocks Stone Age even if you never die.
+
 **Hexagens** opens a suit workshop after the switchboard. Place one Hex Workbench kit with a clear space to your right. Turn before placing to orient it north, east, south, or west. Either end lets you make a Hex, fit it to equipped armor, or take it back out. All four armor pieces and starter Hexes use Overworld materials. Hold **V** to toggle installed Hexes. Use a powered rack or stand on a charging station to recharge the armor you’re wearing.
 
 After fitting the reactor controls, take a Bedrock Borer, survey sight, crossing rig and diamond pick to the bottom of the Overworld. Each Borer opens one permanent passage. Beyond it, Infinity Ore unlocks advanced Hexes, including flight for the Arc Mantle.
@@ -26,15 +28,15 @@ In The Void, hunt Old Flint, the Rift Hart, and Evercoil for the parts that call
 1. On the GitHub Releases page, open the AfterHours prerelease you want and download `AfterHours-<version>.mrpack` under **Assets**. The adjacent `.sha256` file contains its checksum. [AfterHours releases](https://github.com/kyaulabs/afterhours/releases)
 2. In Prism Launcher, choose **Add Instance → Import** and select the downloaded file. Prism asks whether you trust the mods bundled in the archive. AfterHours builds its own quest journal (`afterhours-epochs.jar`), Echoes (`afterhours-relics.jar`) and Hexagens (`afterhours-hexagens.jar`). The bundled files depend on the pack version. For an archive from the AfterHours repository, confirm the prompt to install them.
 3. Use **Launch** with Java 25 while online the first time. Prism needs to resolve Minecraft’s runtime libraries, including LWJGL. Starting a fresh import with **Launch Offline** can fail before the title screen.
-4. Press **J** to open the epoch journal. Pick an age tab, then a quest icon to see its materials, prerequisite, and reward. For machine placement, choose **View in 3D** to rotate the build and step through its assembly. In any version, **Quick Actions → Epoch journal** or `/trigger ah_journal` opens the journal. Each player keeps their own progress. **Z** opens JourneyMap’s fullscreen map.
+4. Press **J** to open the epoch journal. Pick an age tab, then a quest icon to see its materials, prerequisite, and reward. For machine placement, choose **View in 3D** to rotate the build and step through its assembly. In any version, **Quick Actions → Epoch journal** or `/trigger ah_journal` opens the journal. Each player keeps their own progress. **M** opens JourneyMap’s fullscreen map.
 
-The starting profile uses Complementary Unbound High through Iris and OpenGL, with a 90 FPS cap, 16 chunks of render distance, and 8 chunks of simulation distance. On the reference PC, use the JVM argument `-XX:+UseZGC` with 2048 MiB minimum and 6144 MiB maximum memory. Prism stores these Java settings separately from the pack archive. [Pack settings](docs/vanilla-plus.md)
+On first launch, Euphoria Patches builds the shader pack from Complementary Unbound. Iris selects **Ultra**. The pack draws 12 chunks at full detail, simulates 8, and uses Distant Horizons for terrain out to 128 chunks. The starting cap is 50 FPS. On the reference PC, set Prism to 2048 MiB minimum and 8192 MiB maximum memory with `-XX:+UseZGC`. Prism stores these Java settings separately from the pack archive. [Pack settings and village benchmark](docs/vanilla-plus.md#graphics-and-sound)
 
 ## Build
 
 Run `python scripts/build.py --verify-downloads` with Python 3.11 or newer and a Java 25 JDK on `PATH` or in `JAVA_HOME`. The importable pack and its SHA-256 checksum appear in `dist/`. The manifest pins Minecraft, Fabric Loader, and each upstream download. Client settings live in `pack/client-overrides/`.
 
-Pull requests build and check the Prism import. To publish, merge a `release/X.Y.Z` PR into `main`. For example, merging `release/0.2.0` with manifest version `0.2.0-alpha.1` tags the merge commit as `v0.2.0-alpha.1` and publishes the import and checksum as a GitHub prerelease. The bot then opens a PR from `main` back into `develop` and merges it after maintainer approval and a successful build. [Development and release instructions](CONTRIBUTING.md)
+Pull requests build and check the Prism import. To publish, merge a `release/X.Y.Z` PR into `main` with the same `X.Y.Z` in the manifest. GitHub Actions tags the merge commit as `vX.Y.Z` and publishes the import and checksum. Versions below `1.0.0` are GitHub prereleases. The bot then opens a PR from `main` back into `develop` and merges it after maintainer approval and a successful build. [Development and release instructions](CONTRIBUTING.md)
 
 ## Attribution
 
