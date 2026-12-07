@@ -44,7 +44,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.tag }}
         run: |
           version=${VERSION#v}
-          [[ "$RELEASE_BRANCH" == "release/${version%%-*}" ]] || {
+          [[ "$RELEASE_BRANCH" == "release/$version" ]] || {
             echo "Expected the X.Y.Z version named by the release branch"
             exit 1
           }
@@ -96,7 +96,7 @@ jobs:
         run: |
           pack="AfterHours-${TAG#v}.mrpack"
           prerelease=false
-          if [[ "$TAG" == *-* ]]; then prerelease=true; fi
+          if [[ "$TAG" == v0.* ]]; then prerelease=true; fi
           sha256sum --check -- "$pack.sha256"
           ref=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$TAG" | jq -r --arg ref "refs/tags/$TAG" '.[] | select(.ref == $ref) | .ref')
           if [[ -n "$ref" ]]; then

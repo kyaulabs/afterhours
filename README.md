@@ -36,7 +36,7 @@ On first launch, Euphoria Patches builds the shader pack from Complementary Unbo
 
 Run `python scripts/build.py --verify-downloads` with Python 3.11 or newer and a Java 25 JDK on `PATH` or in `JAVA_HOME`. The importable pack and its SHA-256 checksum appear in `dist/`. The manifest pins Minecraft, Fabric Loader, and each upstream download. Client settings live in `pack/client-overrides/`.
 
-Pull requests build and check the Prism import. To publish, merge a `release/X.Y.Z` PR into `main`. For example, merging `release/0.2.0` with manifest version `0.2.0-alpha.1` tags the merge commit as `v0.2.0-alpha.1` and publishes the import and checksum as a GitHub prerelease. The bot then opens a PR from `main` back into `develop` and merges it after maintainer approval and a successful build. [Development and release instructions](CONTRIBUTING.md)
+Pull requests build and check the Prism import. To publish, merge a `release/X.Y.Z` PR into `main` with the same `X.Y.Z` in the manifest. GitHub Actions tags the merge commit as `vX.Y.Z` and publishes the import and checksum. Versions below `1.0.0` are GitHub prereleases. The bot then opens a PR from `main` back into `develop` and merges it after maintainer approval and a successful build. [Development and release instructions](CONTRIBUTING.md)
 
 ## Attribution
 

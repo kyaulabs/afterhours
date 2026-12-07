@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/kyaulabs/afterhours/v0.2.0-alpha.2/epochs/assets/afterhours_epochs/textures/gui/workshop/wordmark.png" width="400" alt="AfterHours" /></p>
+<p align="center"><img src="https://raw.githubusercontent.com/kyaulabs/afterhours/v0.2.0/epochs/assets/afterhours_epochs/textures/gui/workshop/wordmark.png" width="400" alt="AfterHours" /></p>
 
 ## ✨ Highlights
 

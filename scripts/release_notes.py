@@ -26,7 +26,7 @@ def main():
     verification = sections.get("Verification")
     values = {
         "version": args.version,
-        "highlights": sections.get("Summary") or f"AfterHours {args.version} for Minecraft Java 26.3 on Fabric.",
+        "highlights": sections.get("Summary") or f"AfterHours {args.version}.",
         "features": sections.get("Changes by Phase") or "See the changelog for the changes in this build.",
         "bundled_mods": args.bundled_mods,
         "journal": args.journal,

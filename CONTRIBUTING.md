@@ -21,7 +21,7 @@ Use `--accept-eula` only if you accept the [Minecraft EULA](https://www.minecraf
 
 ## Cut a release
 
-Use `release/X.Y.Z` for the tested `develop` commit. Set `versionId` in `pack/modrinth.index.json` to the matching version. On `release/0.2.0`, for example, `0.2.0-alpha.1` publishes as a prerelease and `0.2.0` publishes as stable. Beta and release candidate versions also publish as prereleases. Each promotion needs a fresh version. Open a PR into `main` as `kyaulabs-bot`, finish the test plan, have `kyau` approve, and merge as `kyaulabs-bot`.
+Use `release/X.Y.Z` for the tested `develop` commit. Set `versionId` in `pack/modrinth.index.json` to the same numeric `X.Y.Z`. Every `0.x.y` build is a GitHub prerelease. Promote `1.0.0` only when the maintainer gives the go-ahead for the first stable release. Each promotion needs a fresh version. Open a PR into `main` as `kyaulabs-bot`, finish the test plan, have `kyau` approve, and merge as `kyaulabs-bot`.
 
 After the merge, Actions builds and verifies the pack, tags the merged commit as `v<versionId>`, and publishes the Prism archive and its SHA-256 checksum on GitHub. The workflow can resume a draft or verify an existing release on a rerun. It rejects a tag already assigned to a different commit.
 
