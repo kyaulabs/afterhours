@@ -25,6 +25,8 @@ Use `release/X.Y.Z` for the tested `develop` commit. Set `versionId` in `pack/mo
 
 After the merge, Actions builds and verifies the pack, tags the merged commit as `v<versionId>`, and publishes the Prism archive and its SHA-256 checksum on GitHub. The workflow can resume a draft or verify an existing release on a rerun. It rejects a tag already assigned to a different commit.
 
+Write the release PR’s Summary, Changes by Phase and Verification sections for players. Actions uses them for the highlights, features and verification in the release description, then adds versioned downloads, Prism instructions and the GitHub changelog. [Release description template](.github/RELEASE.md)
+
 The organization’s `BACKMERGE_TOKEN` lets `kyaulabs-bot` open or reuse a PR from `main` back into `develop`. After `kyau` approves that PR, Actions tests the proposed merge and uses `RELEASE_BOT_TOKEN` to merge the reviewed commit as `kyaulabs-bot`. The merge token needs write access to repository contents and pull requests. If publication succeeds but opening the back-merge fails, rerun the failed job on the release workflow.
 
 ## Report an issue
