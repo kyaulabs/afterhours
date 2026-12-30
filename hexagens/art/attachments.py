@@ -65,6 +65,10 @@ for side, leg in ((-1,"right_leg"),(1,"left_leg")):
         box(rear,(0,y,2.39),(3.16,.34,.32),"dark")
     box(rear,(0,7.9,1.96),(3.35,2.75,.9),"blued")
     box(rear,(0,9.15,2.12),(2.8,.4,.6),"plate")
+    for edge in (-1,1):
+        box(rear,(edge*1.5,2.43,2.83),(.34,2.62,.34),"rim")
+        box(rear,(edge*1.32,7.9,2.47),(.34,2.65,.4),"plate")
+    box(rear,(0,7.05,2.45),(1.96,.36,.37),"bronze")
 
     # Matched staircase profiles; travel one full model pixel to close the reveal.
     lower = part("legs",leg,"brace_lower")
@@ -74,6 +78,8 @@ for side, leg in ((-1,"right_leg"),(1,"left_leg")):
         box(lower,(side*2.26,(closed_y+5.33)/2,z),(.62,5.33-closed_y,1.36),"blued")
         box(upper,(side*2.42,(1.34+closed_y-1)/2,z),(.66,closed_y-1-1.34,1.36),"plate")
         box(upper,(side*2.47,closed_y-1-.17,z),(.7,.34,1.36),"brass")
+        box(lower,(side*2.64,closed_y+.19,z),(.35,.34,1.36),"rim")
+    box(lower,(side*2.69,4.73,-1.28),(.37,.58,.58),"bronze")
 
     spring = part("legs",leg,"impulse_coil",(0,1.25,3.0))
     # A continuous square-section helical spring with visible space between turns.
@@ -95,6 +101,8 @@ for side, leg in ((-1,"right_leg"),(1,"left_leg")):
 
     vent=part("feet",leg,"brake_housing")
     box(vent,(0,10.96,2.55),(3.36,2.0,.88),"dark")
+    for edge in (-1,1):
+        box(vent,(edge*1.82,10.96,2.75),(.37,2.05,.78),"bronze")
     for i in range(3):
         blade=part("feet",leg,"brake_louver"+str(i),(0,10.04+i*.62,3.04))
         box(blade,(0,.35,0),(3.24,.67,.38),"rim")
@@ -112,6 +120,12 @@ for side,label in ((-1,"right"),(1,"left")):
     pod=part("chest","body","vector_nozzle_"+label,pivot)
     box(pod,(0,2,0),(2.33,4.33,2.2),"blued")
     box(pod,(0,2.0,1.16),(1.8,2.6,.43),"copper")
+    box(pod,(0,2.0,1.39),(1.28,2.29,.36),"gasket")
+    for y in (1.22,1.93,2.64):
+        box(pod,(0,y,1.56),(.97,.36,.38),"cyan" if y==1.93 else "rim")
+    for y in (.28,3.55):
+        box(pod,(0,y,0),(2.6,.42,2.55),"plate")
+        box(pod,(side*1.35,y,0),(.34,.43,.72),"brass")
     for rim in (-1,1):
         box(pod,(rim*.91,1.97,1.35),(.34,3.02,.34),"bronze")
     box(pod,(0,4.12,.1),(2.66,.68,2.34),"bronze")

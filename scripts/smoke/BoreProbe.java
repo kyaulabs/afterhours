@@ -25,6 +25,8 @@ import net.minecraft.world.phys.Vec3;
 final class BoreProbe {
     private final BlockPos bed;
     private long placedAt;
+    volatile boolean detailCaptured, scaleCaptured;
+    private boolean besideDrill;
     private BlockPos landing;
     private final BlockPos furnace;
     private static final String FILM = System.getProperty("afterhours.boreFilmDir");
@@ -68,11 +70,17 @@ final class BoreProbe {
         clearCamera(p);
         var w=p.level();
         long age=w.getGameTime()-placedAt;
-        if(age==180 && !filming())
+        // An integrated server can catch up several seconds ahead of the
+        // camera after world generation. Wait for each view before moving.
+        if(age>=180 && detailCaptured && !scaleCaptured && !besideDrill && !filming()) {
             frame(p,bed.getX()+2.0,bed.getY()+1,bed.getZ()+.55,
                     Vec3.atCenterOf(bed).add(-.2,1.35,7));
-        if(age==265 && !filming())
+            besideDrill=true;
+        }
+        if(age>=265 && scaleCaptured && besideDrill && !filming()) {
             frame(p,bed.getX()+1.49,bed.getY()+1,bed.getZ()-2.65,Vec3.atCenterOf(bed.above()).add(0,.27,0));
+            besideDrill=false;
+        }
         if (age < 80) {
             var state=w.getBlockState(bed.above());
             check(state.is(Hexagens.FOLDED_BORER) && w.getBlockState(bed).is(Blocks.BEDROCK)

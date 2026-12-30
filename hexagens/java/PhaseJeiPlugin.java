@@ -23,6 +23,7 @@ import net.kyaulabs.hexagens.Hexagens;
 import net.kyaulabs.hexagens.PhaseHardware;
 import net.kyaulabs.hexagens.PhaseMenu;
 import net.minecraft.client.renderer.Rect2i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
@@ -92,11 +93,17 @@ public final class PhaseJeiPlugin implements IModPlugin {
         var output=outputs.getFirst().getDisplayedItemStack();
         if(output.isEmpty())return Optional.empty();
         boolean crafting=recipe instanceof CraftingRecipe || recipe instanceof RecipeHolder<?> h && h.value() instanceof CraftingRecipe;
+        var namespace=BuiltInRegistries.ITEM.getKey(output.get().getItem()).getNamespace();
         var samples=new ArrayList<ItemStack>(Collections.nCopies(9,ItemStack.EMPTY));
         for(int i=0;i<inputs.size();i++){
             var slot=inputs.get(i);
             if(slot.isEmpty())continue;
-            var item=slot.getDisplayedItemStack();
+            // JEI cycles tag entries. A full ring of BetterEnd stone, for example,
+            // makes its own furnace even when previewing the vanilla recipe.
+            // Use recipe order within the output's namespace, then tag order.
+            var item=crafting ? slot.getItemStacks().filter(s->!s.isEmpty()).sequential()
+                    .min(Comparator.comparing(s->!BuiltInRegistries.ITEM.getKey(s.getItem()).getNamespace().equals(namespace)))
+                    : slot.getDisplayedItemStack();
             if(item.isEmpty())return Optional.empty();
             samples.set(i,crafting?item.get().copyWithCount(1):item.get().copy());
         }

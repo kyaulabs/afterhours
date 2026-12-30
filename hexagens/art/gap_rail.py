@@ -4,6 +4,7 @@ import json
 import math
 import bpy
 import bmesh
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "hexagens/resources/assets/hexagens"
@@ -76,6 +77,13 @@ for flank in (0,1):
         slab("Keeper plate",5,y,6.2,4.2,2.4,13.6,"pad_cast")
     for y in (15.0,17.5,20,22.5):
         slab("Copper coil turn",5,y,8.15,2.05,2.25,13.75,"pad_copper",.32)
+    for x in (2.1,7.9):
+        slab("Winding restraint",x,18.75,1.16,10.35,1.86,14.14,"pad_lower",.17)
+        for y in (14.1,23.4):
+            slab("Lock tab",x,y,1.55,1.12,1.55,14.45,"pad_edge",.16)
+    for y in (12,25.5):
+        slab("Induction window",5,y,3.15,1.1,2,14,"pad_socket",.13)
+        slab("Flux line",5,y,2.42,.54,1.86,14.14,"pad_lamp",.09)
     run("Field guide",(9.1,6),(9.1,30.3),1.4,4.5,11.5,"pad_socket")
     run("Upper field guide",(9,30),(18.25,39.25),1.65,4.5,11.5,"pad_socket")
     run("Toe return",(9,6.5),(13,2.5),2,4.5,11.5,"pad_cast")
@@ -117,14 +125,58 @@ for i,(col,row) in enumerate([(0,0),(2,0),(0,1),(2,1),(0,2),(1,2),(2,2)]):
         for x,y,z in poly:
             p=[round(x-16*col,3),round(y-16*row,3),round(z,3)]
             if p not in points: points.append(p)
+        # A clipped convex quad still fits a Minecraft quad. Only split when
+        # clipping adds corners, or collapses an edge to a sliver.
+        if len(points)==4:
+            a,b,c,d=map(Vector,points)
+            if min((b-a).cross(c-a).length,(c-a).cross(d-a).length)>1e-5:
+                out.append([key,points])
+                continue
         for j in range(1,len(points)-1):
             tri=[points[0],points[j],points[j+1]]
-            from mathutils import Vector
             a,b,c=map(Vector,tri)
             if (b-a).cross(c-a).length>1e-5: out.append([key,tri])
     assert out
     emit("gap_rail_"+str(i),out)
 emit("gap_rail",[[k,[[round(x/3,3),round(y/3,3),round(8+(z-8)/3,3)] for x,y,z in poly]] for k,poly in facets])
+
+# The scan renderer clips this hollow shell as it reconstructs the cart. Keep
+# the centre clear for its actual cargo, including passengers and chest lids.
+parts = []
+def cart_part(lo, hi, metal):
+    part = {"from":lo, "to":hi,
+            "faces":{side:{"texture":"#"+metal} for side in ("up","down","north","south","east","west")}}
+    if metal=="pad_lamp":
+        part.update(light_emission=15, shade=False)
+    parts.append(part)
+
+cart_part([1,1,0],[15,2.5,16],"pad_lower")
+cart_part([1,2.5,0],[15,3,16],"pad_socket")
+for x in (1,13.5):
+    outside = x==1
+    cart_part([x,3,0],[x+1.5,7,16],"pad_cast")
+    cart_part([x-.25,7,0],[x+1.75,8,16],"pad_edge")
+    for z in (2,12):
+        cart_part([x-.5,3.5,z],[x+2,7,z+1.5],"pad_copper")
+        bolt = x-.75 if outside else x+2
+        cart_part([bolt,5,z+.25],[bolt+.25,6,z+1.25],"pad_brass")
+        axle = 1.5 if outside else 12.5
+        cart_part([axle,0,z-.75],[axle+2,1,z+2.25],"pad_socket")
+    bezel = x-.25 if outside else x+1.5
+    cart_part([bezel,4,4.5],[bezel+.25,6.5,11.5],"pad_lower")
+    light = bezel-.25 if outside else bezel+.25
+    for z in (5.5,7.5,9.5):
+        cart_part([light,4.75,z],[light+.25,5.75,z+1],"pad_lamp")
+for z in (0,14.5):
+    cart_part([2.5,3,z],[13.5,7,z+1.5],"pad_cast")
+    cart_part([2.75,7,z],[13.25,8,z+1.5],"pad_edge")
+    for x in (4,9):
+        cart_part([x,4,z-.125],[x+3,5,z+1.625],"pad_lamp")
+    cart_part([7.25,3.5,z-.25],[8.75,6.5,z+1.75],"pad_copper")
+used = sorted({face["texture"][1:] for part in parts for face in part["faces"].values()})
+shell = {"parent":"minecraft:block/block","textures":{"particle":"hexagens:block/pad_cast",
+         **{k:"hexagens:block/"+k for k in used}},"elements":parts}
+(ASSETS/"models/block/gap_cart_shell.json").write_text(json.dumps(shell,separators=(",",":"))+"\n",encoding="utf-8")
 for screen in bpy.data.screens:
     for area in screen.areas:
         if area.type=="VIEW_3D":

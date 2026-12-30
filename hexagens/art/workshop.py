@@ -20,7 +20,7 @@ PALETTE = {"steel":"344455", "edge":"687888", "shadow":"192430", "copper":"ad643
 materials = {}
 for key, rgb in PALETTE.items():
     mat = bpy.data.materials.new(key)
-    mat.diffuse_color = (*[int(rgb[i:i+2], 16)/255 for i in (0,2,4)],1)
+    mat.diffuse_color = (*[(int(rgb[i:i+2], 16)/255)**2.2 for i in (0,2,4)],1)
     materials[key] = mat
 models = {}
 groups = {}
@@ -110,11 +110,23 @@ borer.auger(machine_mesh)
 flight_facets=facets
 
 m="charging_rack"
-box(m,"Transformer base",(1,0,1),(15,4,15),"steel")
-box(m,"Rear housing",(2,4,10),(14,14,14),"shadow")
+box(m,"Rubber foot",(1,0,1),(15,1,15),"shadow")
+box(m,"Transformer base",(1,1,1),(15,3.5,15),"steel")
+box(m,"Upper deck",(1.5,3.5,1.5),(14.5,4,14.5),"shadow")
+box(m,"Rear housing",(2,4,10),(14,13.5,14),"shadow")
+box(m,"Heat shield",(1.5,13.5,9.5),(14.5,14.5,14.5),"steel")
+box(m,"Socket recess",(6,1.25,.5),(10,3.25,1),"shadow")
+box(m,"Live contact",(7,1.75,.25),(9,2.75,.5),"cyan")
 for x in (3,11):
-    box(m,"Bus bar",(x,3,3),(x+2,15,6),"copper")
-    box(m,"Contact",(x-.3,14,2.7),(x+2.3,16,6.3),"gold")
+    box(m,"Bus bar",(x,4,3),(x+2,14,6),"copper")
+    for y in (4,12):
+        box(m,"Contact sleeve",(x-.5,y,2.5),(x+2.5,y+1.5,6.5),"steel")
+        box(m,"Sleeve bolt",(x+.5,y+.25,2),(x+1.5,y+1.25,2.5),"gold")
+    box(m,"Bus return",(x,6,6),(x+2,7,8),"copper")
+    box(m,"Contact pad",(x,15.5,3.5),(x+2,16,5.5),"edge")
+    box(m,"Contact",(x-.3,14,2.7),(x+2.3,15.5,6.3),"gold")
+    box(m,"Housing corner",(x,10.8,9),(x+2,13.5,10),"steel")
+    box(m,"Rear standoff",(x,4,14),(x+2,13.5,14.5),"copper")
 for y in (6,8,10):box(m,"Cooling fin",(2,y,8),(14,y+.8,10),"edge")
 box(m,"Pilot light",(6,11,9.5),(10,12.5,10),"cyan")
 m="bore_portal"
@@ -169,7 +181,7 @@ def crystal_on_grid(facets):
 moving=("Ground helical flight","Turned arbor and pilot")
 borer_group="bedrock_borer"
 station_facets=pixelgrid.bake(solids("hex_charging_station"))
-frame=pixelgrid.bake(solids(borer_group,lambda obj:obj.name not in (*moving,"Blue seed crystal","Daughter crystal")))
+frame=pixelgrid.bake(solids(borer_group,lambda obj:obj.name.split(".")[0] not in (*moving,"Blue seed crystal","Daughter crystal")))
 frame+=crystal_on_grid(crystal_facets)
 bit=solids(borer_group,lambda obj:obj.name in moving)
 flight_facets=pixelgrid.bake(bit)

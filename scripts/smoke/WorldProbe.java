@@ -13,6 +13,7 @@ public class WorldProbe implements ClientModInitializer {
     private int liftViewSeconds;
     private volatile AtlasProbe atlas;
     private boolean atlasStarted;
+    private volatile boolean stopping;
     private final JournalProbe journal = new JournalProbe();
     private EpochProbe epochs;
     private int seconds;
@@ -58,7 +59,7 @@ public class WorldProbe implements ClientModInitializer {
     }
 
     private void checkWorld(Minecraft game) {
-        if (atlasStarted) return;
+        if (stopping || atlasStarted) return;
         if (!started && game.gui.screen() instanceof TitleScreen title) {
             started = true;
             game.createWorldOpenFlows().createFreshLevel("AfterHoursQA", MinecraftServer.DEMO_SETTINGS,
@@ -72,7 +73,7 @@ public class WorldProbe implements ClientModInitializer {
                     PowerReadoutProbe.read(game);
                     journalSeen = true;
                     System.out.println("AFTERHOURS_JOURNAL_OK");
-                    if (Boolean.getBoolean("afterhours.journalOnly")) { game.stop(); return; }
+                    if (Boolean.getBoolean("afterhours.journalOnly")) { stopping=true; game.stop(); return; }
                 }
             } catch (RuntimeException | java.io.IOException e) {
                 e.printStackTrace();
@@ -105,6 +106,7 @@ public class WorldProbe implements ClientModInitializer {
             boolean collect = seconds == 42;
             var server = game.getSingleplayerServer();
             server.execute(() -> {
+                if (stopping || !server.isRunning()) return;
                 try {
                     if (setup) {
                         epochs = new EpochProbe(server);
@@ -115,6 +117,7 @@ public class WorldProbe implements ClientModInitializer {
                         epochs.advanceWorkshop();
                     }
                 } catch (Throwable failure) {
+                    stopping = true;
                     failure.printStackTrace();
                     game.execute(game::stop);
                 }

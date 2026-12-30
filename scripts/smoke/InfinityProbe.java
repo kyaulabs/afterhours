@@ -27,6 +27,8 @@ final class InfinityProbe {
     private static final InteractionHand HAND=InteractionHand.MAIN_HAND;
     private final BlockPos pad,site;
     private volatile int phase;
+    private static final int AWAITING_RESERVE = 7;
+    private static final int AXE_SYNCED = 8;
     private int age, frames;
     private final ItemStack sword=new ItemStack(Hexagens.SWORD);
     private final ItemStack weight=new ItemStack(Hexagens.COUNTERWEIGHT);
@@ -66,7 +68,7 @@ final class InfinityProbe {
         var personal=board.getOrCreatePlayerScore(p,objective);
         var common=board.getOrCreatePlayerScore(shop,objective);
         for (String name:List.of("infinity_dust","infinitum_ingot","infinity_battery","infinity_pickaxe","infinity_axe",
-                "infinity_shovel","infinity_hoe","infinity_sword","infinity_bow","counterweight")) {
+                "infinity_shovel","infinity_hoe","infinity_sword","infinity_bow","infinity_trident","counterweight")) {
             var id=Hexagens.id(name);
             check(w.getServer().getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE,id)).isPresent(),"Missing recipe "+name);
             for (int value:new int[]{0,99}) {
@@ -103,6 +105,9 @@ final class InfinityProbe {
             Screenshot.grab(game.gameDirectory,"hexagen-counterweight-wheel.png",game.gameRenderer.mainRenderTarget(),1,c->{});
             screen.mouseClicked(new MouseButtonEvent(screen.width/2+35,screen.height/2,new MouseButtonInfo(0,0)),false);
             phase=6;
+        } else if (phase==6 && game.player.getMainHandItem().is(Hexagens.COUNTERWEIGHT)
+                && Counterweight.mode(game.player.getMainHandItem())==Counterweight.Mode.AXE) {
+            phase=AXE_SYNCED;
         }
     }
     boolean tick(ServerPlayer p) {
@@ -123,8 +128,8 @@ final class InfinityProbe {
             net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA,part,t->{t.putInt("installed",Hex.VECTOR.bit());t.putInt("enabled",Hex.VECTOR.bit());});
             p.getInventory().setItem(8,cell.copy());p.setItemInHand(HAND,ItemStack.EMPTY);
             // Let the next native suit pulse draw from the carried battery.
-            phase=7;
-        } else if (phase==7 && HexSuit.charge(p)<InfinityBattery.CAPACITY) {
+            phase=AWAITING_RESERVE;
+        } else if (phase==AWAITING_RESERVE && HexSuit.charge(p)<InfinityBattery.CAPACITY) {
             var cell=p.getInventory().getItem(8);
             check(Hexagens.BATTERY.getStoredEnergy(cell)>0 && HexSuit.charge(p)==Hexagens.BATTERY.getStoredEnergy(cell),"Reserve did not continue below full");
             p.setItemSlot(EquipmentSlot.CHEST,ItemStack.EMPTY);
@@ -151,8 +156,16 @@ final class InfinityProbe {
             p.setItemInHand(HAND,weight);
             Hexagens.COUNTERWEIGHT.setStoredEnergy(weight,1000);
             phase=4;
-        } else if(phase==6 && Counterweight.mode(weight)==Counterweight.Mode.AXE) {
+        } else if(phase==AXE_SYNCED && Counterweight.mode(weight)==Counterweight.Mode.AXE) {
             check(!InfinitySword.energized(p.getInventory().getItem(7)),"Stowed sword stayed energized");
+            w.setBlockAndUpdate(site,Blocks.OAK_LOG.defaultBlockState());
+            use(p,site);
+            check(w.getBlockState(site).is(Blocks.OAK_LOG),"Axe mode stole the shield's right-click");
+            p.setItemSlot(EquipmentSlot.OFFHAND,ItemStack.EMPTY);
+            use(p,site);
+            check(w.getBlockState(site).is(Blocks.STRIPPED_OAK_LOG),"Axe mode failed to strip oak after slot sync");
+            System.out.println("AFTERHOURS_CUTTER_SYNC_OK axe mode, shield priority and oak stripping");
+            Hexagens.COUNTERWEIGHT.setStoredEnergy(weight,1000);
             var states=List.of(Blocks.DIAMOND_ORE,Blocks.OAK_LOG,Blocks.DIRT,Blocks.HAY_BLOCK);
             for(var mode:Counterweight.Mode.values()){
                 Counterweight.select(weight,mode);

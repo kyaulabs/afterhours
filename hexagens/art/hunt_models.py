@@ -2,31 +2,31 @@
 Run in a clean background Blender process. One scene unit is one block; +Y faces forward.
 """
 import bpy
-import gzip
-import math
-import random
-import struct
 from pathlib import Path
-from mathutils import Vector, Quaternion
-from math import sin, cos, pi, radians
+from mathutils import Vector
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import evercoil_model
 import wyrm_model
+import stone_hunts
 
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'resources/assets/hexagens'
 MOVES='rest walk arrive roll shove charge hook undertow haul breath wing tail'.split()
 PALETTE={'hide':'504a58','deep':'322f39','rim':'716876','stone':'726e79','shade':'524b59',
-         'bone':'ad9d8c','hoof':'272731','gold':'ffc767','violet':'a153ff','blue':'638aff',
+         'bone':'ad9d8c','hoof':'272731','gold':'ec910d','amber':'fff29b','violet':'a153ff','blue':'638aff',
          'shale':'918991','chalk':'99929a','loam':'4a4149','fur':'6a626c','silver':'91909b',
          'quill':'493762','mantle':'61586f','belly':'8b7998','scale':'66606e','ridge':'817782',
          'ivory':'cfbfaa','amethyst':'884ee6','facet':'c2aeff','ice':'86e7ff','pearl':'acabb9','glass':'67419b','membrane':'312a3c'}
-EMIT={'gold','violet','blue','ice','amethyst','facet'}
+EMIT={'gold','amber','violet','blue','ice','amethyst','facet'}
 PALETTE.update(wyrm_model.PALETTE)
 EMIT.update(wyrm_model.EMISSIVE)
 PALETTE.update(evercoil_model.PALETTE)
 EMIT.update(evercoil_model.EMISSIVE)
+PALETTE.update(stone_hunts.PALETTE)
+EMIT.update(stone_hunts.EMISSIVE)
+if bpy.data.filepath or not bpy.app.background:
+    raise RuntimeError("Run in a fresh background Blender process.")
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene=bpy.context.scene
 materials={}
@@ -36,13 +36,19 @@ wyrm_skin_path = ASSETS / 'textures/entity/wyrm_skin.png'
 wyrm_model.write_skin(wyrm_skin_path)
 wyrm_skin = bpy.data.images.load(str(wyrm_skin_path))
 wyrm_skin.pack()
+stone_path = ASSETS/'textures/entity/stone_hunts.png'
+stone_hunts.write_skin(stone_path)
+stone_skin = bpy.data.images.load(str(stone_path))
+stone_skin.pack()
 for key,col in PALETTE.items():
     rgb=tuple(int(col[i:i+2],16)/255 for i in (0,2,4))
     m=bpy.data.materials.new(key)
     m.diffuse_color=tuple((v/12.92 if v<.04045 else ((v+.055)/1.055)**2.4) for v in rgb)+(1,)
     m.use_nodes=True
     nodes=m.node_tree.nodes
-    tex=nodes.new('ShaderNodeTexImage');tex.image=wyrm_skin if key.startswith('wyrm_') else swatches;tex.interpolation='Closest'
+    tex=nodes.new('ShaderNodeTexImage')
+    tex.image=wyrm_skin if key.startswith('wyrm_') else stone_skin if key in stone_hunts.PALETTE else swatches
+    tex.interpolation='Closest'
     tint=nodes.new('ShaderNodeMixRGB');tint.blend_type='MULTIPLY'
     tint.inputs[0].default_value=1;tint.inputs[2].default_value=m.diffuse_color
     links=m.node_tree.links;links.new(tex.outputs['Color'],tint.inputs[1])
@@ -93,6 +99,32 @@ class Creature:
         faces.extend((i,(i+1)%8,8+(i+1)%8,8+i) for i in range(8))
         return self.mesh(name,bone,points,faces,color)
 
+    def shell(self, name, bone, rings, color, ridge=None, *, vertical=False):
+        """Sweep chamfered sections down the spine or along an articulated piece."""
+        if vertical:
+            rings = [(x, z, -y, w, d) for x, y, z, w, d in rings]
+        if rings[-1][1] < rings[0][1]:
+            rings = list(reversed(rings))
+        points = []
+        for x, y, z, width, height in rings:
+            for u, v in ((-.77, -1), (.77, -1), (1, -.63), (1, .63),
+                         (.77, 1), (-.77, 1), (-1, .63), (-1, -.63)):
+                across, depth = x + u * width, z + v * height
+                points.append((across, -depth, y) if vertical else (across, y, depth))
+        last = len(points) - 8
+        faces = [tuple(range(8)), tuple(reversed(range(last, last + 8)))]
+        for base in range(0, last, 8):
+            for edge in range(8):
+                a, b = base + edge, base + (edge + 1) % 8
+                faces.append((a, a + 8, b + 8, b))
+        obj = self.mesh(name, bone, points, faces, color)
+        if ridge:
+            obj.data.materials.append(materials[ridge])
+            for face in obj.data.polygons[2:]:
+                if (face.index - 2) % 8 in (2, 4, 6):
+                    face.material_index = 1
+        return obj
+
     def shard(self,name,bone,base,tip,width,color):
         # A square crystal with an offset cleavage face and a shorter pale facet.
         a,b=Vector(base),Vector(tip)
@@ -105,7 +137,10 @@ class Creature:
         faces=[(3,2,1,0)]+[(i,(i+1)%4,4+(i+1)%4,4+i) for i in range(4)]+[(4+i,4+(i+1)%4,8) for i in range(4)]
         obj=self.mesh(name,bone,points,faces,color)
         obj.data.materials.append(materials['facet' if color!='glass' else 'amethyst'])
+        obj.data.materials.append(materials['blue' if color != 'blue' else 'violet'])
         obj.data.polygons[6].material_index=1
+        for index in (2, 5, 8):
+            obj.data.polygons[index].material_index=2
         return obj
 
     def plate(self,name,bone,center,size,color):
@@ -121,96 +156,12 @@ class Creature:
             self.link(ident,ident,(0,0,0),delta,widths[i],widths[i+1],color)
         return name+str(len(points)-2)
 
-def legs(c,anchors,slender=False):
-    for i,(x,y,z,length,w) in enumerate(anchors):
-        for s in (-1,1):
-            name=f'leg{i}_{s}'
-            knee=(s*(x+.12),y+(-.16 if i==0 else .18),z-length*.48)
-            toe=(s*(x+.18),y-.05,.15)
-            c.chain(name,'body',[(s*x,y,z),knee,toe],[(w,w*1.18),(w*.72,w*.78),(w*.51,w*.65)],'hide')
-            c.plate('hoof',name+'1',Vector(toe)-Vector(knee)+Vector((0,.09,0)),(w*.75,w*1.18,.26),'hoof' if slender else 'stone')
-
 def flint():
-    c=Creature('old_flint')
-    c.link('belly','body',(0,-1.9,1.04),(0,1.85,1.06),(2.2,.95),(2.65,1.12),'deep')
-    for i,(y,w,h) in enumerate([(-1.35,2.9,1.53),(-.55,3.45,1.73),(.35,3.48,1.75),(1.18,3.0,1.57)]):
-        c.link('ridge scute','body',(0,y-.80,h-.10),(0,y+.64,h+.06),(w*.82,.40),(w,.51),'stone' if i%2==0 else 'rim')
-        c.link('weathered ridge','body',(-.13,y-.58,h+.22),(.08,y+.39,h+.34),(w*.67,.19),(w*.55,.27),'shade')
-        for s in (-1,1):
-            c.link('flaked edge','body',(s*w*.38,y-.35,h-.12),(s*w*.47,y+.40,h-.25),(.32,.30),(.27,.19),'rim' if i%2 else 'stone')
-    c.joint('skull','body',(0,1.48,1.13))
-    c.link('flint nose','skull',(0,-.15,0),(0,1.09,-.24),(2.0,.92),(1.46,.55),'stone')
-    c.link('overhanging brow','skull',(0,.24,.26),(0,1.25,-.06),(2.09,.34),(1.60,.15),'rim')
-    c.plate('eye socket','skull',(0,1.094,-.23),(1.12,.05,.22),'deep')
-    c.plate('single eye','skull',(0,1.126,-.22),(.22,.045,.13),'gold')
-    legs(c,[(1.01,1.12,1.21,1.12,.70),(1.28,-.08,1.17,1.1,.73),(1.06,-1.32,1.1,1.0,.68)])
-    # Broken shale plates lap over the shoulders like a block-sized scree slope.
-    for row,(y,z,w) in enumerate([(-1.45,1.82,2.3),(-.53,2.03,2.85),(.42,2.04,2.88),(1.24,1.85,2.49)]):
-        for col in range(3):
-            x=(col-1)*w*.29
-            h=z+.14*(col==1)
-            c.link('split crown slab','body',(x-.07,y-.42,h),(x+.08,y+.25,h+.12),
-                   (w*.32,.24),(w*(.27 if (row+col)%2 else .33),.16),('shale','stone','ridge')[(row+col)%3])
-        for s in (-1,1):
-            c.link('fractured eave','body',(s*w*.38,y-.32,z-.06),(s*(w*.54+.14),y+.15,z-.38),
-                   (.56,.34),(.68,.19),'shale' if row%2 else 'scale')
-    for s in (-1,1):
-        c.link('cheek flake','skull',(s*.70,.16,.20),(s*.54,1.0,-.22),(.43,.21),(.55,.14),'shale')
-        c.link('lower jaw','skull',(s*.46,.32,-.39),(s*.43,1.14,-.45),(.79,.16),(.66,.12),'scale')
-        for i in range(3):
-            bone=f'leg{i}_{s}0'
-            c.link('stone greave',bone,(s*.19,.08,-.10),(s*.23,-.02,-.44),(.52,.38),(.42,.31),'shale')
-            c.plate('knuckle',f'leg{i}_{s}1',(s*.17,.03,-.08),(.32,.37,.30),'scale')
-    for i in range(5):
-        c.plate('underside scute','body',(0,-1.33+i*.59,.55),(1.49,.43,.14),'loam' if i%2 else 'fur')
-    return c
+    return stone_hunts.flint(Creature)
+
 
 def hart():
-    c=Creature('rift_hart')
-    c.link('rib cage','body',(0,-1.07,1.7),(0,.73,1.95),(.88,.96),(.95,1.14),'hide')
-    c.link('tail','body',(0,-.94,1.95),(0,-1.36,2.18),(.38,.45),(.21,.24),'rim')
-    c.chain('neck','body',[(0,.57,2.0),(0,.87,2.87),(0,.97,3.19)],[(.76,.75),(.5,.55),(.46,.5)],'hide')
-    c.joint('skull','neck1',(0,.10,.32))
-    c.link('long muzzle','skull',(0,-.20,0),(0,.85,-.19),(.56,.6),(.34,.31),'shade')
-    for s in (-1,1):
-        c.link('ear','skull',(s*.2,-.1,.16),(s*.55,-.27,.40),(.17,.25),(.10,.14),'hide')
-        c.plate('purple eye','skull',(s*.269,.12,.01),(.065,.19,.12),'violet')
-        for j,(a,b) in enumerate(zip([(s*.17,0,.24),(s*.54,-.04,.54),(s*.91,-.12,.76),(s*.87,-.19,1.20)],
-                                      [(s*.54,-.04,.54),(s*.91,-.12,.76),(s*.87,-.19,1.20),(s*(.64 if s>0 else 1.04),-.22,1.56)])):
-            c.link('crooked tine','skull',a,b,(.16,.17),(.13,.14),'glass' if s<0 and j in (1,2) else 'bone')
-        c.link('fork','skull',(s*.87,-.19,1.2),(s*1.20,-.18,1.43),(.14,.13),(.07,.07),'bone')
-    for s in (-1,1):
-        c.link('cheek mark','skull',(s*.25,.08,-.08),(s*.23,.49,-.17),(.08,.12),(.07,.05),'rim')
-    for j in range(5):
-        y=.15+j*.14;z=.14+j*.18
-        c.link('infected throat','neck0',(-.31,y,z),(-.32,y+.15,z+.17),(.11,.09),(.08,.06),'violet' if j%2 else 'blue')
-    for i in range(6):
-        y=.18+i*.115;z=2.02+i*.07
-        c.link('ore emerging','body',(-.37,y,z),(-.68-(i%2)*.15,y-.32,z+.44),(.28,.30),(.045,.05),('violet','blue','glass')[i%3])
-    legs(c,[(.30,.55,1.77,1.55,.32),(.30,-.74,1.65,1.50,.36)],True)
-    for s in (-1,1):
-        c.link('withers','body',(s*.26,.04,2.27),(s*.38,.64,2.13),(.40,.59),(.38,.69),'fur')
-        c.link('rump','body',(s*.29,-1.01,1.86),(s*.35,-.56,1.71),(.42,.82),(.39,.66),'fur')
-        for j in range(3):
-            c.link('broken winter coat','body',(s*.46,-.81+j*.34,1.86),(s*.48,-.71+j*.34,2.04),(.16,.11),(.12,.13),'ridge' if j!=1 else 'hide')
-        c.link('inner ear','skull',(s*.27,-.086,.20),(s*.49,-.22,.35),(.10,.13),(.06,.07),'belly')
-        c.link('brow marking','skull',(s*.25,-.03,.18),(s*.24,.36,.065),(.11,.115),(.085,.07),'fur')
-        c.plate('bright iris','skull',(s*.279,.165,.04),(.075,.11,.095),'amethyst')
-        c.link('splitting antler','skull',(s*.52,-.035,.54),(s*.65,.26,.83),(.18,.18),(.115,.12),'glass' if s<0 else 'bone')
-        c.link('brow tine','skull',(s*.65,.26,.83),(s*.67,.31,1.12),(.12,.13),(.065,.07),'violet' if s<0 else 'ivory')
-        for i in range(2):
-            c.link('ankle sock',f'leg{i}_{s}1',(s*.035,.03,-.50),(s*.06,-.025,-.70),(.17,.19),(.16,.19),'bone')
-    c.plate('black nose','skull',(0,.845,-.155),(.30,.10,.15),'hoof')
-    c.link('bib','neck0',(0,.26,-.03),(0,.57,.63),(.53,.29),(.29,.16),'fur')
-    for j in range(4):
-        c.link('staggered mane','neck0',(0,-.20+j*.09,.11+j*.18),(-.09,-.42+j*.09,.30+j*.18),(.30,.18),(.13,.10),'quill')
-    for j in range(4):
-        y=.38-j*.30;z=2.29-j*.08
-        c.shard('crystal cluster','body',(-.30,y,z),(-.60-j*.035,y-.15,z+.43-j*.035),.14,('violet','blue','glass','amethyst')[j])
-        c.link('rift in hide','body',(-.48,y,z-.11),(-.48,y-.26,z-.23),(.10,.14),(.06,.07),'amethyst')
-    for j in range(3):
-        c.shard('splintered antler','skull',(-.48-j*.19,-.04,.58+j*.19),(-.61-j*.20,-.10,.88+j*.19),.085,'glass')
-    return c
+    return stone_hunts.hart(Creature, materials)
 
 def coil():
     return evercoil_model.model(Creature, materials)

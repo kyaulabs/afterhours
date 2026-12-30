@@ -16,7 +16,7 @@ public record CounterweightInput(int slot,int mode) implements CustomPacketPaylo
             var held=player.getMainHandItem();
             var modes=Counterweight.Mode.values();
             if (!player.isAlive() || player.isSpectator() || player.getInventory().getSelectedSlot()!=request.slot) return;
-            if (held.is(Hexagens.SWORD) && request.mode==SWORD_TOGGLE) Hexagens.SWORD.toggle(held);
+            if (held.is(Hexagens.SWORD) && request.mode==SWORD_TOGGLE) Hexagens.SWORD.toggle(held,player);
             else if (held.is(Hexagens.COUNTERWEIGHT) && request.mode>=0 && request.mode<modes.length)
                 Counterweight.select(held,modes[request.mode]);
         });

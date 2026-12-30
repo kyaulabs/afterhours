@@ -49,12 +49,15 @@ def build(emit):
                 faces.append(((a,b,((row+1)%4)*n+(i+1)%n,((row+1)%4)*n+i),mat))
         emit(name,verts,faces)
     for x in (4.22,11.78):
-        well=outline(x,8,5.35,11.9,.58)
-        inner=outline(x,8,4.97,11.5,.47)
+        well=outline(x,8,5.94,12.1,.76)
+        inner=outline(x,8,4.95,11.12,.48)
         rim("Rolled copper tread bezel",well,inner,2.16,.37,.08,"pad_copper")
-        casting("Inset copper footwell",x,8,5.0,11.54,.47,2.16,.18,.06,"pad_copper","pad_copper_edge","pad_copper")
+        casting("Inset copper footwell",x,8,4.98,11.14,.47,2.16,.18,.06,"pad_copper","pad_copper_edge","pad_copper")
         for z in (3.65,6.54,9.46,12.35):
-            casting("Brass contact cleat",x,z,4.42,.58,.10,2.34,.57,.12,"pad_brass","pad_highlight","pad_brass")
+            casting("Brass contact cleat",x,z,4.42,.86,.17,2.34,.57,.12,"pad_brass","pad_highlight","pad_brass")
+        # Dark return groove separates each copper pan from the centre insulator.
+        casting("Return channel",x-(2.25 if x<8 else -2.25),8,.43,9.95,.12,2.16,.21,.05,
+                "pad_gasket","pad_gasket","pad_gasket")
     for x in (1.32,14.68):
         for z in (1.32,14.68):
             casting("Corner bumper",x,z,2.63,2.63,.56,.05,2.36,.11,"pad_cast","pad_edge","pad_cast")
@@ -68,8 +71,10 @@ def build(emit):
     # Hollow hexagonal brass inlay over an inset copper center.
     def hexagon(radius):
         return [(8+radius*math.cos(i*math.tau/6),8+radius*math.sin(i*math.tau/6)) for i in range(6)]
-    rim("Hex collar",hexagon(.98),hexagon(.81),2.16,.14,.04,"pad_brass")
-    loft("Copper assay mark",[(2.16,hexagon(.81)),(2.21,hexagon(.81))],["pad_copper"],"pad_copper","pad_copper")
+    rim("Hex collar",hexagon(1.26),hexagon(.71),2.16,.53,.08,"pad_brass")
+    loft("Copper assay mark",[(2.16,hexagon(.71)),(2.48,hexagon(.71))],["pad_copper"],"pad_copper","pad_copper")
+    for x in (2.0,14.0):
+        casting("Front bumper stripe",x,.21,3.5,.39,.12,.54,.45,.06,"pad_brass","pad_brass","pad_copper")
     # A copper-lined horizontal feedthrough. The recess has four inner walls and a deep back.
     def port_frame():
         outer=[(7,.26),(9,.26),(9,1.99),(7,1.99)]

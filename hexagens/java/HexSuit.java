@@ -30,9 +30,12 @@ public final class HexSuit {
     }
     public static int capacity(ItemStack stack) { return get(stack,"high_capacity_cell") != 0 ? UPGRADED_CAPACITY : 8000; }
     public static int charge(Player p) {
+        return wornCharge(p) + InfinityBattery.available(p);
+    }
+    static int wornCharge(Player p) {
         int total = 0;
         for (var slot : Hexagens.SUIT.keySet()) total += get(piece(p,slot),"charge");
-        return total + InfinityBattery.available(p);
+        return total;
     }
     public static boolean enabled(Player p, Hex h) {
         var part = piece(p,h.slot);

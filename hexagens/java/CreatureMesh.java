@@ -8,6 +8,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
 final class CreatureMesh {
+    private static final int RAW_FRAMES = 0x414e4731;
+    private static final int DELTA_TRACKS = 0x414e4732;
+
     record Triangle(int color, int[] xyz, float[] uv) {
         void draw(float[] p, PoseStack.Pose pose, VertexConsumer out, int light, int overlay) {
             draw(p, pose, out, light, overlay, 0);
@@ -42,24 +45,55 @@ final class CreatureMesh {
         var asset = CreatureMesh.class.getResourceAsStream("/assets/hexagens/models/entity/"+name+".bin.gz");
         if (asset == null) throw new IllegalStateException("Missing creature mesh: "+name);
         try (var input = new DataInputStream(new BufferedInputStream(new GZIPInputStream(asset)))) {
-            if (input.readInt() != 0x414e4731) throw new IOException("Invalid creature mesh format");
+            int format = input.readInt();
+            if (format != RAW_FRAMES && format != DELTA_TRACKS)
+                throw new IOException("Invalid creature mesh format for " + name);
             int vertices=input.readUnsignedShort(), triangles=input.readUnsignedShort(), frames=input.readUnsignedShort();
+            int distinct = format == DELTA_TRACKS ? input.readUnsignedShort() : frames;
+            if (vertices == 0 || distinct == 0 || distinct > frames)
+                throw new IOException("Invalid creature animation dimensions for " + name);
             List<List<Triangle>> groups=List.of(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
             for (int i=0; i<triangles; i++) {
                 int group=input.readUnsignedByte();
+                if (group >= groups.size()) throw new IOException("Invalid material group in " + name);
                 int color=0xff000000 | input.readUnsignedByte()<<16 | input.readUnsignedByte()<<8 | input.readUnsignedByte();
                 int[] xyz=new int[3];
                 float[] uv=new float[6];
                 for (int j=0; j<3; j++) {
                     xyz[j]=3*input.readUnsignedShort();
+                    if (xyz[j] >= 3 * vertices) throw new IOException("Invalid vertex index in " + name);
                     uv[j*2]=input.readFloat();
                     uv[j*2+1]=input.readFloat();
                 }
                 groups.get(group).add(new Triangle(color,xyz,uv));
             }
-            short[][] poses=new short[frames][3*vertices];
-            for (short[] frame : poses) for (int i=0; i<frame.length; i++) frame[i]=input.readShort();
+            short[][] poses = new short[distinct][3 * vertices];
+            if (format == DELTA_TRACKS) {
+                poses = readTracks(input, poses, frames);
+            } else {
+                for (short[] frame : poses) for (int i=0; i<frame.length; i++) frame[i]=input.readShort();
+            }
+            if (input.read() != -1) throw new IOException("Trailing creature data for " + name);
             return new Mesh(groups, poses);
         } catch (IOException e) { throw new UncheckedIOException(e); }
+    }
+
+    // Duplicated clip frames can reference the same pose. Renderers interpolate into
+    // their own buffers before applying the Wyrm's foot and neck corrections.
+    private static short[][] readTracks(DataInputStream input, short[][] unique, int frameCount) throws IOException {
+        short[][] poses = new short[frameCount][];
+        for (int frame = 0; frame < frameCount; frame++) {
+            int index = input.readUnsignedShort();
+            if (index >= unique.length) throw new IOException("Invalid creature pose index");
+            poses[frame] = unique[index];
+        }
+        for (int component = 0; component < unique[0].length; component++) {
+            short value = 0;
+            for (short[] pose : unique) {
+                value += input.readShort();
+                pose[component] = value;
+            }
+        }
+        return poses;
     }
 }

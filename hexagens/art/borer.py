@@ -36,14 +36,16 @@ def build(part):
             leg("Splayed support",2.5,2.45,11.55,2.85,"borer_plate")
             leg("Lower copper shoe",2.85,2.52,2.6,2.92,"copper")
             leg("Retaining strap",5.45,2.68,.48,3.02,"borer_brass")
-            leg("Inset runner",6.0,.78,6.25,.22,"borer_rim",fore*1.44)
+            leg("Inset runner",5.96,1.38,6.32,.48,"shadow",fore*1.37)
+            leg("Inset runner",6.25,.56,5.62,.51,"borer_rim",fore*1.48)
+            leg("Lower copper shoe",3.32,.58,1.52,.41,"borer_bronze",fore*1.47)
             solid("Trunnion housing",hip,12.45,z,3.55,2.95,3.5,"borer_plate","z",side*8)
             solid("Brass hinge pin",hip,13.05,z+fore*1.85,1.35,1.35,.48,"borer_brass","z",45,
                   (hip,13.725,z+fore*1.85))
             # Separate hydraulic guides run on either side of the screw.
             gx=8+side*4.3
             # The inner stabilizers finish retracted into the sleeves for cutting.
-            solid("Guide rod",gx,8.8,z,.68,6.2,.68,"borer_silver")
+            solid("Guide rod",gx,8.8,z,.9,6.2,.9,"borer_silver")
             solid("Rod stop",gx,8.45,z,1.5,.8,1.5,"borer_brass")
             solid("Hydraulic sleeve",gx,8.7,z,1.65,4.35,1.65,"copper")
             for yy in (8.7,11.95):
@@ -54,9 +56,13 @@ def build(part):
     for fore in (-1,1):
         for side in (-1,1):
             x=8+side*4.6
-            solid("Lamp bezel",x,14.15,8+fore*5.89,2.8,1.32,.42,"shadow")
-            for dy,finish in ((0,"violet"),(.44,"cyan")):
-                solid("Split indicator",x,14.37+dy,8+fore*6.115,2.32,.19,.10,finish)
+            solid("Lamp bezel",x,13.9,8+fore*5.94,3.36,2.34,.88,"shadow")
+            for dy,finish in ((0,"violet"),(1,"cyan")):
+                solid("Split indicator",x,14.05+dy,8+fore*6.31,2.50,.43,.28,finish)
+            # The two copper feeds on the concept continue down the drive face.
+            solid("Bus bend",8+side*2.45,16.36,8+fore*4.42,.69,1.19,3.55,"copper")
+            solid("Bus strap",8+side*2.45,13.85,8+fore*6.12,.69,3.36,.70,"copper")
+            solid("Bus lug",8+side*2.45,13.65,8+fore*6.22,1.08,.67,.84,"borer_bronze")
         solid("Bolted drive plate",8,13.45,8+fore*6.10,2.6,3.4,.55,"borer_brass")
         for dx in (-.77,.77):
             for yy in (13.9,16.05):
@@ -71,12 +77,18 @@ def build(part):
         solid("Copper return elbow",8+side*5.2,18.15,8,1.65,.57,.72,"copper")
     casting("Guard crown",8,23.18,8,6.85,.46,2.8,.8,"borer_plate")
     casting("Guard cap",8,23.64,8,3.1,.36,2.25,.55,"borer_rim")
+    for side in (-1,1):
+        solid("Side cooling recess",8+side*7.54,14.0,8,.60,2.0,4.5,"shadow")
+        for z in (6.5,8,9.5):
+            solid("Cooling fin",8+side*7.78,14.0,z,.44,2.0,.54,"borer_rim")
 
 
 def crystal(emit):
-    def shard(name, x, z, foot, radius, shoulder, tip, lean, phase):
+    def shard(name, x, z, radius, shoulder, tip, lean, phase):
         vertices=[]
-        for height,r,offset in ((foot,.65*radius,0),(foot+.44,radius,0),(shoulder,.91*radius,.6*lean)):
+        # Seat the foot inside the socket and leave one full grid cell for its bevel.
+        # Otherwise both rings round to the same plane and the base loses a triangle.
+        for height,r,offset in ((18.5,.65*radius,0),(19,radius,0),(shoulder,.91*radius,.6*lean)):
             for i in range(6):
                 theta=phase+math.tau*i/6
                 vertices.append((x+offset+r*math.cos(theta), height, z+r*math.sin(theta)))
@@ -90,8 +102,9 @@ def crystal(emit):
                 faces.append(((a+i,a+j,b+j,b+i),glass[i]))
             faces.append(((12+i,12+j,18),crown[i]))
         emit(name,vertices,faces)
-    shard("Blue seed crystal",8.14,8.12,18.8,1.33,21.12,22.96,.13,.26)
-    shard("Daughter crystal",7.02,7.43,18.8,.66,20.0,21.16,-.41,.64)
+    shard("Blue seed crystal",8.14,8.12,1.33,21.12,22.96,.13,.26)
+    shard("Daughter crystal",6.76,7.45,.72,20.14,21.47,-.27,.64)
+    shard("Daughter crystal",9.54,7.68,.70,20.4,21.66,.29,.13)
 
 
 def auger(emit):
@@ -118,7 +131,8 @@ def auger(emit):
         y=.48+12.08*t
         radius=min(3.10,.42+t*10.3)
         root=min(.83,radius*.52)
-        for r,dy in ((root,-.27),(radius-.17,-.27),(radius,.02),(radius-.15,.28),(root,.28)):
+        # A two-cell flight keeps both faces visible at either rotation of the cutter.
+        for r,dy in ((root,-.45),(radius-.17,-.45),(radius,.02),(radius-.15,.45),(root,.45)):
             # A sixteenth of a model pixel softens the perfectly machined silhouette
             # without breaking the shared edges between successive sections.
             verts.append(tuple(round(n*16)/16 for n in (8+r*math.cos(angle),y+dy,8+r*math.sin(angle))))

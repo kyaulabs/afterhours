@@ -1,5 +1,7 @@
-"""Regenerate the three shipped inventory sprites in a local background Blender session."""
+"""Bake the Echoes optics in Blender. Pass -- --models-only to preserve the inventory artwork."""
+import json
 import math
+import sys
 from pathlib import Path
 
 import bmesh
@@ -112,6 +114,49 @@ for x,y,w,h in [(-.32,0,.78,.11),(.015,.22,.11,.54),(.34,.44,.76,.11),(.63,-.13,
 for x,y in [(-.70,0),(.63,-.6)]:
     box("Contact",(.22,.22,.04),(x,y,.132),brass_light,etched)
 
+# Share the workshop's offline surface baker. Echoes still runs independently:
+# each visible rectangle becomes a single vanilla element with one textured face.
+sys.path.insert(0, str(ROOT.parent / "hexagens/art"))
+from pixelgrid import bake
+from infinity import png
+
+finishes = [brass, brass_light, leather, glass, edge, glint, trace]
+palette = ["bf762e","ffd578","4e2c1c","2caaba","195062","c1fff3","ec4926"]
+png(OUT/"optics.png",16,16,lambda x,y: (*bytes.fromhex(palette[min(x//2,6)]),255))
+
+
+def held(name, groups, scale, center):
+    assets = OUT.parents[1]
+    parts = []
+    for collection in groups:
+        for part in collection.objects:
+            points = [tuple((part.matrix_world @ v.co - Vector(center))*scale + Vector((8,8,8)))
+                      for v in part.data.vertices]
+            finish = finishes.index(part.data.materials[0])
+            parts.append((points, [(list(poly.vertices),finish) for poly in part.data.polygons]))
+    elements = []
+    for tint,corners in bake(parts,step=.5):
+        a,b,c,_ = map(Vector,corners)
+        normal = (b-a).cross(c-a)
+        axis = max(range(3),key=lambda i:abs(normal[i]))
+        side = (("west","east"),("down","up"),("north","south"))[axis][normal[axis]>0]
+        face = {"texture":"#optics","uv":[2*tint+.25,1,2*tint+1.75,15]}
+        elements.append({"from":list(map(min,zip(*corners))),"to":list(map(max,zip(*corners))),
+                         "faces":{side:face}})
+    model = {"parent":"minecraft:item/handheld","textures":{"optics":"afterhours_relics:item/optics",
+             "particle":"afterhours_relics:item/"+name},"elements":elements}
+    item = {"model":{"type":"minecraft:select","property":"minecraft:display_context",
+            "cases":[{"when":"gui","model":{"type":"minecraft:model","model":"afterhours_relics:item/"+name}}],
+            "fallback":{"type":"minecraft:model","model":"afterhours_relics:item/"+name+"_held"}}}
+    (assets/"models/item"/(name+"_held.json")).write_text(json.dumps(model,separators=(",",":"))+"\n",newline="\n")
+    (assets/"items"/(name+".json")).write_text(json.dumps(item,indent=2)+"\n",newline="\n")
+    print("ECHOES_HANDHELD",name,len(elements))
+
+
+bpy.context.view_layer.update()
+held("witness_lens",[lens],5.8,(-.22,-.22,0))
+held("blank_plate",[plate],6.5,(0,0,0))
+held("sequence_plate",[plate,etched],6.5,(0,0,0))
 cam=bpy.data.cameras.new("Inventory orthographic")
 obj=bpy.data.objects.new("Inventory camera",cam)
 scene.collection.objects.link(obj)
@@ -122,6 +167,8 @@ for name,scale,at,eye in [
     ("blank_plate",2.64,(0,0,0),(-2,-3,5)),
     ("sequence_plate",2.64,(0,0,0),(-2,-3,5)),
 ]:
+    if "--models-only" in sys.argv:
+        break
     lens.hide_render=name!="witness_lens"
     plate.hide_render=name=="witness_lens"
     etched.hide_render=name!="sequence_plate"

@@ -1,10 +1,11 @@
 import com.jaquadro.minecraft.storagedrawers.block.tile.BlockEntityController;
 import com.jaquadro.minecraft.storagedrawers.config.CompTierRegistry;
 import com.jaquadro.minecraft.storagedrawers.util.CompactingHelper;
+import mcjty.rftoolsbase.api.xnet.keys.SidedConsumer;
 import mcjty.rftoolsbase.api.xnet.keys.SidedPos;
 import mcjty.xnet.apiimpl.items.ItemConnectorSettings;
-import mcjty.xnet.client.ConnectorInfo;
 import mcjty.xnet.modules.controller.blocks.TileEntityController;
+import mcjty.xnet.multiblock.XNetBlobData;
 import me.jddev0.ep.block.entity.AbstractMinecartChargerBlockEntity;
 import me.jddev0.ep.block.entity.AbstractMinecartUnchargerBlockEntity;
 import me.jddev0.ep.entity.MinecartBatteryBox;
@@ -255,9 +256,14 @@ class VillageProbe {
             channel.invoke(xnet, 0, "xnet.item");
             var connector = TileEntityController.class.getDeclaredMethod("createConnector", int.class, SidedPos.class);
             connector.setAccessible(true);
+            var network = XNetBlobData.get(level).getWorldBlob(level);
             for (var endpoint : new BlockPos[]{chest, store}) {
                 var side = xnet.getConnectedBlockPositions().stream().filter(p -> p.pos().equals(endpoint)).findFirst().orElseThrow();
-                var info = (ConnectorInfo)connector.invoke(xnet, 0, side);
+                connector.invoke(xnet, 0, side);
+                // XNet 10.0.5 returns void. Look up the connector on its face toward the inventory.
+                var consumer = network.getConsumerAt(endpoint.relative(side.side()));
+                var info = xnet.getChannels().get(0).getConnectors().get(new SidedConsumer(consumer, side.side().getOpposite()));
+                if (info == null) throw new IllegalStateException("Missing freight connector at " + side);
                 var settings = (ItemConnectorSettings)info.getConnectorSettings();
                 var values = settings.writeToJson();
                 values.addProperty("itemMode", endpoint.equals(chest) ? "EXT" : "INS");

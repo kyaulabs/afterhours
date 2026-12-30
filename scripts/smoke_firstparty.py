@@ -111,7 +111,7 @@ def wait_for(test, processes, timeout, signals):
         time.sleep(.5)
 
 
-def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_only=False, hunts_only=False, gap_only=False, rack_only=False, graves_only=False):
+def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_only=False, hunts_only=False, gap_only=False, rack_only=False, graves_only=False, trident_only=False):
     prism = instance.parent.parent
     cp, assets, jdk = classpath(prism, instance, True)
     index = json.loads((PACK / "modrinth.index.json").read_text())
@@ -129,7 +129,7 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
         with (game / "options.txt").open("a", encoding="utf-8") as options:
             options.write('\npauseOnLostFocus:false\nonboardAccessibility:false\ntutorialStep:none\nrenderDistance:5\nsimulationDistance:5\nmaxFps:35\n')
         # Inspect the suit's blended exhaust under the pack shaders and on two vanilla-rendered clients.
-        if not angler_only and (dedicated or not (modules_only or air_only or hunts_only or gap_only or rack_only)):
+        if not (angler_only or trident_only) and (dedicated or not (modules_only or air_only or hunts_only or gap_only or rack_only)):
             with (game / "config/iris.properties").open("a", encoding="utf-8") as iris:
                 iris.write("\nenableShaders=false\n")
         games[name] = game
@@ -154,7 +154,7 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
             "white-list=true\nenforce-whitelist=true\n"
             "spawn-protection=0\nview-distance=5\nsimulation-distance=5\nlevel-seed=8723101\n"
             "enable-rcon=false\nenable-query=false\nmanagement-server-enabled=false\n")
-    phases = (["graves"] if graves_only else ["rack"] if rack_only else ["gap"] if gap_only else ["hunts"] if hunts_only else ["air"] if air_only else ["angler"] if angler_only else ["modules", "air"] if modules_only
+    phases = (["trident"] if trident_only else ["graves"] if graves_only else ["rack"] if rack_only else ["gap"] if gap_only else ["hunts"] if hunts_only else ["air"] if air_only else ["angler"] if angler_only else ["modules", "air"] if modules_only
               else ["play", "reload", "air"] if dedicated else ["play", "air"])
     for phase in phases:
         signals = tmp / phase
@@ -190,7 +190,13 @@ def run(instance, tmp, dedicated, atlas, modules_only, angler_only=False, air_on
                 proc.stdin.flush()
                 if proc.wait(60):
                     raise RuntimeError("Dedicated server did not save and stop cleanly")
-        if phase == "rack":
+        if phase == "trident":
+            for name in players:
+                capture = DIST / "trident-views" / mode / name
+                capture.mkdir(parents=True, exist_ok=True)
+                for shot in (games[name] / "screenshots").glob("trident-*.png"):
+                    shutil.copyfile(shot, capture / shot.name)
+        elif phase == "rack":
             for name in players:
                 capture = DIST / "phase-rack" / mode / name
                 capture.mkdir(parents=True, exist_ok=True)
@@ -244,6 +250,7 @@ if __name__ == "__main__":
     scope.add_argument("--angler-only", action="store_true", help="Check exclusive Void spawns and record the synchronized bite with pack shaders")
     scope.add_argument("--rack-only", action="store_true", help="Exercise warehouse storage and real machine patterns")
     scope.add_argument("--graves-only", action="store_true", help="Check first-death recovery and multiplayer ownership")
+    scope.add_argument("--trident-only", action="store_true", help="Check the Infinity Trident recipe, throw, Loyalty and client models")
     scope.add_argument("--gap-only", action="store_true", help="Transfer occupied and loaded carts through paired Gap Rails")
     scope.add_argument("--hunts-only", action="store_true", help="Craft, summon and defeat the four End Game bosses")
     scope.add_argument("--air-only", action="store_true", help="Check the passive visor seal, exposure, HUD and private countdown")
@@ -258,4 +265,4 @@ if __name__ == "__main__":
         parser.error("Use --dedicated with --atlas, or smoke_prism.py for the singleplayer discovery atlas")
     DIST.mkdir(exist_ok=True)
     with single_client(), tempfile.TemporaryDirectory(dir=DIST, prefix="firstparty-") as tmp:
-        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas, args.modules_only, args.angler_only, args.air_only, args.hunts_only, args.gap_only, args.rack_only, args.graves_only)
+        run(args.instance.resolve(strict=True), Path(tmp).resolve(), args.dedicated, args.atlas, args.modules_only, args.angler_only, args.air_only, args.hunts_only, args.gap_only, args.rack_only, args.graves_only, args.trident_only)

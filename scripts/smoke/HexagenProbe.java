@@ -63,6 +63,7 @@ public final class HexagenProbe implements ClientModInitializer {
                 } else if(stage==1 && ++clientTicks==100) {
                     check(game.level.getBlockState(bed.above()).is(Hexagens.DRILL),"Client never saw the auger");
                     capture(game,"borer");
+                    bore.detailCaptured=true;
                 } else if(stage==1 && clientTicks==3 && BoreProbe.filming() && !game.gui.hud.isHidden()) {
                     game.gui.hud.toggle();
                 } else if(stage==1 && clientTicks==195 && !BoreProbe.filming()) {
@@ -70,6 +71,7 @@ public final class HexagenProbe implements ClientModInitializer {
                     game.options.fov().set(54);
                 } else if(stage==1 && clientTicks==230) {
                     capture(game,"borer-scale");
+                    bore.scaleCaptured=true;
                 } else if(stage==1 && clientTicks==265 && !BoreProbe.filming()) {
                     game.options.setCameraType(CameraType.FIRST_PERSON);
                     game.options.fov().set(42);
@@ -154,7 +156,9 @@ public final class HexagenProbe implements ClientModInitializer {
                     check(p.isAlive() && !p.isInWall(),"Unsafe natural Overworld spawn at "+p.position());
                     check(server.getLevel(Hexagens.VOID)!=null,"Void missing");
                     p.setGameMode(GameType.SURVIVAL);
-                    var w=server.overworld(); bench=p.blockPosition().above(9);
+                    // Keep both bench views and the third-person camera clear of
+                    // the taller Terralith canopy in the disposable test world.
+                    var w=server.overworld(); bench=p.blockPosition().above(30);
                     p.teleportTo(bench.getX()+.5,bench.getY(),bench.getZ()+3.5);
                     w.setBlockAndUpdate(bench.offset(0,-1,3),Blocks.STONE.defaultBlockState());
                     for(var facing:Direction.Plane.HORIZONTAL) testPlacement(p,w,facing);

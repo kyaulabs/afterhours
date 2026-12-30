@@ -72,6 +72,14 @@ hide = hide_texture()
 throat = material("Mouth • aubergine", (.029,.014,.027))
 gums = material("Gum ridge", (.062,.035,.049))
 tooth = material("Teeth • worn bone", (.41,.397,.345))
+enamel = material("Teeth • enamel", (.57,.556,.491))
+gill = material("Gill cleft", (.010,.010,.018))
+fin_edge = material("Fin • steel blue edge", (.058,.062,.099))
+fin_ray = material("Fin • indigo ray", (.025,.028,.045))
+flank = material("Flank • countershade", (.019,.020,.031))
+chin = material("Chin • reflected cyan", (.019,.040,.054))
+lip = material("Jaw • graphite edge", (.035,.038,.061))
+iris = material("Eye • reflected starlight", (.09,.12,.17))
 eye = material("Eye • pitch black", (.004,.0045,.007))
 eye.node_tree.nodes.get("Principled BSDF").inputs["Roughness"].default_value = .52
 stalk = material("Lure stalk • deep teal", (.017,.043,.048))
@@ -171,7 +179,7 @@ def skin(name,rows,mat,binding):
     # Octagonal cross-sections carry the brow, cheek, back and belly through a continuous shell.
     verts=[]
     for x,w,low,high in rows:
-        bevel=min(.16,(high-low)*.20,w*.28)
+        bevel=min(.115,(high-low)*.165,w*.22)
         for y,z in [(-w+bevel,low),(-w,low+bevel),(-w,high-bevel),(-w+bevel,high),
                     (w-bevel,high),(w,high-bevel),(w,low+bevel),(w-bevel,low)]:
             verts.append((x,y,z))
@@ -207,17 +215,17 @@ def spine_weights(verts):
 
 
 skin("Head, cheek and spine",[
-    (-3.22,.61,.22,.53),(-3.04,.80,.19,.67),(-2.48,.98,.18,.90),(-2.04,1.04,.12,1.00),
-    (-1.62,1.04,.035,1.035),(-1.38,.99,-.26,1.02),(-1.08,.95,-.51,.96),
-    (-.52,.87,-.57,.86),(.13,.73,-.49,.70),(.70,.59,-.38,.56),(1.16,.47,-.29,.45),
+    (-3.29,.765,.215,.69),(-3.13,.866,.205,.76),(-2.48,1.01,.169,.94),(-2.04,1.04,.11,1.035),
+    (-1.62,1.04,.035,1.055),(-1.38,.99,-.26,1.02),(-1.08,.95,-.51,.99),
+    (-.52,.92,-.58,.93),(.13,.79,-.51,.79),(.70,.65,-.40,.63),(1.16,.53,-.31,.49),
     (1.67,.365,-.23,.355),(2.13,.285,-.17,.285),(2.60,.205,-.12,.21),
     (2.99,.15,-.09,.165),(3.38,.115,-.055,.135),(3.65,.07,-.025,.105)],hide,spine_weights)
 skin("Mandible • hinge to chin",[
-    (-3.17,.59,-.48,-.15),(-2.99,.78,-.51,-.15),(-2.53,.88,-.51,-.14),
+    (-3.21,.725,-.49,-.158),(-2.99,.84,-.545,-.15),(-2.53,.94,-.54,-.14),
     (-2.04,.94,-.48,-.13),(-1.65,.925,-.44,-.11),(-1.29,.89,-.36,-.09),(-1.06,.80,-.26,-.085)],hide,"jaw")
-skin("Tongue and gum line",[(-3.12,.59,-.178,-.143),(-2.93,.74,-.172,-.129),
+skin("Tongue and gum line",[(-3.17,.69,-.178,-.143),(-2.93,.79,-.172,-.129),
     (-2.46,.84,-.151,-.112),(-1.63,.88,-.127,-.093),(-1.29,.76,-.115,-.078)],gums,"jaw")
-skin("Inner palate",[(-3.15,.57,.20,.225),(-2.96,.71,.174,.208),(-2.46,.86,.165,.202),
+skin("Inner palate",[(-3.24,.715,.195,.23),(-2.96,.786,.174,.208),(-2.46,.86,.165,.202),
     (-1.66,.89,.035,.073)],throat,"body")
 
 
@@ -239,34 +247,131 @@ def blade(name,outline,thickness,mat,group):
 def swept_fin(name,side,stations,group):
     verts=[]
     for span,lead,trail,z,thick in stations:
-        verts.extend([(lead,side*span,z),(trail,side*span,z-.035),
-                      (trail,side*span,z-.035-thick),(lead,side*span,z-thick)])
+        ridge=lead+(trail-lead)*.23
+        # A stiff leading ray gives way to a much thinner trailing membrane.
+        verts.extend([(lead,side*span,z),(ridge,side*span,z+thick*.24),
+                      (trail,side*span,z-.035),(trail,side*span,z-.035-thick*.34),
+                      (ridge,side*span,z-thick),(lead,side*span,z-thick*.79)])
     rings=len(stations)
-    faces=[(0,3,2,1),tuple(range((rings-1)*4,rings*4))]
+    faces=[tuple(reversed(range(6))),tuple(range((rings-1)*6,rings*6))]
+    edging={}
     for i in range(rings-1):
-        faces.extend((4*i+j,4*i+(j+1)%4,4*i+(j+1)%4+4,4*i+j+4) for j in range(4))
-    return mesh(name,verts,faces,hide,group)
+        edging[len(faces)] = fin_edge
+        faces.extend((6*i+j,6*i+(j+1)%6,6*i+(j+1)%6+6,6*i+j+6) for j in range(6))
+    return mesh(name,verts,faces,hide,group,edging)
 
 
-blade("First dorsal • sail",[(-.79,0,.78),(-.31,0,1.13),(.82,0,1.65),(.60,0,1.13),
-    (.42,0,1.00),(.35,0,.62),(.58,0,.51)],.12,hide,"body")
-blade("Second dorsal",[(1.33,0,.38),(1.69,0,.65),(2.12,0,.73),(1.89,0,.44),(1.92,0,.27)],.09,hide,"tail.2")
-blade("Caudal fin • fork",[(3.29,0,.105),(3.60,0,.26),(4.02,0,.55),(4.45,0,.62),
-    (4.20,0,.40),(4.11,0,.26),(3.94,0,.06),(4.09,0,-.16),(4.34,0,-.39),
-    (4.11,0,-.36),(3.80,0,-.22),(3.48,0,-.085),(3.29,0,-.035)],.13,hide,"tail.4")
+def fang(name, x, y, z, length, group):
+    """The broad neck sinks into the gum, with the tip angled toward the throat."""
+    profile = ((-.78,-1),(.78,-1),(1,-.64),(1,.64),(.78,1),(-.78,1),(-1,.64),(-1,-.64))
+    points = [(x + u * width + shift, y + v * depth, z + t * length)
+              for t, width, depth, shift in ((-.11,.078,.068,0),(.51,.071,.060,.007),
+                                              (.97,.047,.042,.028))
+              for u,v in profile]
+    faces = [tuple(reversed(range(8))), tuple(range(16,24))]
+    for row in (0,8):
+        for i in range(8):
+            a,b = row+i,row+(i+1)%8
+            faces.append((a,b,b+8,a+8))
+    return mesh(name,points,faces,tooth,group,{1:enamel, 11:enamel, 12:enamel, 16:enamel})
+
+
+def rib(name, stations, group, material, highlight=None):
+    # Cross sections follow the fin ray or cheek plate. Opposing faces are
+    # continuous from its stout root to the tapered tip.
+    verts = [(x,y+u*w,z+v*h) for x,y,z,w,h in stations
+             for u,v in ((-1,-1),(1,-1),(1,1),(-1,1))]
+    last = len(verts)-4
+    faces = [(3,2,1,0),tuple(range(last,last+4))]
+    edges = {}
+    for j in range(0,last,4):
+        if highlight:
+            edges[len(faces)+2] = highlight
+        faces.extend((j+i,j+(i+1)%4,j+(i+1)%4+4,j+i+4) for i in range(4))
+    return mesh(name,verts,faces,material,group if isinstance(group,str) else group(verts),edges)
+
+
+# A stepped trailing edge picks up the silhouette of the distant fins. The
+# spine and flexible rays sit on the membrane, with a narrow rim to catch light.
+blade("First dorsal • sail",[(-.92,0,.83),(-.44,0,1.245),(.90,0,1.64),(.85,0,1.49),
+    (.72,0,1.435),(.69,0,1.24),(.58,0,1.19),(.55,0,.99),(.42,0,.93),(.38,0,.605)],.114,hide,"body")
+rib("Dorsal • leading spine",[(-.86,0,.85,.09,.033),(-.44,0,1.237,.076,.044),
+    (.38,0,1.482,.064,.027),(.893,0,1.636,.052,.010)],"body",lip,fin_edge)
+for i,(x,z) in enumerate(((.72,1.38),(.57,1.14),(.43,.886))):
+    rib("Dorsal • joined ray", [(-.57+i*.263,0,.86-i*.11,.069,.037),
+        (x-.1,0,z-.03,.061,.019),(x,0,z,.055,.009)], "body",fin_ray,lip)
+blade("Second dorsal",[(1.28,0,.394),(1.69,0,.65),(2.17,0,.75),(2.11,0,.64),
+    (1.99,0,.603),(1.91,0,.42),(1.92,0,.27)],.094,hide,"tail.2")
+rib("Second dorsal • raised spine", [(1.37,0,.416,.058,.025),(1.69,0,.65,.063,.036),
+    (2.16,0,.748,.04,.009)],"tail.2",lip,fin_edge)
+blade("Caudal fin • fork",[(3.29,0,.117),(3.56,0,.245),(4.07,0,.637),(4.49,0,.685),
+    (4.38,0,.52),(4.25,0,.484),(4.19,0,.337),(4.09,0,.302),(3.955,0,.06),
+    (4.129,0,-.14),(4.22,0,-.16),(4.39,0,-.455),(4.10,0,-.381),
+    (3.76,0,-.238),(3.47,0,-.12),(3.29,0,-.055)],.127,hide,"tail.4")
+rib("Caudal • leading lobe",[(3.36,0,.1,.106,.075),(3.82,0,.424,.079,.055),
+    (4.07,0,.602,.071,.045),(4.47,0,.676,.038,.012)],"tail.4",lip,fin_edge)
+rib("Caudal • lower lobe",[(3.36,0,.024,.095,.074),(3.83,0,-.212,.083,.063),
+    (4.36,0,-.43,.048,.014)],"tail.4",fin_ray,lip)
+rib("Caudal • narrow peduncle",[(2.17,0,.063,.276,.102),(2.64,0,.072,.22,.086),
+    (3.15,0,.054,.155,.064),(3.42,0,.059,.128,.046),(3.82,0,.072,.07,.018)],
+    spine_weights,flank,lip)
+
+# The jaw closes on alternating rows of teeth. A ridged palate and a recessed
+# tongue keep the throat dark at the open pose without bridging the hinges.
+skin("Throat • soft palate",[(-2.63,.56,.157,.21),(-2.17,.67,.095,.166),
+    (-1.81,.73,.061,.14),(-1.47,.74,-.067,.10),(-1.20,.56,-.14,.08)], throat,"body")
+skin("Tongue • raised arch",[(-2.96,.25,-.155,-.11),(-2.54,.54,-.15,-.075),
+    (-1.98,.62,-.121,-.042),(-1.37,.56,-.128,-.066)],throat,"jaw")
+skin("Chin • photophore bed",[(-3.12,.64,-.506,-.47),(-2.84,.81,-.568,-.494),
+    (-2.48,.86,-.569,-.506),(-2.05,.78,-.502,-.457),(-1.59,.58,-.433,-.392)],chin,"jaw")
 for name,s in (("near",-1),("far",1)):
-    swept_fin("Pectoral • "+name,s,[(.74,-1.12,-.46,.135,.225),(1.09,-.97,-.14,.075,.175),
-        (1.54,-.41,.21,-.156,.11),(1.87,.072,.54,-.38,.066),(2.05,.41,.62,-.49,.030)],"fin."+name)
+    swept_fin("Pectoral • "+name,s,[(.73,-1.10,-.42,.121,.218),(1.13,-.93,-.092,.046,.168),
+        (1.62,-.39,.27,-.172,.117),(1.94,.044,.64,-.369,.074),(2.22,.48,.84,-.534,.038)],"fin."+name)
+    rib("Pectoral • leading edge "+name,[(-1.06,.82*s,.031,.092,.066),(-.918,1.14*s,-.021,.076,.067),
+        (-.35,1.616*s,-.222,.054,.055),(.098,1.952*s,-.414,.042,.035),
+        (.504,2.204*s,-.555,.019,.017)],"fin."+name,fin_ray,fin_edge)
+    rib("Pectoral • support ray "+name,[(-.679,.90*s,.112,.043,.03),(-.51,1.132*s,.059,.054,.031),
+        (-.018,1.599*s,-.165,.035,.027),(.398,1.928*s,-.363,.015,.016)],"fin."+name,fin_ray,lip)
     blade("Pelvic • "+name,[(.04,.51*s,-.36),(.44,.58*s,-.40),(.85,.80*s,-.78),
         (.50,.67*s,-.70),(.16,.53*s,-.53)],.085,hide,"body")
-    # Flush dark eye and a short swept cheek crease.
-    box("Eye • "+name,(-1.993,1.042*s,.618),(.285,.022,.246),eye,"body")
-    blade("Operculum • "+name,[(-1.56,1.009*s,.80),(-1.44,.997*s,.73),(-1.32,.98*s,.26),
-        (-1.41,1.006*s,.04),(-1.44,1.008*s,.29)],.036,hide,"body")
-    for i,(x,y,z,h) in enumerate([(-3.02,.57,.185,.15),(-2.57,.76,.176,.20),(-2.12,.83,.135,.145)]):
-        box(f"Upper tooth {name} {i+1}",(x,y*s,z-h*.46),(.13,.12,h),tooth,"body")
-    for i,(x,y,h) in enumerate([(-2.83,.63,.12),(-2.35,.74,.145),(-1.95,.79,.115)]):
-        box(f"Lower tooth {name} {i+1}",(x,y*s,-.129+h*.45),(.14,.115,h),tooth,"jaw")
+    blade("Anal fin • "+name,[(1.45,.19*s,-.185),(1.76,.23*s,-.179),(2.255,.295*s,-.455),
+        (2.09,.28*s,-.48),(1.813,.228*s,-.397)],.062,hide,"tail.2")
+    # A narrow lateral line runs from the gill to the tail and follows all
+    # four tail joints. Its darker basal face separates flank and belly.
+    rib("Lateral line • "+name,[(-1.29,.94*s,.30,.065,.122),(-.55,.907*s,.284,.041,.096),
+        (.13,.779*s,.237,.04,.094),(.69,.645*s,.211,.04,.074),
+        (1.15,.52*s,.178,.035,.063),(1.68,.358*s,.142,.032,.051),
+        (2.12,.278*s,.12,.031,.046),(2.59,.196*s,.104,.032,.029),
+        (3.04,.144*s,.084,.017,.021)],spine_weights,flank,lip)
+    # Deep orbit under a continuous brow, with one small reflected glint.
+    blade("Orbital socket • "+name,[(-2.30,1.024*s,.795),(-2.106,1.041*s,.867),
+        (-1.81,1.041*s,.826),(-1.716,1.041*s,.647),(-1.812,1.041*s,.372),
+        (-2.15,1.034*s,.390),(-2.26,1.028*s,.504)],.086,flank,"body")
+    box("Eye • "+name,(-2.021,1.094*s,.604),(.312,.057,.266),eye,"body")
+    box("Eye • pin glint "+name,(-2.124,1.124*s,.683),(.04,.009,.036),iris,"body")
+    rib("Brow • "+name,[(-3.205,.81*s,.60,.035,.052),(-2.789,.955*s,.70,.048,.068),
+        (-2.27,1.042*s,.795,.063,.081),(-1.897,1.076*s,.858,.074,.094),
+        (-1.662,1.015*s,.786,.044,.067)],"body",hide,lip)
+    rib("Suborbital arch • "+name,[(-2.538,.965*s,.267,.054,.031),(-2.20,1.068*s,.368,.039,.051),
+        (-1.897,1.078*s,.354,.056,.034),(-1.674,1.017*s,.227,.063,.046)],"body",hide,lip)
+    rib("Snout • nostril "+name,[(-3.057,.883*s,.504,.021,.031),
+        (-2.911,.943*s,.526,.024,.051),(-2.839,.947*s,.544,.015,.021)],"body",gill)
+    for i in range(2):
+        x=-1.67+.293*i
+        y=1.053-.057*i
+        blade("Gill cleft • "+name,[(x+.025,y*s,.79),(x+.266,(y-.022)*s,.67),
+            (x+.30,(y-.031)*s,.25),(x+.14,(y-.021)*s,-.121),(x-.04,y*s,.126)],.064,gill,"body")
+        blade("Gill shield • "+name,[(x-.121,y*s,.882),(x+.04,(y+.052)*s,.827),
+            (x+.143,(y+.071)*s,.66),(x+.19,(y+.044)*s,.279),
+            (x+.087,(y+.061)*s,-.155),(x-.098,(y+.024)*s,.133)],.094,hide,"body")
+    rib("Mandible • "+name,[(-3.155,.746*s,-.246,.048,.094),(-2.901,.877*s,-.215,.058,.082),
+        (-2.48,.926*s,-.219,.043,.068),(-1.915,.937*s,-.198,.063,.061),
+        (-1.536,.892*s,-.19,.051,.05)],"jaw",lip,hide)
+    for i,(x,y,z,h) in enumerate([(-3.115,.626,.224,.191),(-2.655,.793,.181,.177),
+                                   (-2.273,.85,.158,.133),(-1.947,.864,.10,.102)]):
+        fang(f"Upper tooth {name} {i+1}",x,y*s,z,-h,"body")
+    for i,(x,y,h) in enumerate([(-2.883,.714,.161),(-2.46,.81,.143),(-2.105,.828,.115)]):
+        fang(f"Lower tooth {name} {i+1}",x,y*s,-.129,h,"jaw")
     # The flexible corner of the mouth spans both jaws, narrowing toward the hinge.
     corners=[(-1.86,.73*s,.083),(-1.34,.69*s,.09),(-1.33,.67*s,-.14),(-1.93,.71*s,-.15)]
     verts=corners+[(x,y-.10*s,z) for x,y,z in corners]
@@ -275,6 +380,7 @@ for name,s in (("near",-1),("far",1)):
 
 
 def feeler(label,anchor,elbow,tip,top,bottom,control):
+    box("Light socket • "+label,(anchor.x,anchor.y,-.55),(.149,.142,.089),chin,"jaw")
     points=[anchor+Vector((0,0,.037)),elbow,tip]
     verts=[]
     for j,c in enumerate(points):

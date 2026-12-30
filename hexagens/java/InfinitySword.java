@@ -4,6 +4,7 @@ import java.util.function.Consumer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.damagesource.DamageSource;
@@ -29,9 +30,9 @@ public final class InfinitySword extends Item implements EnergyGear {
                 : new ItemAttributeModifiers(attributes.modifiers().stream().filter(e->!e.modifier().id().equals(EDGE.id())).toList()));
         stack.set(DataComponents.ITEM_MODEL,Hexagens.id(active?"infinity_sword_lit":"infinity_sword"));
     }
-    void toggle(ItemStack stack) {
+    void toggle(ItemStack stack, ServerPlayer wearer) {
         if (energized(stack)) setActive(stack,false);
-        else if (tryUseEnergy(stack,DRAW)) setActive(stack,true);
+        else if (spendEnergy(stack,wearer,DRAW)) setActive(stack,true);
     }
     @Override public float getAttackDamageBonus(Entity target,float base,DamageSource source) {
         if (!(source.getDirectEntity() instanceof LivingEntity wearer)) return 0;
@@ -58,7 +59,7 @@ public final class InfinitySword extends Item implements EnergyGear {
                 }
             }
         }
-        if (energized(stack) && (slot!=EquipmentSlot.MAINHAND || !tryUseEnergy(stack,DRAW))) setActive(stack,false);
+        if (energized(stack) && (slot!=EquipmentSlot.MAINHAND || !spendEnergy(stack,entity,DRAW))) setActive(stack,false);
     }
     @Override public boolean isBarVisible(ItemStack stack){return true;}
     @Override public int getBarWidth(ItemStack stack){return bar(stack);}

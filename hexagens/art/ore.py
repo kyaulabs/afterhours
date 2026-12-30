@@ -85,13 +85,17 @@ def build_face(side,turn):
         outline=[point(-.48,0,2.4),point(-.29,-.82,2),point(.19,-1,1.55),point(.5,0,.82),
                  point(.18,.8,1.35),point(-.26,1,2.1)]
         back=point(-.24,0,.88)
+        ridge=point(.02,.07,.38)
         nose=point(.27,-.13,.12)
         tip,left,shoulder,front,right,heel=outline
         main="ore_amethyst" if i in (0,1,4) else "ore_azure"
         edge="ore_azure" if main=="ore_amethyst" else "ore_cyan"
-        for material,polygon in [(main,[tip,left,back]),(main,[left,shoulder,nose,back]),
+        for material,polygon in [(main,[tip,left,back]),(main,[left,shoulder,ridge,back]),
+                (edge,[ridge,shoulder,nose]),
                 (edge,[shoulder,front,nose]),("ore_ice" if i in (0,3) else "ore_cyan",[front,right,nose]),
-                (edge,[right,heel,back,nose]),(main,[heel,tip,back])]:
+                ("ore_cyan" if i==1 else main,[right,heel,ridge]),
+                (edge,[heel,back,ridge]),("ore_ice" if i==2 else edge,[right,ridge,nose]),
+                (main,[heel,tip,back])]:
             emit(material,polygon)
     return result
 

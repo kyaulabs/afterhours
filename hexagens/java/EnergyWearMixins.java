@@ -1,6 +1,8 @@
 package net.kyaulabs.hexagens.mixin;
 
 import java.util.Map;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.kyaulabs.hexagens.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -38,23 +40,45 @@ abstract class EnergyStackMixin {
     }
     @Inject(method="canDestroyBlock",at=@At("HEAD"),cancellable=true)
     private void hexagens$canCut(BlockState state,Level level,BlockPos pos,Player player,CallbackInfoReturnable<Boolean> result) {
-        if (EnergyGear.flatTool((ItemStack)(Object)this)) result.setReturnValue(false);
+        if (EnergyGear.flatTool((ItemStack)(Object)this,player)) result.setReturnValue(false);
     }
     @Inject(method="getDestroySpeed",at=@At("HEAD"),cancellable=true)
     private void hexagens$cutSpeed(BlockState state,CallbackInfoReturnable<Float> result) {
-        if (EnergyGear.flatTool((ItemStack)(Object)this)) result.setReturnValue(0f);
+        if (EnergyGear.flatTool((ItemStack)(Object)this,null)) result.setReturnValue(0f);
     }
     @Inject(method="isCorrectToolForDrops",at=@At("HEAD"),cancellable=true)
     private void hexagens$harvest(BlockState state,CallbackInfoReturnable<Boolean> result) {
-        if (EnergyGear.flatTool((ItemStack)(Object)this)) result.setReturnValue(false);
+        if (EnergyGear.flatTool((ItemStack)(Object)this,null)) result.setReturnValue(false);
     }
 }
 
 @Mixin(Player.class)
-abstract class EnergyAttackMixin {
+abstract class EnergyPlayerMixin {
     @Inject(method="attack",at=@At("HEAD"),cancellable=true)
     private void hexagens$flatWeapon(Entity target,CallbackInfo ci) {
-        if (EnergyGear.flatTool(((Player)(Object)this).getMainHandItem())) ci.cancel();
+        var player = (Player)(Object)this;
+        if (EnergyGear.flatTool(player.getMainHandItem(),player)) ci.cancel();
+    }
+
+    // The stack-only APIs cannot see the inventory supplying the held item.
+    @WrapOperation(method="getDestroySpeed",at=@At(value="INVOKE",target="Lnet/minecraft/world/item/ItemStack;getDestroySpeed(Lnet/minecraft/world/level/block/state/BlockState;)F"))
+    private float hexagens$poweredMiningSpeed(ItemStack stack, BlockState state, Operation<Float> original) {
+        if (!EnergyGear.isTool(stack)) return original.call(stack,state);
+        var player = (Player)(Object)this;
+        if (stack.getItem() instanceof Counterweight cutter) return cutter.miningSpeed(stack,state,player);
+        if (EnergyGear.flatTool(stack,null) && !EnergyGear.flatTool(stack,player))
+            return stack.getItem().getDestroySpeed(stack,state);
+        return original.call(stack,state);
+    }
+
+    @WrapOperation(method="hasCorrectToolForDrops",at=@At(value="INVOKE",target="Lnet/minecraft/world/item/ItemStack;isCorrectToolForDrops(Lnet/minecraft/world/level/block/state/BlockState;)Z"))
+    private boolean hexagens$poweredDrops(ItemStack stack, BlockState state, Operation<Boolean> original) {
+        var player = (Player)(Object)this;
+        if (EnergyGear.flatTool(stack,null) && !EnergyGear.flatTool(stack,player)) {
+            return stack.getItem() instanceof Counterweight cutter ? cutter.correctForDrops(stack,state,player)
+                    : stack.getItem().isCorrectToolForDrops(stack,state);
+        }
+        return original.call(stack,state);
     }
 }
 
@@ -62,6 +86,8 @@ abstract class EnergyAttackMixin {
 abstract class EnergyArmorWearMixin {
     @Unique private boolean hexagens$busOnline;
     @Unique private boolean hexagens$busChanged;
+    @Unique private boolean hexagens$toolReserveOnline;
+    @Unique private boolean hexagens$toolReserveChanged;
     @Shadow private void detectEquipmentUpdates() { throw new AssertionError(); }
 
     @Unique private boolean hexagens$hasSupply() {
@@ -75,10 +101,18 @@ abstract class EnergyArmorWearMixin {
         boolean online=hexagens$hasSupply();
         hexagens$busChanged=online!=hexagens$busOnline;
         hexagens$busOnline=online;
+        boolean tools = (Object)this instanceof Player player
+                && (hexagens$onReserve(player.getMainHandItem(),player) || hexagens$onReserve(player.getOffhandItem(),player));
+        hexagens$toolReserveChanged = tools != hexagens$toolReserveOnline;
+        hexagens$toolReserveOnline = tools;
+    }
+    @Unique private boolean hexagens$onReserve(ItemStack stack, Player player) {
+        return EnergyGear.flatTool(stack,null) && !EnergyGear.flatTool(stack,player);
     }
     @Redirect(method="collectEquipmentChanges",at=@At(value="INVOKE",target="Lnet/minecraft/world/entity/LivingEntity;equipmentHasChanged(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemStack;)Z"))
-    private boolean hexagens$refreshSuit(LivingEntity entity,ItemStack previous,ItemStack current) {
-        return entity.equipmentHasChanged(previous,current) || hexagens$busChanged && current.getItem() instanceof HexArmor;
+    private boolean hexagens$refreshGear(LivingEntity entity,ItemStack previous,ItemStack current) {
+        return entity.equipmentHasChanged(previous,current) || hexagens$busChanged && current.getItem() instanceof HexArmor
+                || hexagens$toolReserveChanged && EnergyGear.flatTool(current,null);
     }
     @Redirect(method="collectEquipmentChanges",at=@At(value="INVOKE",target="Lnet/minecraft/world/item/ItemStack;isBroken()Z"))
     private boolean hexagens$inactive(ItemStack stack) {
