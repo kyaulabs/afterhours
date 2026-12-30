@@ -20,6 +20,8 @@ public final class HexClient implements ClientModInitializer {
         return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.hexagens."+key,code,KeyMapping.Category.GAMEPLAY));
     }
     @Override public void onInitializeClient() {
+        for(var kind:PhaseHardware.Kind.values())
+            net.minecraft.client.gui.screens.MenuScreens.register(PhaseMenu.type(kind),PhaseScreen::new);
         AttachmentMotion.register();
         VoidAirHud.register();
         MachinedModel.register();

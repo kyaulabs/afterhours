@@ -19,6 +19,12 @@ public final class InfinityBattery extends Item implements InfinityPower {
         var off=owner.getOffhandItem();
         return total+(ready(off)?(int)Hexagens.BATTERY.getStoredEnergy(off):0);
     }
+    static int availableForTools(Player owner) {
+        int carried = available(owner);
+        if (carried == 0) return 0;
+        int recall = HexSuit.reserve(owner);
+        return recall == 0 ? carried : carried - Math.clamp(recall - HexSuit.wornCharge(owner), 0, carried);
+    }
     public static int readyCapacity(Player owner) {
         int capacity=ready(owner.getOffhandItem())?CAPACITY:0;
         for(var stack:owner.getInventory().getNonEquipmentItems()) if (ready(stack)) capacity+=CAPACITY;

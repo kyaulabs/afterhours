@@ -92,7 +92,7 @@ One Infinity Crystal yields two Infinity Dust in a Tech Reborn grinder. An alloy
 
 Fit an Infinitum Ingot, two crystals and a Hex Cell to a netherite tool or sword, or to an ordinary bow. Use the tool on a powered charging rack to fill its 64,000 E cell. Hold crouch when you need a single precise cut.
 
-Ordinary wear costs 1 E per durability point the action would have used. An empty tool or weapon stays in your hand. Recharge it at the rack before mining, attacking or firing again.
+Ordinary wear costs 1 E per durability point the action would have used. Each tool or weapon spends its own charge first, then draws from a ready Infinity Battery. When both run dry, recharge the item at the rack or carry a charged battery to use it again.
 
 | Equipment | Powered effect |
 | --- | --- |
@@ -101,10 +101,11 @@ Ordinary wear costs 1 E per durability point the action would have used. An empt
 | Infinity Shovel | Widens a cut one block to either side at 32 E per extra block. |
 | Infinity Hoe | Tills up to two more blocks ahead of you at 32 E each. |
 | Echoes of the Infinite | A full standing hit deals 40 damage. Tap **Y** to reach 60 for 4 E/t. The blade takes the larger bonus from a plunge or a head-on charge. Tap again or stow it to switch off. Right-click raises your shield. |
-| Arc of the Infinite | With at least 80 E stored, the bow spends 80 E on an arc shot that marks its target for ten seconds. At 1–79 E it fires a standard arrow for 1 E. At full draw and close range the shots deal 72 and 36 damage respectively, before criticals. |
+| Arc of the Infinite | With 80 E available, the bow fires an arc shot that marks its target for ten seconds. At 1–79 E it fires a standard arrow for 1 E. At full draw and close range the shots deal 72 and 36 damage respectively, before criticals. |
+| Infinity Trident | Reforge a trident after casting Infinitum. A full throw deals 44 damage. Each throw or Riptide launch costs 48 E. |
 | Phase Cutter | Combine the four finished harvesting tools, two Infinitum Ingots and a High Output Regulator. The pick and axe share one end. The other carries the spade and folds out into a hoe. Hold **Y** and release over a mode to light its edge. A normal cut costs 1 E and runs at netherite speed. A matching edge cuts six times faster when it has 24 E to spend. |
 
-Use an Infinity Battery on a floor charging station to dock it. The station charges worn armor first, then sends any of its remaining 128 E/t to the battery. Take the battery back with an empty hand. At 256,000 E it becomes a reserve for worn Hexagens. Carry it in your inventory or offhand. The suit draws its own cells first, then uses the reserve until empty.
+Use an Infinity Battery on a floor charging station to dock it. The station charges worn armor first, then sends any of its remaining 128 E/t to the battery. Take the battery back with an empty hand. At 256,000 E it becomes a shared reserve for worn Hexagens, Infinity tools and Infinity weapons. Carry it in your inventory or offhand. Once the battery runs dry, fill it again to rearm it. A bound, enabled Recall Hex still sets aside 600 E for the trip home.
 
 ## Gap Rail
 

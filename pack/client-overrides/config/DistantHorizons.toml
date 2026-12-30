@@ -1,4 +1,4 @@
-_version = 5
+_version = 6
 
 [common.worldGenerator]
 # Use the active world's terrain generator and skip distant biome decoration.

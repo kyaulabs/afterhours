@@ -63,6 +63,9 @@ final class HuntView {
         var nearby=game.level.getEntitiesOfClass(HuntBoss.class,p.getBoundingBox().inflate(70));
         if(nearby.isEmpty())return;
         var boss=nearby.getFirst();Vec3 d=boss.getBoundingBox().getCenter().subtract(p.getEyePosition());
+        // Frame the antlers, which extend well above the Hart's damage box.
+        if(boss.hunt==VoidHunt.HART)d=d.add(0,.87,0);
+        if(!game.gui.hud.isHidden())game.gui.hud.toggle();
         p.setYRot((float)Math.toDegrees(Math.atan2(-d.x,d.z)));
         p.setXRot((float)-Math.toDegrees(Math.atan2(d.y,d.horizontalDistance())));
         game.gui.toastManager().clear();game.gui.hud.getChat().clearMessages(false);

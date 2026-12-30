@@ -60,6 +60,7 @@ public final class Hexagens implements ModInitializer {
     public static final Counterweight COUNTERWEIGHT = (Counterweight)item("counterweight", Counterweight::new);
     public static final InfinityBattery BATTERY=(InfinityBattery)item("infinity_battery",InfinityBattery::new);
     public static final InfinitySword SWORD=(InfinitySword)item("infinity_sword",InfinitySword::new);
+    public static final Item TRIDENT = item("infinity_trident", InfinityTrident::new);
     static Block block(String name, Function<BlockBehaviour.Properties, Block> create) {
         var key = ResourceKey.create(Registries.BLOCK, id(name));
         return Registry.register(BuiltInRegistries.BLOCK, key, create.apply(BlockBehaviour.Properties.of().setId(key)));

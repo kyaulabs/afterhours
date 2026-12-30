@@ -196,6 +196,9 @@ for cx in (2.45,13.55):
         tx = cx + (-.6 if cx < 8 else .6)
         tz = cz + (-.6 if cz < 8 else .6)
         box(W,"Exposed tie rod "+key,(tx,tz),.5,.5,5.02,12.55,.1,"pad_copper")
+        for y in (5.15,12.06):
+            box(W,"Tie rod retaining nut "+key,(tx,tz),.95,.95,y,y+.35,.18,"pad_brass")
+            box(W,"Rod seal "+key,(tx,tz),.74,.74,y+.35,y+.48,.14,"pad_gasket")
         box(P,"Copper crown shoe "+key,(cx,cz),1.3,1.3,14.11,14.53,.25,"pad_brass")
         box(P,"Crown fastener "+key,(cx,cz),.64,.64,14.52,14.8,.12,"pad_gasket")
 
@@ -205,6 +208,8 @@ for x in (5.55,10.45):
     for z in (6.45,9.55):
         casting(P,f"Emitter jaw {x} {z}",x,z,[(4.69,.69,.64,.2),(5.03,.69,.64,.2),
                 (5.12,.43,.43,.14),(5.62,.43,.43,.14)],["pad_copper","pad_brass","pad_copper"])
+        box(P,"Ceramic emitter seat",(x,z),.92,.92,5.60,5.78,.16,"pad_socket")
+        box(P,"Induction contact",(x,z),.58,.58,5.78,5.86,.12,"heart_cleft")
 # Keep the upper electrode shallow so the curled horn tips clear it from every viewpoint.
 casting(P,"Upper induction plate",8,8,[(12.68,2.1,1.95,.52),(12.87,2.45,2.25,.6),
     (13.03,2.45,2.25,.6)],["pad_cast","pad_gasket"])
@@ -255,6 +260,8 @@ def mineral(x,y,z,normal,shade):
         return "cyan"
     if ((x in (3,7,11) and y==seam-1) or (x==9 and y==seam+1)):
         return "heart_cleft"
+    if y==seam+1 and x in (4,6,8,11):
+        return "heart_glint"
     if normal[1]<0 or (normal[0]>0 and z<3):
         shade = max(0,shade-1)
     return palette[shade]

@@ -368,7 +368,7 @@
     "hexagens:gap_rail", "hexagens:infinitum_cart",
     "hexagens:infinity_dust", "hexagens:infinitum_ingot", "hexagens:infinity_battery",
     "hexagens:infinity_pickaxe", "hexagens:infinity_axe", "hexagens:infinity_shovel",
-    "hexagens:infinity_hoe", "hexagens:infinity_sword", "hexagens:infinity_bow", "hexagens:counterweight"
+    "hexagens:infinity_hoe", "hexagens:infinity_sword", "hexagens:infinity_bow", "hexagens:infinity_trident", "hexagens:counterweight"
   ],
   "vector_drive": [
     "hexagens:fault_hammer", "hexagens:tine_whistle", "hexagens:seam_bait", "hexagens:wyrm_caller"

@@ -10,6 +10,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.entity.ai.attributes.*;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.*;
@@ -56,27 +58,40 @@ public final class Counterweight extends Item implements EnergyGear {
 
     public static void select(ItemStack stack, Mode mode) {
         stack.set(DataComponents.ITEM_MODEL,mode.model);
-        // Use vanilla's block transformations (including data-pack changes) for stripping, paths and tilling.
-        stack.copyFrom(DataComponents.BLOCK_TRANSFORMER, mode.vanilla.getDefaultInstance());
+        // Clear the copied transformer on older cutters. The selected model is
+        // the only mode state that needs to travel with the stack.
+        stack.remove(DataComponents.BLOCK_TRANSFORMER);
     }
 
     @Override public float getDestroySpeed(ItemStack stack, BlockState state) {
-        if (getStoredEnergy(stack)<=0) return 0;
-        return getStoredEnergy(stack)>=COST && state.is(mode(stack).blocks) ? BASE_SPEED*6 : BASE_SPEED;
+        return miningSpeed(stack, state, null);
+    }
+    public float miningSpeed(ItemStack stack, BlockState state, LivingEntity miner) {
+        if (!hasEnergy(stack,miner,1)) return 0;
+        return state.is(mode(stack).blocks) && hasEnergy(stack,miner,COST) ? BASE_SPEED*6 : BASE_SPEED;
     }
     @Override public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) {
-        if (getStoredEnergy(stack)<=0 || state.is(BlockTags.INCORRECT_FOR_NETHERITE_TOOL)) return false;
+        return correctForDrops(stack, state, null);
+    }
+    public boolean correctForDrops(ItemStack stack, BlockState state, LivingEntity miner) {
+        if (!hasEnergy(stack,miner,1) || state.is(BlockTags.INCORRECT_FOR_NETHERITE_TOOL)) return false;
         if (!state.requiresCorrectToolForDrops()) return true;
         for (var mode:Mode.values()) if (state.is(mode.blocks)) return true;
         return false;
     }
     @Override public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity miner) {
         if (level instanceof ServerLevel && state.getDestroySpeed(level,pos)>0 && !(miner instanceof net.minecraft.world.entity.player.Player p && p.hasInfiniteMaterials()))
-            tryUseEnergy(stack,getStoredEnergy(stack)>=COST && state.is(mode(stack).blocks)?COST:1);
+            spendEnergy(stack,miner,state.is(mode(stack).blocks) && hasEnergy(stack,miner,COST)?COST:1);
         return true;
     }
-    @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
-        return getStoredEnergy(context.getItemInHand())>0 ? super.useOn(context) : net.minecraft.world.InteractionResult.PASS;
+    @Override public InteractionResult useOn(UseOnContext context) {
+        var stack=context.getItemInHand();
+        if (!hasEnergy(stack,context.getPlayer(),1)) return InteractionResult.PASS;
+        // Pack integrations can provide an inline holder for e.g. modded logs.
+        // Vanilla's slot codec only accepts registered transformer IDs. Resolve
+        // it at use time and run it on the cutter to keep its actual E costs.
+        var transformer=mode(stack).vanilla.components().get(DataComponents.BLOCK_TRANSFORMER);
+        return transformer==null ? InteractionResult.PASS : transformer.value().transformBlock(context);
     }
 
     @Override public boolean isBarVisible(ItemStack stack) { return true; }

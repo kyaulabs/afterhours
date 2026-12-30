@@ -36,7 +36,17 @@ def compile_runtime(source, libraries=None, extra_libraries=(), compile_only=())
                 staged.write_bytes(data)
                 staged.replace(jar)
             jars.append(str(jar))
+        if any(dep["file"].startswith("fabric-menu-api-") for dep in extra_libraries):
+            # This project invokes javac directly. Keep Fabric's compile-time
+            # view of game classes separate from every file bundled in the mod.
+            java = Path(javac).with_name("java" + Path(javac).suffix)
+            menu_api = work / "menu-api"
+            subprocess.run([java, "-cp", os.pathsep.join(jars),
+                            Path(__file__).with_name("FabricMenuClasspath.java"), menu_api], check=True)
+            jars.insert(0, str(menu_api))
+        classes = work / "classes"
+        classes.mkdir()
         subprocess.run([javac, "--release", "25", "-proc:none", "-g:none", "-encoding", "UTF-8",
-                        "-classpath", os.pathsep.join(jars), "-d", str(work),
+                        "-classpath", os.pathsep.join(jars), "-d", str(classes),
                         *compile_only, *sorted((source / "java").glob("*.java"))], check=True)
-        return {p.relative_to(work).as_posix(): p.read_bytes() for p in work.rglob("*.class")}
+        return {p.relative_to(classes).as_posix(): p.read_bytes() for p in classes.rglob("*.class")}

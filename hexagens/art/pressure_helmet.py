@@ -68,8 +68,8 @@ def finish(row, column, side):
         return "gasket"
     if row >= 14:
         return "blued" if column < 10 else "carbon"
-    if row == 6 and column >= 11:
-        return "blued"
+    if column >= 11 and row in (6,8,10):
+        return "gasket"
     return "blued" if column in (7, 8, 9) else "plate"
 
 
@@ -99,9 +99,9 @@ def build(colors):
             for a,b in zip(points,points[1:]):
                 emit("blued",(last[i],a,b))
             emit("blued",(last[i],points[-1],last[(i+1)%8]))
-        for size, rise, material in ((1.00,.34,"dark"), (.88,.65,"bronze"),
-                                     (.70,.65,"blued"), (.59,.65,"violet" if side > 0 else "cyan"),
-                                     (.53,.40,"dark")):
+        for size, rise, material in ((1.00,.34,"dark"), (.88,.67,"bronze"),
+                                     (.70,.67,"blued"), (.59,.67,"violet" if side > 0 else "cyan"),
+                                     (.53,.40,"dark"), (.38,.40,"plate"), (.32,.58,"rim")):
             ring = octagon(size,rise)
             for i in range(8):
                 emit(material, (last[i], last[(i+1)%8], ring[(i+1)%8], ring[i]))
@@ -123,7 +123,7 @@ def build(colors):
                     if row == 7 and i in (9, COUNT-11):
                         ear_cover(i,side,emit)
                     continue
-                if row == 6 and column in (7,8,9):
+                if (row == 6 and column in (7,8,9)) or (row in (10,12) and column == 6):
                     # Recessed temple vents with a copper leading edge catch side light.
                     a,b,c,d = face
                     outward = (b-a).cross(d-a).normalized()

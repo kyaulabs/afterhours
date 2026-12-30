@@ -55,14 +55,20 @@ def build(emit, primary):
         body("Lower shelf rail",cx,z,15.96,.68,1.34,.67)
     for x in (start+2.2,start+5.5,start+9.0,start+12.5):
         body("Slatted rack",x,8,1.04,12.6,1.43,.40,"pad_cast","pad_edge",.1)
-    body("Brass rule",cx, .28,13.05,.16,10.97,.83,"pad_brass","pad_highlight",.05,.03)
-    for i in range(24):
-        x=cx-6.0+i*.52
-        h=.34 if i%4==0 else .17
-        body("Rule graduation",x,.184,.057,.041,11.79-h,h,"pad_socket","pad_socket",.008,.005)
+    # Reserve a full face texel for each graduation. Sub-pixel marks used to
+    # overwrite the entire brass strip when both snapped to the same row.
+    body("Brass rule",cx,.25,12.5,.5,10.5,1.5,"pad_brass","pad_highlight",.15,.08)
+    for index in range(1,12):
+        x=cx-6+index
+        height=1 if index%3==0 else .5
+        body("Rule graduation",x+.25,.14,.48,.28,12-height,height,"pad_copper","pad_copper",.05,.035)
     lampx=2.18 if primary else 29.82
     body("Pilot light bezel",lampx,.20,1.72,.38,11,.74,"pad_gasket","pad_edge",.09)
-    body("Cyan front pilot",lampx,.035,1.20,.10,11.25,.24,"pad_lamp","pad_lamp",.04,.025)
+    body("Cyan front pilot",lampx,.08,1.20,.15,11.0,.50,"pad_lamp","pad_lamp",.04,.025)
+    # The central leg carries the joint between the vise and electronics bays.
+    if primary:
+        body("Center upright",15.5,1.5,1,1.25,1.86,8.7,"pad_cast","pad_edge",.12)
+        body("Center gusset",15.5,1.5,1,1.5,9.24,1.29,"pad_edge","pad_cast",.12)
     body("Rear pilot",outer,13.8,1.14,.49,12.63,.06,"pad_lamp","pad_glass",.07,.02)
     if primary:
         body("Vise tooling plate",6.5,8.3,8.22,10.95,12.32,.45,"pad_edge","borer_silver",.58,.14)
@@ -133,6 +139,19 @@ def build(emit, primary):
     body("Power grille",27.58,5.66,3.8,.17,2.53,1.56,"pad_socket","pad_edge",.15)
     for i in range(4):body("Supply light",26.43+i*.76,5.53,.24,.12,2.75,1.04,"pad_lamp","pad_glass",.037)
     path=[(19.5,8.65,6.8),(19.5,6.1,6.8),(19.8,5.14,6.8),(20.6,4.25,6.8),(21.65,3.8,6.8),(24.97,3.8,6.8)]
-    for a,b in zip(path,path[1:]):tube("Power conduit",a,b,.36,"pad_lower")
+    # Sweep one closed sleeve through the elbow so the bend has a continuous wall.
+    rings=[]
+    for i,p in enumerate(path):
+        tangent=Vector(path[min(i+1,len(path)-1)])-Vector(path[max(i-1,0)])
+        across=Vector((-tangent.y,tangent.x,0)).normalized()
+        rings.append([Vector(p)+.46*(across*math.cos(a)+Vector((0,0,math.sin(a))))
+                      for a in (j*math.tau/8 for j in range(8))])
+    faces=[(tuple(range(8)),"pad_lower"),(tuple(range(len(path)*8-8,len(path)*8)),"pad_lower")]
+    for row in range(len(path)-1):
+        for i in range(8):
+            a=row*8+i
+            b=row*8+(i+1)%8
+            faces.append(((a,b,b+8,a+8),"pad_lower"))
+    mesh("Power conduit",[point for ring in rings for point in ring],faces)
     for x in (22.2,22.7,23.2,23.7,24.55):
         tube("Conduit ferrule",(x,3.8,6.8),(x+.22,3.8,6.8),.40,"pad_edge" if x<24.5 else "pad_copper")

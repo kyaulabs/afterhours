@@ -5,7 +5,9 @@ import net.fabricmc.fabric.api.networking.v1.*;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 import net.kyaulabs.afterhours.EpochGates;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.*;
@@ -17,6 +19,8 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.*;
 
 public final class PhaseMenu extends AbstractContainerMenu {
+    private static final Map<PhaseHardware.Kind,MenuType<PhaseMenu>> TYPES=new EnumMap<>(PhaseHardware.Kind.class);
+    public static MenuType<PhaseMenu> type(PhaseHardware.Kind kind){return Objects.requireNonNull(TYPES.get(kind));}
     public static final int VISIBLE=27, GRID=VISIBLE, RESULT=GRID+9, CHOICE=RESULT+1, ACTIVE=CHOICE+1;
     private static final int MAY_CANCEL=5+VISIBLE*2;
     public static final int PREV=1,NEXT=2,MODE=3,ENCODE=5,CLEAR=6,GRID_VIEW=7,REQUEST_BASE=32;
@@ -40,7 +44,7 @@ public final class PhaseMenu extends AbstractContainerMenu {
         this(id,inv,kind,node,false);
     }
     PhaseMenu(int id,Inventory inv,PhaseHardware.Kind kind,PhaseHardware.Node node,boolean upperBank){
-        super(MenuType.GENERIC_9x6,id);this.kind=kind;this.node=node;inventory=inv;this.upperBank=upperBank;
+        super(type(kind),id);this.kind=kind;this.node=node;inventory=inv;this.upperBank=upperBank;
         display=new SimpleContainer(kind==PhaseHardware.Kind.RACK?ACTIVE+PhaseOrder.MAX_ORDERS:RESULT+1);
         if(kind==PhaseHardware.Kind.CRAFTER){
             int size=PhaseHardware.CARDS_PER_SLAB;
@@ -255,6 +259,10 @@ public final class PhaseMenu extends AbstractContainerMenu {
         }
     }
     static void register(){
+        for(var kind:PhaseHardware.Kind.values()){
+            var type=new MenuType<PhaseMenu>((id,inv)->new PhaseMenu(id,inv,kind,null),FeatureFlags.DEFAULT_FLAGS);
+            TYPES.put(kind,Registry.register(BuiltInRegistries.MENU,Hexagens.id("phase_"+kind.name().toLowerCase(Locale.ROOT)),type));
+        }
         PayloadTypeRegistry.serverboundPlay().register(EncoderEdit.TYPE,StreamCodec.composite(ByteBufCodecs.VAR_INT,EncoderEdit::menu,
                 ByteBufCodecs.VAR_INT,EncoderEdit::target,ItemStack.OPTIONAL_UNTRUSTED_STREAM_CODEC.apply(ByteBufCodecs.list(10)),EncoderEdit::samples,EncoderEdit::new));
         ServerPlayNetworking.registerGlobalReceiver(EncoderEdit.TYPE,(edit,ctx)->{

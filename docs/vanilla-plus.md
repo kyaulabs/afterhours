@@ -12,15 +12,15 @@ The reference machine has a Ryzen 7 3700X, 64 GiB of RAM and an RTX 5070 with 12
 
 | Mods | AfterHours setting |
 | --- | --- |
-| Iris, Sodium, Sodium Extra | The tested renderer uses Iris 1.11.7, Sodium 0.9.2 and Sodium Extra 0.9.5. Sodium 0.9.3 and 0.9.4-beta.2 declare a conflict with this Iris build. |
-| Complementary Unbound and Euphoria Patches | On first launch, Euphoria Patches 1.11.3 builds the shader from Unbound r5.10.1. Iris selects the patched pack on Ultra, with 224-block shadows and entity shadows enabled. Reimagined and Photon are available in the shader menu. |
-| Distant Horizons | Version 3.3.4 draws terrain out to 128 chunks. It generates the surface of unexplored terrain and fills in trees and other details as Minecraft loads those chunks. Three workers run at a 0.67 duty cycle. The pack disables the mod’s updater because Distant Horizons 3.4.0 declares a conflict with Iris 1.11.7. |
+| Iris, Sodium, Sodium Extra | AfterHours uses OpenGL with Iris 1.12.3, Sodium 0.9.4 and Sodium Extra 0.9.7. |
+| Complementary Unbound and Euphoria Patches | On first launch, Euphoria Patches 1.11.8 builds the shader from Unbound r5.10.1. Iris selects the patched pack on Ultra, with 224-block shadows and entity shadows enabled. Reimagined and Photon are available in the shader menu. |
+| Distant Horizons | Version 3.5.0 draws terrain out to 128 chunks using surface generation. Three workers run at a 0.67 duty cycle. Automatic updates are off so the pack can update Distant Horizons and Iris together. |
 | C2ME, Lithium | Both use their default worker scheduling and optimizations. The Distant Horizons worker limit is set separately. |
 | ImmediatelyFast, Entity Culling | ImmediatelyFast batches client rendering work. Entity Culling skips entities and block entities hidden behind solid blocks. Both use their client defaults. |
 | Particle Rain | Budget 900 particles with a 1.25 storm multiplier. The mod handles rain and snow particles and defers tinting to the shader. |
 | AmbientSounds, CreativeCore | Keep the built-in ambience engine and CreativeCore defaults. Start ambient audio at 65% and the weather channel at 55% to leave room for nearby mobs and blocks. |
 
-At native 3440 × 1440, the 128-chunk horizon delivered about the same frame times as 64 chunks in the test village. Each run started from a copy of the same village and terrain cache. The camera warmed up for one minute, then made two 30-second turns in clear daylight with the frame cap lifted.
+The original village benchmark used Iris 1.11.7 and Distant Horizons 3.3.4. At native 3440 × 1440, the 128-chunk horizon delivered about the same frame times as 64 chunks. Each run started from a copy of the same village and terrain cache. The camera warmed up for one minute, then made two 30-second turns in clear daylight with the frame cap lifted.
 
 | Ultra preset | Average FPS | 1% low FPS | 99th-percentile frame time |
 | --- | ---: | ---: | ---: |
@@ -40,7 +40,7 @@ The 50 FPS cap leaves a little headroom in this village. Frames can still dip in
 | Entity Model Features, Entity Texture Features | Keep the pinned resource-pack compatibility defaults. The baseline uses vanilla entity assets. |
 | Unbound Third Person, Third Person Nametags | The Survival camera starts four blocks back, keeps the front view in the camera cycle, and leaves combat lock-on off. Nametags use the mod’s defaults. |
 | Jade | Show block and entity information at 85% scale. Hide duplicate mod-name lines in item tooltips. |
-| JourneyMap | Press **M** to open the fullscreen map. Backslash toggles the minimap. **J** opens the epoch journal and **Z** toggles a Redstone Multimeter meter. [6.0.11](https://modrinth.com/mod/journeymap/version/IDrgcxOq) |
+| JourneyMap | Press **M** to open the fullscreen map. Backslash toggles the minimap. **J** opens the epoch journal and **Z** toggles a Redstone Multimeter meter. [6.0.12](https://modrinth.com/mod/journeymap/version/Oi8vqe12) |
 | BetterF3 | Press **F3** to inspect the debug overlay. [20.0.0](https://modrinth.com/mod/betterf3/version/XB7u4eSf) |
 | Just Enough Items, MezzConfig | Hover over an item and press **U** to see recipes that use it. The ingredient list shows up to six columns and hides unnecessary navigation. MezzConfig uses its default client profile. |
 | Just Enough Resources | Open JEI to look up mob drops and chest loot. In singleplayer, its villager pages read the trade tables loaded by your world. Multiplayer trade listings depend on the registries supplied by the server. [Fabric build](https://modrinth.com/mod/just-enough-resources-jer/version/UVP2aDOK) |
@@ -50,11 +50,11 @@ The 50 FPS cap leaves a little headroom in this village. Frames can still dip in
 | Enchantment Descriptions, PrickleMC | Hold Shift to read descriptions. Prickle reads the supplied settings. |
 | Mod Menu | Exclude libraries and child modules from the displayed count and hide the update badge. |
 | Fabric API, Placeholder API | Use the versions pinned in the manifest. Their dependent mods supply the player-facing behavior. |
-| AppleSkin, Cloth Config API | Hold food on the hotbar to preview the hunger and saturation it restores. Cloth Config makes AppleSkin’s settings available in Mod Menu. Install AppleSkin on the server for accurate saturation in multiplayer. [AppleSkin 3.0.10](https://modrinth.com/mod/appleskin/version/PHjDtQay) · [Cloth Config 26.3.161](https://modrinth.com/mod/cloth-config/version/x10ElkQ0) |
+| AppleSkin, Cloth Config API | Hold food on the hotbar to preview the hunger and saturation it restores. Cloth Config makes AppleSkin’s settings available in Mod Menu. Install AppleSkin on the server for accurate saturation in multiplayer. [AppleSkin 3.0.10](https://modrinth.com/mod/appleskin/version/PHjDtQay) · [Cloth Config 26.3.172](https://modrinth.com/mod/cloth-config/version/vlfDgGDj) |
 | Mouse Tweaks | Drag stacks through the crafting grid or scroll to transfer items between a chest and inventory. [2.31](https://modrinth.com/mod/mouse-tweaks/version/LeMuMhLv) |
 | Shulker Box Tooltip | Hold Shift over a shulker box in your inventory to preview its contents. [5.4.3](https://modrinth.com/mod/shulkerboxtooltip/version/60krd8u8) |
 | Continuity | Select the bundled connected-texture resource pack to join the edges of adjacent glass blocks. [3.0.1](https://modrinth.com/mod/continuity/version/Jt2sCWTQ) |
-| Chat Heads | See the sender’s player head beside each multiplayer chat message. [1.3.3](https://modrinth.com/mod/chat-heads/version/9O2ZSOkh) |
+| Chat Heads | See the sender’s player head beside each multiplayer chat message. [1.3.8](https://modrinth.com/mod/chat-heads/version/8dBdnnEf) |
 
 ## Suggested addition
 

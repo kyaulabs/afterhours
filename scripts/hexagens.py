@@ -15,7 +15,7 @@ PARTS = "infinity_shard hex_cell regulator high_capacity_cell high_output_regula
 PARTS += ["infinity_dust", "infinitum_ingot", "angler_lure", "infinitum_cart", "phase_pattern"]
 PARTS += "fault_hammer tine_whistle seam_bait wyrm_caller hollow_scute forked_tine infinity_pearl wyrm_heart".split()
 TOOLS = ["pickaxe", "axe", "shovel", "hoe"]
-INFINITY = ["infinity_" + kind for kind in [*TOOLS, "sword", "bow", "battery"]] + ["counterweight"]
+INFINITY = ["infinity_" + kind for kind in [*TOOLS, "sword", "bow", "trident", "battery"]] + ["counterweight"]
 BLOCKS = ["hex_workbench", "infinity_ore", "voidstone", "refined_voidstone", "charging_rack", "hex_charging_station", "bedrock_borer", "bore_portal", "wyrmheart_crucible", "gap_rail", *DEVICES, *PIPES]
 
 
@@ -83,6 +83,10 @@ def build_hexagens(root):
              "on_false":item_model("infinity_bow"),"on_true":{"type":"minecraft:range_dispatch","property":"minecraft:use_duration",
              "scale":.05,"fallback":item_model("infinity_bow_pulling_0"),"entries":[{"threshold":t,"model":item_model("infinity_bow_pulling_"+str(i))}
              for i,t in enumerate((.65,.9),1)]}}})
+    resource("assets/hexagens/items/infinity_trident", {"model":{
+             "type":"minecraft:condition","property":"minecraft:using_item",
+             "on_false":item_model("infinity_trident"),
+             "on_true":{"type":"minecraft:model","model":"hexagens:item/infinity_trident_throwing"}}})
     names.update({"menu.hexagens.phase_rack":"Phase Rack", "menu.hexagens.phase_crafter":"Slab Autocrafter",
                   "menu.hexagens.phase_encoder":"Pattern Encoder", "block.hexagens.phase_autocrafter":"Slab Autocrafter",
                   "item.hexagens.written_pattern":"Pattern · %s"})
@@ -93,6 +97,7 @@ def build_hexagens(root):
                   "lore.hexagens.counterweight":"Even deepslate has a grain.",
                   "lore.hexagens.infinity_sword":"Below the last layer, the strike rings out again.",
                   "lore.hexagens.infinity_bow":"The arrow lands. A heartbeat later, thunder.",
+                  "lore.hexagens.infinity_trident":"Three points of light below the last layer.",
                   "key.hexagens.counterweight":"Phase Cutter wheel / energize sword",
                   "tooltip.hexagens.counterweight.mode":"%s mode",
                   "tooltip.hexagens.charge":"Charge  %s  (%s)",
@@ -102,7 +107,8 @@ def build_hexagens(root):
                   "tooltip.hexagens.infinity_hoe":"Tills three in a row · %s per extra block",
                   "tooltip.hexagens.infinity_sword":"%s · Energize for 1.5× damage · %s",
                   "tooltip.hexagens.infinity_bow":"Arrow · %s   Arc shot · %s",
-                  "tooltip.hexagens.reserve_ready":"Ready to power worn Hexagens",
+                  "tooltip.hexagens.infinity_trident":"Throw or Riptide · %s",
+                  "tooltip.hexagens.reserve_ready":"Reserve ready · Hexagens, Infinity tools and weapons",
                   "tooltip.hexagens.reserve_fill":"Fill at a charging station to arm the reserve"})
     names.update({"key.hexagens.wheel": "Hold Hex Wheel", "key.hexagens.burst": "Fire active Hexes", "key.hexagens.recall": "Recall to bound rack"})
     resource("assets/hexagens/lang/en_us", names)
@@ -193,7 +199,7 @@ def build_hexagens(root):
                  "ingredients":[{"ingredient":item} for item in ingredients],"outputs":[{"id":"hexagens:"+name,"count":count}],
                  "power":power,"time":time})
     resource("data/c/tags/block/ores",{"replace":False,"values":["hexagens:infinity_ore"]})
-    for tag,tool in [("swords","sword"),("enchantable/bow","bow"),("axes","axe"),("hoes","hoe"),("pickaxes","pickaxe"),("shovels","shovel")]:
+    for tag,tool in [("swords","sword"),("enchantable/bow","bow"),("enchantable/trident","trident"),("axes","axe"),("hoes","hoe"),("pickaxes","pickaxe"),("shovels","shovel")]:
         resource("data/minecraft/tags/item/"+tag,{"replace":False,"values":["hexagens:infinity_"+tool]})
     reg = "hexagens:regulator"
     cell = "hexagens:hex_cell"
@@ -220,6 +226,8 @@ def build_hexagens(root):
     for tool in [*TOOLS, "sword","bow"]:
         base="minecraft:"+("bow" if tool=="bow" else "netherite_"+tool)
         recipes["infinity_"+tool]=([" I ","SBS"," C "],dict(I=alloy,S=shard,B=base,C=cell))
+    recipes["infinity_trident"] = (["SSS", "ITI", "VCV"], dict(S=shard, I=alloy, T="minecraft:trident",
+                                        V="hexagens:refined_voidstone", C=cell))
     recipes["infinity_battery"]=(["IPI","CSC","IPI"],dict(I=alloy,P=copper,C="hexagens:high_capacity_cell",S=shard))
     recipes["counterweight"]=(["PA ","ICI"," SH"],dict(P="hexagens:infinity_pickaxe",A="hexagens:infinity_axe",
                              I=alloy,C="hexagens:high_output_regulator",S="hexagens:infinity_shovel",H="hexagens:infinity_hoe"))

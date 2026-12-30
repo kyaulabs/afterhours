@@ -2,12 +2,15 @@
 
 blender -b hexagens/art/void_angler.blend -P hexagens/art/export_void_angler.py
 """
-import gzip
 import struct
+import sys
 import zlib
 from pathlib import Path
 
 import bpy
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from creature_bake import write_creature
 
 assets = Path(__file__).resolve().parents[1] / "resources/assets/hexagens"
 scene = bpy.context.scene
@@ -71,5 +74,4 @@ for frame in range(1, 97):
             frames.extend(struct.pack(">hhh", *(round(n*2048) for n in (-y, z+1.7, -(x-travel)-1.55))))
 target = assets / "models/entity/void_angler.bin.gz"
 target.parent.mkdir(parents=True, exist_ok=True)
-header = struct.pack(">4sHHH", b"ANG1", offset, len(faces)//34, 96)
-target.write_bytes(gzip.compress(header + faces + frames, compresslevel=9, mtime=0))
+write_creature(target, offset, faces, frames)
