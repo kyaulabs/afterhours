@@ -65,6 +65,7 @@ public final class SessionClient implements ClientModInitializer {
         if(!has("joined-"+name))return;
         if (signals.endsWith("graves")) return;
         if (signals.endsWith("rack")) { PhaseRackView.tick(game,name); return; }
+        if (signals.endsWith("trident")) { TridentView.tick(game,name); return; }
         if (signals.endsWith("gap")) { GapRailView.tick(game,name); return; }
         if (signals.endsWith("hunts")) { HuntView.tick(game,name);return; }
         if (signals.endsWith("air")) { LifeSupportView.tick(game,name); return; }

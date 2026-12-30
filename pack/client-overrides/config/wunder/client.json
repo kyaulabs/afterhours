@@ -1,0 +1,11 @@
+{
+  "internal": {
+    "did_present_welcome_screen": true,
+    "seen_welcome_screen_lines": [
+      "wover:force_betterx_world_type",
+      "wunder:check_for_new_versions",
+      "wunder:disable_experimental_warning"
+    ]
+  },
+  "general": { "check_for_new_versions": false }
+}

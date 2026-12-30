@@ -1,11 +1,12 @@
 """Pose and sample the rigid Blender joints. Frame zero of each clip is its server tell."""
-import gzip
 import json
 import struct
 import bpy
 from mathutils import Matrix, Quaternion, Vector
 from math import atan2, exp, pi, radians, sin, sqrt
 from wyrm_model import WING_KNUCKLE, WING_TIP
+from creature_bake import write_creature
+import stone_hunts
 
 WYRM_CRYSTAL_FACETS = {'wyrm_amethyst', 'wyrm_facet', 'wyrm_crystal_core', 'wyrm_crystal_blue', 'wyrm_crystal_bleb'}
 WYRM_DISPLAY_INTERVALS = 120
@@ -339,8 +340,6 @@ def wyrm_muzzle(bones):
 def animate(c,moves,assets,palette,emissive):
     bones=c.bones
     rest={k:o.location.copy() for k,o in bones.items()}
-    used={'old_flint':{'roll','shove'},'rift_hart':{'charge','hook'},'evercoil':{'undertow','haul'},
-          'void_wyrm':{'breath','wing','tail'}}[c.name] | {'rest','walk','arrive'}
     clips=[(m,1) for m in moves]+[(m,-1) for m in ('roll','hook','wing')]
     if c.name == 'void_wyrm':
         clips.append(('display', 1))
@@ -378,6 +377,8 @@ def animate(c,moves,assets,palette,emissive):
                     turn(f'leg{i}_{s}0',20*gait)
                     turn(f'leg{i}_{s}1',-23*max(0,gait))
             if c.name=='old_flint':
+                if move=='rest':
+                    turn('skull',1.6*cycle,0,3.5*cycle)
                 if move=='arrive':
                     fold=1-ease(t,.30,.88)
                     body.location.z-=.76*fold
@@ -388,12 +389,16 @@ def animate(c,moves,assets,palette,emissive):
                 if move=='roll':
                     tip=pulse(t,.13,.46,.66,1)
                     turn('body',0,-side*(83*tip-9*pulse(t,0,.13,.15,.24)))
-                    body.location.z+=.60*tip
                     turn('skull',-11*tip)
                 if move=='shove':
-                    turn('skull',18*pulse(t,0,.32,.35,.6)-23*pulse(t,.34,.55,.70,1))
-                    turn('body',-8*pulse(t,.25,.48,.60,1))
+                    # The long lower mandible skims the floor at maximum reach.
+                    turn('skull',18*pulse(t,0,.32,.35,.6)-14.3*pulse(t,.34,.55,.70,1))
+                    turn('body',-3.45*pulse(t,.25,.48,.60,1))
             elif c.name=='rift_hart':
+                if move=='rest':
+                    turn('skull',2.4*cycle,0,5.3*cycle)
+                    turn('ear-1',0,0,-18*pulse(t,.05,.20,.25,.45))
+                    turn('ear1',0,0,22*pulse(t,.43,.61,.65,.85))
                 if move=='charge':
                     lean=pulse(t,.30,.5,.63,.96)
                     turn('neck0',-33*lean);turn('skull',-21*lean)
@@ -479,6 +484,8 @@ def animate(c,moves,assets,palette,emissive):
                     turn('tail'+str(j),-14*lift,0,3*sin(2*pi*t-.4*j))
                 move_wyrm_spine(bones, turn, move, t)
                 place_wyrm_paws(bones, rest, turn, move, t)
+            if c.name in ('old_flint','rift_hart'):
+                stone_hunts.stance(c,move,t)
             for k,o in bones.items():
                 if c.name == 'void_wyrm':
                     rotation = o.rotation_euler.to_quaternion()
@@ -489,13 +496,13 @@ def animate(c,moves,assets,palette,emissive):
                     o.keyframe_insert(data_path='rotation_quaternion',frame=frame)
                 else:
                     o.keyframe_insert(data_path='rotation_euler',frame=frame)
-                if k in ('body', 'chest', 'hips') or k.startswith(('eye', 'arm')) or c.name == 'void_wyrm' and k.startswith(('leg', 'wing')):
+                if k in ('body', 'chest', 'hips') or k.startswith(('eye', 'arm', 'leg', 'wing')):
                     o.keyframe_insert(data_path='location',frame=frame)
                 if k.startswith('eye'):
                     o.keyframe_insert(data_path='scale',frame=frame)
     scene=bpy.context.scene
     scene.frame_end=max(scene.frame_end, frame)
-    primitives=bytearray(); offset=0; faces=0; neck=[]
+    primitives=bytearray(); offset=0; neck=[]
     feet = {f'leg{pair}_{side}': {'sole': [], 'segments': []}
             for pair in (0,1) for side in (-1,1)} if c.name == 'void_wyrm' else {}
     for obj in c.meshes:
@@ -518,6 +525,9 @@ def animate(c,moves,assets,palette,emissive):
             elif mat.startswith('coil_'):
                 web_x = web_y = None
                 tile = 3 if mat in emissive else 2 if mat == 'coil_underside' else 0
+            elif mat in stone_hunts.PALETTE:
+                web_x = web_y = None
+                tile = 0 if mat in stone_hunts.ROCK else 2 if mat in stone_hunts.BONE else 3 if mat in emissive else 1
             else:
                 web_x = web_y = None
                 tile=0 if mat in stone or (c.name=='old_flint' and mat in soft) else 1 if mat in soft else 2 if mat in leather else 3
@@ -543,7 +553,6 @@ def animate(c,moves,assets,palette,emissive):
                 v=mesh.loops[loop].vertex_index
                 u,t=uv.data[loop].uv
                 primitives.extend(struct.pack('>Hff',offset+v,u,1-t))
-            faces+=1
         if c.name=='void_wyrm' and obj.parent.name.rsplit('.',1)[-1] in ('neck0','neck1','skull','jaw','eye-1','eye1'):
             neck.append((offset,offset+len(mesh.vertices)))
         if feet:
@@ -602,8 +611,7 @@ def animate(c,moves,assets,palette,emissive):
         (assets/'animations/wyrm_wing.json').write_text(json.dumps(wing_joints),encoding='utf8')
         (assets/'animations/wyrm_breath.json').write_text(json.dumps(breath_mouth),encoding='utf8')
     path=assets/'models/entity'/f'{c.name}.bin.gz'
-    path.write_bytes(gzip.compress(struct.pack('>4sHHH',b'ANG1',offset,faces,frame)+primitives+poses,mtime=0))
-    print(f'{c.name}: {offset} vertices, {faces} triangles, {len(poses)} pose bytes, {used}')
+    write_creature(path, offset, primitives, poses)
 
 
 def normalize_web_uv(mesh, polygon):

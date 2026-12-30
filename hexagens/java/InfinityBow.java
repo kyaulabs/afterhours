@@ -20,19 +20,19 @@ final class InfinityBow extends BowItem implements EnergyGear {
     InfinityBow(Properties p){super(p.stacksTo(1).enchantable(1)
             .component(DataComponents.LORE,InfinityPower.lore("infinity_bow")));}
     @Override public InteractionResult use(Level level,Player player,InteractionHand hand) {
-        return getStoredEnergy(player.getItemInHand(hand))>0 ? super.use(level,player,hand) : InteractionResult.PASS;
+        return hasEnergy(player.getItemInHand(hand),player,1) ? super.use(level,player,hand) : InteractionResult.PASS;
     }
     @Override public boolean releaseUsing(ItemStack bow,Level level,LivingEntity archer,int remaining) {
-        long energy=getStoredEnergy(bow);
-        if (energy<=0 || !super.releaseUsing(bow,level,archer,remaining)) return false;
-        if (!level.isClientSide()) tryUseEnergy(bow,energy>=ARC_COST?ARC_COST:1);
+        int cost = hasEnergy(bow,archer,ARC_COST) ? ARC_COST : 1;
+        if (!hasEnergy(bow,archer,1) || !super.releaseUsing(bow,level,archer,remaining)) return false;
+        if (!level.isClientSide()) spendEnergy(bow,archer,cost);
         return true;
     }
     @Override protected int getDurabilityUse(ItemStack arrow){return 0;} // Bill the completed shot once, including its normal wear.
     @Override protected Projectile createProjectile(Level world,LivingEntity archer,ItemStack bow,ItemStack ammo,boolean critical) {
         var shot=super.createProjectile(world,archer,bow,ammo,critical);
         if (shot instanceof AbstractArrow arrow) {
-            boolean powered=getStoredEnergy(bow)>=ARC_COST;
+            boolean powered=hasEnergy(bow,archer,ARC_COST);
             arrow.setBaseDamage(powered?24:12);
             if (powered && world instanceof net.minecraft.server.level.ServerLevel server)
                 server.sendParticles(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,shot.getX(),shot.getY(),shot.getZ(),6,.13,.1,.13,.12);

@@ -22,7 +22,7 @@ import org.joml.Vector3f;
 
 /** Bake the Blender lofts into the same joint hierarchy used by vanilla equipment and trims. */
 public final class SuitGeometry {
-    private record Shell(float[][] p, com.google.gson.JsonArray f, int uv) {}
+    private record Shell(float[][] p, com.google.gson.JsonArray f) {}
     private static final Map<String,PartPose> pivots=Map.of("head",PartPose.ZERO,"body",PartPose.ZERO,
             "left_arm",PartPose.offset(5,2,0),"right_arm",PartPose.offset(-5,2,0),
             "left_leg",PartPose.offset(1.9f,12,0),"right_leg",PartPose.offset(-1.9f,12,0));
@@ -159,7 +159,9 @@ public final class SuitGeometry {
             var polygon=face.getAsJsonArray();
             int material=polygon.get(0).getAsInt();
             if((material==SMOKED_GLASS)!=(pass==Pass.FACEPLATE)) continue;
-            var indices=gson.fromJson(polygon.get(1),int[].class);
+            var corners=polygon.get(1).getAsJsonArray();
+            var indices=new int[corners.size()];
+            for(int i=0;i<indices.length;i++) indices[i]=corners.get(i).getAsInt();
             if(material==SMOKED_GLASS) appendFace(metal,shell,indices,10,center); // Carbon tile, naturally lit.
             else if(material==16) appendFace(wool,shell,indices,9,center);
             else appendFace(material>=12 ? glass : metal,shell,indices,material,center);
@@ -202,7 +204,7 @@ public final class SuitGeometry {
         }
         private PlateMesh(List<ModelPart.Polygon> plates,boolean glass,int tint,float[] box){
             super(0,0,box[0],box[1],box[2],box[3]-box[0],box[4]-box[1],box[5]-box[2],
-                    0,0,0,false,256,256,EnumSet.noneOf(Direction.class));
+                    0,0,0,false,192,192,EnumSet.noneOf(Direction.class));
             this.plates=plates.toArray(ModelPart.Polygon[]::new);
             this.glass=glass;
             this.tint=tint;

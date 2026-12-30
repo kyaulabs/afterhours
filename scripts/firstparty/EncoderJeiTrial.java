@@ -68,7 +68,9 @@ public final class EncoderJeiTrial implements IModPlugin {
             if(!(game.gui.screen() instanceof PhaseScreen screen) || screen.getMenu().kind!=PhaseHardware.Kind.ENCODER)return false;
             encoder=screen;
         }
-        if(++ticks>500)throw new IllegalStateException("JEI encoder timed out at stage "+stage);
+        if(++ticks>500)throw new IllegalStateException("JEI encoder timed out at stage "+stage
+                +" screen="+game.gui.screen()+" currentMenu="+game.player.containerMenu
+                +" encoder="+encoder.getMenu()+" result="+encoder.getMenu().slots.get(PhaseMenu.RESULT).getItem());
         if(runtime==null)return true;
         var menu=encoder.getMenu();
         var result=menu.slots.get(PhaseMenu.RESULT).getItem();
@@ -82,7 +84,10 @@ public final class EncoderJeiTrial implements IModPlugin {
             case 1->{
                 selectPage(game,Items.FURNACE,"crafting",false);
                 if(!result.is(Items.FURNACE))return true;
-                for(int i=0;i<9;i++)check(menu.slots.get(PhaseMenu.GRID+i).hasItem()==(i!=4),"Shaped furnace ring "+i);
+                for(int i=0;i<9;i++){
+                    var sample=menu.slots.get(PhaseMenu.GRID+i).getItem();
+                    check(i==4?sample.isEmpty():sample.is(Items.COBBLESTONE),"Stable vanilla furnace ring "+i+" got "+sample);
+                }
                 check(menu.data[1]==0,"Automatic crafting mode");
                 game.gameMode.handleInventoryButtonClick(menu.containerId,PhaseMenu.ENCODE);
                 stage++;

@@ -61,31 +61,31 @@ final class InfinityTool extends Item implements EnergyGear {
             queue.add(origin.relative(side)); queue.add(origin.relative(side.getOpposite()));
         } else for (var side:Direction.values()) queue.add(origin.relative(side));
         int limit=kind==Counterweight.Mode.AXE?11:7;
-        while (!queue.isEmpty() && limit>0 && getStoredEnergy(stack)>=COST && player.getMainHandItem()==stack) {
+        while (!queue.isEmpty() && limit>0 && hasEnergy(stack,player,COST) && player.getMainHandItem()==stack) {
             var pos=queue.removeFirst();
             var world=player.level();
             if (!visited.add(pos) || !player.isWithinBlockInteractionRange(pos,1) || !world.mayInteract(player,pos)
                     || !world.getBlockState(pos).is(state.getBlock()) || world.getBlockEntity(pos)!=null
                     || state.getDestroySpeed(world,pos)<0 || !player.hasCorrectToolForDrops(state)) continue;
             if (!player.gameMode.destroyBlock(pos)) continue;
-            tryUseEnergy(stack,COST-1); // The normal cut has already paid one E.
+            spendEnergy(stack,player,COST-1); // The normal cut has already paid one E.
             limit--;
             if (kind!=Counterweight.Mode.SHOVEL) for (var side:Direction.values()) queue.add(pos.relative(side));
         }
     }
     @Override public InteractionResult useOn(UseOnContext context) {
-        if (getStoredEnergy(context.getItemInHand())<=0) return InteractionResult.PASS;
+        if (!hasEnergy(context.getItemInHand(),context.getPlayer(),1)) return InteractionResult.PASS;
         var result=super.useOn(context);
         if (kind!=Counterweight.Mode.HOE || !result.consumesAction() || !(context.getPlayer() instanceof ServerPlayer p)
                 || p.isShiftKeyDown()) return result;
         var stack=context.getItemInHand();
-        for (int i=1;i<=2 && getStoredEnergy(stack)>=COST;i++) {
+        for (int i=1;i<=2 && hasEnergy(stack,p,COST);i++) {
             var pos=context.getClickedPos().relative(p.getDirection(),i);
             var face=context.getClickedFace();
             if (!p.level().mayInteract(p,pos) || !p.isWithinBlockInteractionRange(pos,0) || !p.mayUseItemAt(pos,face,stack)) break;
             var hit=new BlockHitResult(Vec3.atCenterOf(pos),face,pos,false);
             if (!super.useOn(new UseOnContext(p,context.getHand(),hit)).consumesAction()) break;
-            tryUseEnergy(stack,COST-1); // The normal tilling operation pays the first E.
+            spendEnergy(stack,p,COST-1); // The normal tilling operation pays the first E.
         }
         return result;
     }

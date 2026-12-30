@@ -50,6 +50,7 @@ public final class SessionProbe implements ModInitializer {
     private HexTrial trial;
     private AnglerTrial angler;
     private final HuntTrial hunts=new HuntTrial();
+    private final TridentTrial trident = new TridentTrial();
     private final LifeSupportTrial air = new LifeSupportTrial();
     private static final List<Hex> switchable = java.util.Arrays.stream(Hex.values())
             .filter(hex -> hex != Hex.LIFE_SUPPORT).toList();
@@ -87,6 +88,7 @@ public final class SessionProbe implements ModInitializer {
         }
         if (signals.endsWith("graves")) { graves.tick(server,a,b); return; }
         if (signals.endsWith("rack")) { phaseRack.tick(server,a,b); return; }
+        if (signals.endsWith("trident")) { trident.tick(server,a,b); return; }
         if (signals.endsWith("gap")) { gap.tick(server,a,b); return; }
         if (signals.endsWith("hunts")) { hunts.tick(server,a,b); return; }
         if (signals.endsWith("air")) { air.tick(server,a,b); return; }

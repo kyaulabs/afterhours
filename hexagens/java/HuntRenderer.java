@@ -59,7 +59,11 @@ final class HuntRenderer extends EntityRenderer<HuntBoss,HuntRenderer.State> {
             shadowRadius = 3.1f;
             shadowStrength = .67f;
         }
-        var texture = Hexagens.id(wyrm ? "textures/entity/wyrm_skin.png" : "textures/entity/hunt_skin.png");
+        var texture = Hexagens.id(switch (hunt) {
+            case WYRM -> "textures/entity/wyrm_skin.png";
+            case COIL -> "textures/entity/hunt_skin.png";
+            case FLINT, HART -> "textures/entity/stone_hunts.png";
+        });
         skin = RenderTypes.entitySolid(texture);
         glow = RenderTypes.eyes(texture);
     }
@@ -205,8 +209,10 @@ final class HuntRenderer extends EntityRenderer<HuntBoss,HuntRenderer.State> {
             };
             out.submitCustomGeometry(stack,skin,draw);
             if(group==2)out.order(1).submitCustomGeometry(stack,glow,draw);
-            else if (wyrm) {
-                float strength = group == 1 ? 1.4504f : 1.2284f;
+            else {
+                // The Void has no skylight. Let the side planes remain in shadow
+                // while the top of the shell, antlers and mantle catch starlight.
+                float strength = wyrm ? (group == 1 ? 1.4504f : 1.2284f) : .68f;
                 out.order(1).submitCustomGeometry(stack, glow, (pose, buf) -> {
                     for (var tri : tris) tri.draw(positions, pose, buf, LightCoordsUtil.FULL_BRIGHT, s.overlay, strength);
                 });

@@ -28,6 +28,7 @@ original = target.collections[0]
 template = json.loads((assets / "models/block/borer_frame.json").read_text())
 surfaces = {}
 solids = {}
+crystals = []
 
 def key(x, z):
     return ("left" if x < 8 else "right") + ("_front" if z < 8 else "_back")
@@ -38,9 +39,12 @@ for obj in original.objects:
     faces = [(list(f.vertices), mesh.materials[f.material_index].name) for f in mesh.polygons]
     name = obj.name.split(".")[0]
     x, _, z = (sum(p[i] for p in points)/len(points) for i in range(3))
-    if name in ("Ground helical flight", "Turned arbor and pilot", "Blue seed crystal", "Daughter crystal"):
+    if name in ("Blue seed crystal", "Daughter crystal"):
+        crystals.append((points,faces))
         continue
-    if name in ("Brass toe", "Cast foot", "Ankle socket"):
+    if name in ("Ground helical flight", "Turned arbor and pilot"):
+        group = "auger"
+    elif name in ("Brass toe", "Cast foot", "Ankle socket"):
         group = "foot_" + key(x,z)
     elif name in ("Splayed support","Lower copper shoe","Retaining strap","Inset runner"):
         group = "arm_" + key(x,z)
@@ -54,7 +58,9 @@ for obj in original.objects:
         group = "deck"
     solids.setdefault(group, []).append((points,faces))
 for group, parts in solids.items():
-    surfaces[group] = pixelgrid.bake(parts)
+    if group != "auger":
+        surfaces[group] = pixelgrid.bake(parts)
+solids["optics"].extend(crystals)
 surfaces["optics"] += [f for f in template["facets"] if f[0] in ("borer_glass","borer_crystal","borer_azure","borer_ice")]
 surfaces["auger"] = json.loads((assets/"models/block/borer_auger.json").read_text())["facets"]
 
@@ -164,15 +170,14 @@ for name, facets in sorted(surfaces.items()):
         poses.append([round(c,5) for c in (*at,rx,rz,sy)])
         if tick==0:
             scene.frame_set(1)
-            def placed(point):
-                p=hinge.matrix_world @ (to_blender(point)-to_blender(rest))
-                return [round(c*2)/2 for c in (p.x*16,p.z*16,-p.y*16)]
-            for m,face in facets:
-                verts=list(dict.fromkeys(tuple(placed(p)) for p in face))
-                if len(verts)>=3: folded.append([m,verts])
+            # Transform the original solids before snapping. Adjacent hinges overlap
+            # when stowed and compressed hydraulic sleeves can be thinner than a cell.
+            for points,faces in solids[name]:
+                placed=[hinge.matrix_world @ (to_blender(point)-to_blender(rest)) for point in points]
+                folded.append(([(v.x*16,v.z*16,-v.y*16) for v in placed],faces))
     clips[name]={"pivot":rest,"samples":poses}
 save_json(assets/"borer_deployment.json",clips)
-save_json(directory/"folded.json",dict(template,facets=folded))
+save_json(directory/"folded.json",dict(template,facets=pixelgrid.bake(folded)))
 for frame,label in ((1,"Set down"),(5,"Unlock skids"),(19,"Raise chassis"),(46,"Swing auger"),(66,"Retract inner feet"),(80,"Lock"),(81,"Begin cut")):
     scene.timeline_markers.new(label,frame=frame)
 scene.frame_set(1)

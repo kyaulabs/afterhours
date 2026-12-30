@@ -53,38 +53,61 @@ def mineral(name,palette,alpha=255):
 
 def pulse(phase):
     name="phase_arc_"+str(phase)
-    colors=("f2ffff","80faff","26d6f1","178fb9","36509a","3a3797","473daf","307ea9")
+    colors=("d5ffff","67f9ff","18eaff","0db5f6","3372eb","4d34cd","424fce","199ced")
     scan=bytearray()
     for frame in range(8):
-        ink=bytes.fromhex(colors[(frame-phase)%8]) + b"\xff"
-        for y in range(8):scan.extend(b"\0"+ink*8)
-    write_png(name,8,64,scan)
+        # The wave has a blue shoulder behind a white-hot, stepped centre.
+        step=(frame-phase)%8
+        # Keep the broad stepped filament while supporting four atlas mip levels.
+        for y in range(16):
+            scan.append(0)
+            for x in range(16):
+                edge = int(abs(3.5-x//2) > 2) + int((x//2+y//2+phase)%13 == 0)
+                scan.extend(bytes.fromhex(colors[(step+edge)%8]) + b"\xff")
+    write_png(name,16,128,scan)
     (ASSETS/"textures/block"/(name+".png.mcmeta")).write_text(
         json.dumps({"animation":{"frametime":4,"interpolate":False}})+"\n",encoding="utf-8")
     return name,"43d8ee"
 
+def glazing(name, width):
+    """Keep the highlights square on the two differently proportioned panes."""
+    scan=bytearray()
+    for y in range(32):
+        scan.append(0)
+        for x in range(32):
+            reflection = min((x//width)+y, ((31-x)//width)+31-y)
+            color = "30436614" if reflection > 5 else "51779922"
+            if reflection == 3 and 0 < y < 31:
+                color = "c8e7f1ac"
+            elif reflection == 4 and 1 < y < 30:
+                color = "a3c9f43c"
+            scan.extend(bytes.fromhex(color))
+    write_png(name,32,32,scan)
+    return name,"9db5c3"
+
 slots = {
-    "frame":tex("phase_frame","07080b","0c0d10","111216"),
-    "bezel":tex("phase_bezel","101115","151519","1a1b20"),
-    "lip":tex("phase_lip","19191f","22232b","2c2c34"),
+    "frame":tex("phase_frame","0b0a0f","121116","1a1921"),
+    "bezel":tex("phase_bezel","15141c","201d28","292531"),
+    "lip":tex("phase_lip","252331","362f40","493c55"),
     "well":tex("phase_recess","030405","060709","0b0b0e"),
-    "board":tex("phase_board","162728","21403d","345048"),
-    "copper":tex("phase_copper","99552e","c57743","e6985c"),
+    "board":tex("phase_board","183638","26514f","3b6861"),
+    "copper":tex("phase_copper","a45032","cb7448","f4a463"),
     "bronze":("pad_copper","ae6944"), "rim":("wyrmheart_horn","4b4157"),
     "nickel":("borer_rim","676576"), "cyan":("pad_lamp","46f0f4"),
-    "ore_amethyst":mineral("phase_crystal",("6d24a8","993bd9","b75af0","da8bff"),235),
-    "ore_azure":mineral("phase_crystal_cool",("321957","582f98","7940bc","ab65e7"),231),
-    "heart_royal":mineral("phase_crystal_royal",("482173","7235ac","8d45c4","b276de")),
+    "ore_amethyst":mineral("phase_crystal",("6313af","9c34f5","bc56ff","dea6ff"),235),
+    "ore_azure":mineral("phase_crystal_cool",("321460","4f2ab4","7544d8","aa77ff"),231),
+    "heart_royal":mineral("phase_crystal_royal",("421573","7529c5","953ddf","c46dff")),
     "heart_shadow":mineral("phase_crystal_shadow",("241137","45225e","62327e","825396")),
     "heart_glint":("wyrmheart_glint","d598ff"),"ore_ice":("wyrmheart_fissure","39daff"),
-    "glass":("crucible_glass","9db5c3")
+    "glass":glazing("phase_magazine_glass",4),
+    "side_glass":glazing("phase_service_glass",2)
 }
 for phase in range(8):slots["phase_arc_"+str(phase)]=pulse(phase)
 materials={}
 for name,(_,color) in slots.items():
     m=bpy.data.materials.new(name)
     rgb=[((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(color)]
-    m.diffuse_color=(*rgb,.08 if name=="glass" else 1)
+    m.diffuse_color=(*rgb,.08 if name.endswith("glass") else 1)
     materials[name]=m
 
 groups={}
@@ -145,13 +168,17 @@ for u in (.65,9.6,15):
     bar("Front angle","bezel",u,1,.34,.58,29.8,1.08)
 for u in (.55,14.85):
     bar("Rear post","bezel",u,1.1,14.4,.68,30,1.05)
-for u in (.15,14.6):
-    for d in (.18,14.35):
+for u in (.04,14.55):
+    for d in (.06,14.36):
         for y in (.18,30.3):
-            bar("Copper corner shoe","copper",u,y,d,1.25,1.27,1.38)
+            bar("Copper corner shoe","copper",u,y,d,1.41,1.37,1.56)
+            bar("Laminated foot","bronze",u+.04,y-.18,d+.05,1.33,.18,1.46)
+            bar("Folded cap","bronze",u+.09,y+1.37,d+.11,1.23,.19,1.34)
+for u in (.55,9.62):
+    bar("Perforated U rail","lip",u,5.33,.20,.56,24.52,.15)
 for u in (.7,9.75):
     for h in range(6,30,2):
-        bar("U rail mounting hole","well",u,h,.28,.30,.62,.12)
+        bar("U rail mounting hole","well",u,h,.16,.30,.62,.07)
 for u in (.65,9.63):
     for h in (4.68,29.85):
         bar("Rail fastening lug","bronze",u,h,.17,.64,.67,.28)
@@ -160,19 +187,29 @@ for u in (.65,9.63):
 group("Front electronics")
 aperture("Lower power inlet",(5.4,1.32,8.75,3.65),.45,.32,2.4,finish="lip",taper=.24)
 box("Plinth back wall","well",1.23,1.25,2.52,14.9,3.8,3.4)
-bar("Socket key","bezel",6.72,1.89,1.93,.56,.46,.7)
-for u in (9.4,10.0):bar("Bus ready lamp","cyan",u,2.15,2.35,.38,.5,.23)
+box("Plinth side closure","bezel",14.77,1.25,1.39,15.42,3.8,14.52)
+bar("Plinth side rib","lip",15.42,2.21,1.39,.21,.48,13.13)
+for u,U in ((1.23,5.38),(8.77,9.60),(12.74,14.92)):
+    box("Plinth insert","bezel",u,1.32,1.0,U,3.65,2.52)
+aperture("Power inlet insert",(5.97,1.76,8.18,3.24),.21,1.57,2.16,finish="nickel",bevel=.06,taper=.07)
+bar("Socket key","lip",6.82,1.89,1.53,.51,.45,.89)
+bar("Bus lamp shield","bezel",10.18,1.32,.75,2.56,2.33,1.92)
+for u in (10.78,11.58):bar("Bus ready lamp","cyan",u,2.18,.64,.49,.54,.13)
 
-aperture("Hooded display",(1.32,21.4,9.55,30.17),.48,.13,1.68,bevel=.23,taper=.35)
-aperture("Display inner copper lip",(2.11,22.18,8.76,29.39),.17,1.69,1.99,
-         finish="bronze",bevel=.06,taper=.06)
-box("Terminal dark glass","well",2.23,22.30,2.02,8.67,29.28,2.34)
-for u,h in [(3.0,23.8),(3.5,24.3),(4,24.8),(4.5,25.3),(5,25.8),(5.5,26.3),(6,26.8),(6.5,27.3),
-            (5.5,25.3),(6,24.8),(6.5,24.3)]:
-    bar("Status trace","cyan",u,h,1.99,.56,.26,.05)
-for u,h in [(2.8,23.1),(4.8,25.25),(6.8,27.15),(6.9,23.6)]:
-    aperture("Terminal node",(u,h,u+.83,h+.8),.18,1.98,2.01,finish="cyan",bevel=.012,taper=0)
-for h in (27.2,27.85):bar("Terminal status","cyan",2.72,h,1.99,1.13,.30,.05)
+aperture("Hooded display",(1.32,21.4,9.55,30.17),.48,.13,.99,bevel=.23,taper=.35)
+aperture("Display inner copper lip",(2.11,22.18,8.76,29.39),.17,.99,1.23,
+         finish="copper",bevel=.06,taper=.06)
+box("Terminal dark glass","well",2.23,22.30,1.23,8.67,29.28,1.74)
+# Each of the three continuous stair paths runs from the central switch to a node.
+for dx,dy in ((-1,-1),(1,-1),(1,1)):
+    for step in range(4):
+        u,h=5.37+dx*(.58+.30*step),25.77+dy*(.58+.30*step)
+        bar("Status trace","cyan",u-.19,h-.16,1.18,.38,.32,.05)
+for u,h in [(2.87,23.27),(4.88,25.28),(6.89,27.29),(6.89,23.27)]:
+    aperture("Terminal node",(u,h,u+.98,h+.98),.2,1.17,1.23,finish="cyan",bevel=.012,taper=0)
+for h in (27.28,27.91):
+    bar("Terminal status","cyan",2.84,h,1.18,.36,.32,.05)
+    bar("Terminal meter","cyan",3.39,h,1.18,.83,.32,.05)
 
 aperture("Patch panel channel",(1.36,18.54,9.55,21.3),.31,.64,2.15,bevel=.14,taper=.16)
 box("Patch panel jack bed","frame",1.66,18.89,2.65,9.26,20.98,3.18)
@@ -197,7 +234,7 @@ for y in (5.15,8.38,11.61,14.84):
     box("Rear dust screen","well",4.7,y+.37,4.48,7.58,y+2.64,4.72)
     for u in (1.96,3.95):bar("Handle return","bronze",u,y+.82,.32,.5,1.02,1.78)
     bar("Copper grip","copper",1.96,y+.79,.07,2.49,.66,.52)
-    for u in (7.97,8.56):bar("Drive activity LED","cyan",u,y+1.02,1.94,.34,.55,.13)
+    for u in (7.67,8.33):bar("Drive activity LED","cyan",u,y+1.18,1.87,.42,.55,.16)
 
 group("Crystal magazine")
 box("Cartridge backplane","well",10.18,4.55,7.03,15.08,30.63,7.35)
@@ -206,17 +243,17 @@ aperture("Magazine window frame",(10.05,4.5,15.28,30.63),.28,.28,1.33,bevel=.13,
 box("Magazine inner wall","frame",10.05,4.52,1.32,10.40,30.62,7.09)
 for h in (4.52,30.29):
     bar("Magazine crossmember","bezel",10.39,h,1.31,4.66,.31,5.78)
-for u in (10.40,14.79):bar("Gunmetal glazing bead","lip",u,4.87,.35,.16,25.30,.32)
-for h in (4.83,30.12):bar("Glazing cross strip","lip",10.46,h,.35,4.45,.20,.32)
+for u in (10.40,14.79):bar("Gunmetal glazing bead","nickel",u,4.87,.35,.16,25.30,.32)
+for h in (4.83,30.12):bar("Glazing cross strip","nickel",10.46,h,.35,4.45,.20,.32)
 def shard(label,base,offset):
     # Seven angular faces and offset points give each capsule a legible mineral silhouette.
-    axis=12.64
+    axis,depth=12.54,2.94
     outline=[(-1,-.35),(-.52,-1),( .38,-.96),(1,-.42),(.85,.52),(.12,1),(-.76,.7)]
     rings=[(1.05,.35,-.34),(2.65,1.37,-.22),(6.35,1.54,0),(8.15,1.04,.29)]
-    verts=[(axis-.46,base+.22,4.58)]
+    verts=[(axis-.46,base+.22,depth+.13)]
     for height,r,dx in rings:
-        verts.extend((axis+dx+x*r,base+height+.44*x,4.45+z*1.14*r) for x,z in outline)
-    verts.append((axis+.87,base+10.2,5.05))
+        verts.extend((axis+dx+x*r,base+height+.44*x,depth+z*1.14*r) for x,z in outline)
+    verts.append((axis+.87,base+10.2,depth+.60))
     n=len(outline);faces=[];keys=[]
     for i in range(n):
         j=(i+1)%n;faces.append((0,1+j,1+i));keys.append("heart_royal")
@@ -247,7 +284,7 @@ def shard(label,base,offset):
     def chip(col,row,side,branch=False,finish=None):
         if (col,row,side) in seen:return
         seen.add((col,row,side))
-        u=(4.45 if side else axis)+col*.26
+        u=(depth if side else axis)+col*.26
         h=base+2.46+row*.45
         corners=[(u,h),(u+.26,h),(u+.26,h+.45),(u,h+.45)]
         heights=[surface(x,y,side) for x,y in corners]
@@ -274,19 +311,30 @@ def shard(label,base,offset):
             for k in range(run):
                 chip(col+k//2,row+k,side,finish=finish)
     for u in (10.48,14.02):
-        bar("Copper cartridge jaw","copper",u,base+4.12,3.53,.93,1.08,1.95)
-        bar("Contact standoff","bezel",u,base+3.77,5.30,.94,1.75,1.77)
+        bar("Copper cartridge jaw","copper",u,base+4.12,depth-.92,.93,1.08,1.95)
+        bar("Clamp release","bronze",u+.14,base+4.33,depth-1.08,.65,.64,.16)
+        box("Contact standoff","bezel",u,base+3.77,depth+.85,u+.94,base+5.52,7.07)
 shard("Lower Infinity Crystal",5.13,0);shard("Upper Infinity Crystal",18.12,1)
 
 group("Service bay")
 box("Faraday divider","well",7.1,4.5,7.55,7.52,30.4,14.6)
 aperture("Service door reveal",(1.03,3.88,15.06,30.50),.47,.26,1.83,
          side=True,bevel=.19,taper=.32)
-for d in (1.55,14.38):box("Inspection bead","lip",15.61,4.42,d,15.78,29.94,d+.20)
+for d in (1.55,14.38):box("Inspection bead","nickel",15.61,4.42,d,15.78,29.94,d+.20)
+for h in (4.39,29.78):bar("Inspection sill","nickel",15.61,h,1.75,.17,.20,12.63)
 for h in (14.4,22.3):
     box("Board carrier","bezel",7.52,h,7.76,13.23,h+.44,14.19)
     box("Compute board","board",7.61,h+.44,7.98,13.17,h+.76,13.98)
     box("Board edge connector","bronze",13.13,h+.43,8.00,13.34,h+.76,13.97)
+    # Seat the exposed end of the board against the service window on two card guides.
+    bar("Card sled","lip",13.23,h,7.76,1.29,.44,6.43)
+    bar("Copper latch","copper",14.52,h+.09,8.07,.11,.23,5.75)
+    bar("Status board","board",13.34,h+.44,8.07,.87,1.28,5.75)
+    for d in (8.29,11.13):
+        bar("Service header","bezel",14.21,h+.51,d,.33,1.04,2.35)
+        for pin in range(3):
+            bar("Board contact","bronze",14.54,h+.72,d+.17+pin*.47,.12,.58,.24)
+        bar("Link indicator","cyan",14.54,h+.86,d+1.73,.08,.34,.33)
     for u,d in ((12.02,8.52),(10.07,10.87),(8.67,12.53)):
         box("Heatsink base","board",u-.72,h+.76,d-.67,u+.66,h+1.26,d+.67)
         for dz in (-.57,-.10,.37):
@@ -301,12 +349,12 @@ for d in (13.11,13.77):
 for h in (10.1,17.8,25.6):
     box("Side harness elbow","frame",9.45,h,13.21,12.75,h+.43,13.65)
 
-aperture("Fan intake shroud",(6.14,5.2,13.97,12.95),.54,1.95,3.74,side=True,taper=.24)
-box("Fan rear cover","well",10.63,5.43,6.35,11.09,12.72,13.76)
+aperture("Fan intake shroud",(6.14,5.2,13.97,12.95),.54,1.02,2.44,side=True,finish="lip",taper=.24)
+box("Fan rear cover","well",12.27,5.43,6.35,12.73,12.72,13.76)
 for d in (6.43,13.66):
-    box("Fan mounting rail","bezel",7.48,5.48,d-.17,13.95,12.65,d+.17)
+    box("Fan mounting rail","bezel",7.48,5.48,d-.17,14.48,12.65,d+.17)
     for h in (5.60,12.49):
-        box("Fan shroud fastener","bronze",14.05,h-.16,d-.16,14.14,h+.16,d+.16)
+        box("Fan shroud fastener","bronze",14.98,h-.16,d-.16,15.09,h+.16,d+.16)
 # Four pitched blades between the front shroud and the back cover.
 for i in range(4):
     a=i*math.pi/2
@@ -316,19 +364,26 @@ for i in range(4):
         for radial,lateral in profile:
             d=10.06+radial*math.cos(a)-lateral*math.sin(a)
             h=9.06+radial*math.sin(a)+lateral*math.cos(a)
-            coords.append((11.79+.38*lateral+thickness,h,d))
+            coords.append((13.43+.38*lateral+thickness,h,d))
     n=len(profile)
     blade_faces=[tuple(range(n)),tuple(range(n,2*n))]
     blade_faces.extend((k,(k+1)%n,(k+1)%n+n,k+n) for k in range(n))
-    part("Pitched fan blade",coords,blade_faces,["bezel","lip"]+["frame"]*n)
-box("Fan hub","bezel",11.08,8.27,9.27,12.46,9.85,10.85)
-box("Fan hub cap","rim",12.46,8.64,9.64,12.64,9.48,10.48)
+    part("Pitched fan blade",coords,blade_faces,["bezel","rim"]+["frame"]*n)
+box("Fan hub","bezel",12.72,8.27,9.27,14.1,9.85,10.85)
+box("Fan hub cap","nickel",14.1,8.64,9.64,14.28,9.48,10.48)
 
 group("Roof and rear service")
-box("Roof access coaming","frame",2.23,31.32,2.19,13.75,31.98,13.78)
-aperture_height=31.98
+box("Roof access coaming","bezel",2.23,31.32,2.19,13.75,31.72,13.78)
+box("Roof inspection plate","frame",4.86,31.72,5.04,11.14,31.89,11.08)
+for u in (.36,14.55):
+    bar("Crown runner","lip",u,31.34,1.62,1.09,.45,12.74)
+for u in (2.54,12.54):
+    bar("Hatch stiffener","lip",u,31.72,3.4,.92,.24,9.2)
+for d in (2.63,12.62):
+    bar("Hatch crossbar","lip",3.46,31.72,d,9.08,.26,.73)
+aperture_height=31.89
 for x,z,w,l in [(5.64,5.9,4.72,.37),(5.64,10.03,4.72,.37),(5.64,6.27,.37,3.76),(9.99,6.27,.37,3.76)]:
-    bar("Roof lamp retainer","bronze",x,aperture_height,z,w,.02,l)
+    bar("Roof lamp retainer","copper",x,aperture_height,z,w,.10,l)
 box("Roof pilot light","cyan",6.87,aperture_height,7.06,9.13,32,9.28)
 # Lower the crown to expose the shoulder of the raised access hatch.
 for d in (.68,14.63):bar("Crown lip","lip",1.42,30.57,d,13.16,.48,.58)
@@ -336,9 +391,9 @@ for h in (4.9,6.3,7.7,9.1,10.5,11.9,13.3,14.7,16.1,17.5,18.9,20.3):
     box("Rear exhaust louver","bezel",2,h,15.34,12.2,h+.54,15.77)
 for d in (2,6.3,10.6):box("Left stiffener","bezel",.18,4.5,d,.63,30.2,d+.48)
 
-glass=[(10.39,4.85,.57,14.96,30.26,.67),(15.39,4.44,1.59,15.50,29.93,14.51)]
+glass={"glass":(10.39,4.85,.57,14.96,30.26,.67),"side_glass":(15.39,4.44,1.59,15.50,29.93,14.51)}
 group("Removable glazing")
-for bounds in glass:box("Smoked crystal glass","glass",*bounds)
+for key,bounds in glass.items():box("Smoked crystal glass",key,*bounds)
 
 def clip(points,plane,above):
     out=[]
@@ -360,7 +415,7 @@ for col in groups.values():
             facets.append((obj.data.materials[f.material_index].name,coords))
 
 def bake(name,base=None):
-    faces=[]
+    exposed={}
     def coords(p):
         x,y,z=p
         return [round(x,4),round(y-base,4),round(z,4)] if base is not None else [round(4+x/2,4),round(y/2,4),round(4+z/2,4)]
@@ -369,19 +424,31 @@ def bake(name,base=None):
         if len(cut)<3:continue
         pieces=[cut] if len(cut)<=4 else [[cut[0],cut[i],cut[i+1]] for i in range(1,len(cut)-1)]
         for part in pieces:
-            if (part[1]-part[0]).cross(part[2]-part[0]).length>1e-6:faces.append([key,[coords(v) for v in part]])
+            if (part[1]-part[0]).cross(part[2]-part[0]).length<=1e-6:continue
+            # Closed neighboring chips share a wall. Match after clipping and rounding
+            # so the inventory bake and each placed half use their own final precision.
+            vertices=[coords(v) for v in part]
+            footprint=tuple(sorted(map(tuple,vertices)))
+            wall=exposed.pop(footprint,None)
+            if wall is None:
+                exposed[footprint]=[key,vertices]
+            else:
+                previous=wall[1]
+                assert previous[previous.index(vertices[0])-1]==vertices[1], "Overlapping outward faces"
+    faces=list(exposed.values())
     elements=[]
-    for u,y,d,U,Y,D in glass:
+    for key,(u,y,d,U,Y,D) in glass.items():
         a=y if base is None else max(y,base);b=Y if base is None else min(Y,base+16)
         if a>=b:continue
         # Both placed blocks sample one pane. A face across the internal cut would catch the light.
-        sides={face:{"texture":"#glass","uv":[0,16*(Y-b)/(Y-y),16,16*(Y-a)/(Y-y)]}
-               for face in ("east","west","south","north")}
-        if a==y:sides["down"]={"texture":"#glass","uv":[0,0,16,16]}
-        if b==Y:sides["up"]={"texture":"#glass","uv":[0,0,16,16]}
+        top,bottom = 16*(Y-b)/(Y-y),16*(Y-a)/(Y-y)
+        sides={face:{"texture":"#"+key,"uv":[0,top,16,bottom] if face in ("north","west")
+                     else [16,top,0,bottom]} for face in ("east","west","south","north")}
+        if a==y:sides["down"]={"texture":"#"+key,"uv":[0,0,16,16]}
+        if b==Y:sides["up"]={"texture":"#"+key,"uv":[0,0,16,16]}
         elements.append({"from":coords((16-U,a,d)),"to":coords((16-u,b,D)),"faces":sides})
     textures={k:"hexagens:block/"+v for k,(v,_) in slots.items()}
-    textures["glass"]={"sprite":textures["glass"],"force_translucent":True}
+    for key in glass:textures[key]={"sprite":textures[key],"force_translucent":True}
     data={"parent":"minecraft:block/block","fabric:type":"hexagens:machined","textures":{**textures,"particle":textures["frame"]},
           "elements":elements,"facets":faces}
     assert 0<len(faces)<4500

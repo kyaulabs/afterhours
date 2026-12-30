@@ -1,11 +1,6 @@
 package net.kyaulabs.hexagens.client;
 
-import java.io.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.zip.GZIPInputStream;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.kyaulabs.hexagens.Hexagens;
@@ -23,6 +18,7 @@ import net.minecraft.world.phys.AABB;
 public final class VoidAnglerRenderer extends EntityRenderer<VoidAngler, VoidAnglerRenderer.State> {
     private static final CreatureMesh.Mesh MODEL = CreatureMesh.load("void_angler");
     private static final RenderType HIDE = RenderTypes.entitySolid(Hexagens.id("textures/entity/void_angler.png"));
+    private static final RenderType HIDE_FILL = RenderTypes.eyes(Hexagens.id("textures/entity/void_angler.png"));
     private static final RenderType SOLID = RenderTypes.entitySolid(Hexagens.id("textures/entity/void_angler_solid.png"));
     private static final net.minecraft.resources.Identifier LURE_TEXTURE = Hexagens.id("textures/entity/void_angler_lure.png");
     private static final RenderType LURE_GLASS = RenderTypes.entitySolid(LURE_TEXTURE);
@@ -67,6 +63,9 @@ public final class VoidAnglerRenderer extends EntityRenderer<VoidAngler, VoidAng
             collector.submitCustomGeometry(poses, layer, draw);
             // The Void replaces sky pixels by depth. Give the additive light an opaque bulb beneath it.
             if (group == 2) collector.order(1).submitCustomGeometry(poses, LURE_GLOW, draw);
+            if (group == 0) collector.order(1).submitCustomGeometry(poses, HIDE_FILL, (pose, buffer) -> {
+                for (var face : faces) face.draw(positions, pose, buffer, LightCoordsUtil.FULL_BRIGHT, overlay, .52f);
+            });
         }
         poses.popPose();
     }

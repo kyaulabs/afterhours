@@ -31,6 +31,12 @@ def whirl(x, y, frame=0):
         # A burnished outer lip, a solid band and a dark inner bevel.
         sun = math.cos(angle + 2.25)
         band = 1 if radius < 22 or radius > 23.5 else 3
+        # Twelve fitted sections, with a thin highlight along the leading edge.
+        section = (angle / math.tau * 12) % 1
+        if section < .085:
+            band = 1
+        elif section < .17 and radius >= 22:
+            band = 4
         return BRASS[max(0, min(4, band + round(sun)))]
     if radius < 4.25:
         return rgb("040307")
@@ -66,7 +72,7 @@ def surface_height(x, z):
     radius = math.hypot(x+.5-24,z+.5-24)
     if radius > 24:
         return None
-    for edge, y in ((21,18),(16,17.5),(11,17),(7.5,16.5),(6.25,14),(5,11.5),(3.75,9),(2.5,6.5)):
+    for edge, y in ((23.5,17.5),(22,18.5),(21,18),(16,17.5),(11,17),(7.5,16.5),(6.25,14),(5,11.5),(3.75,9),(2.5,6.5)):
         if radius >= edge:
             return y
     return 4
@@ -92,7 +98,7 @@ def surfaces():
                     if low>=height:
                         continue
                     plane=(px+(dx>0)) if dx else (z+(dz>0))
-                    part="rim" if adjacent is None else "throat"
+                    part="rim" if adjacent is None or height>18 else "throat"
                     walls[side,plane,low,height,part].append(z if dx else px)
     for (side,plane,low,high,part), coords in walls.items():
         for _,group in groupby(enumerate(sorted(coords)), lambda pair:pair[1]-pair[0]):

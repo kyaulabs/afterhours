@@ -4,9 +4,10 @@ Run with background Blender after exporting the Infinity gear.
 """
 import json
 from pathlib import Path
+import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "hexagens/resources/assets/hexagens"
@@ -66,7 +67,10 @@ def photograph(name, model, size, direction):
             uv.data[i].uv=(co[a]/16,co[b]/16)
     center=sum((Vector(corner) for corner in obj.bound_box),Vector())/8
     cam.location=center+Vector(direction).normalized()*80
-    cam.rotation_euler=(center-cam.location).to_track_quat("-Z","Y").to_euler()
+    rotation=(center-cam.location).to_track_quat("-Z","Y")
+    if name == "infinity_trident":
+        rotation @= Quaternion((0, 0, 1), .57)
+    cam.rotation_euler=rotation.to_euler()
     rot=cam.rotation_euler.to_matrix().transposed()
     points=[rot@(v.co-center) for v in mesh.vertices]
     bounds=[(min(v[i] for v in points),max(v[i] for v in points)) for i in range(2)]
@@ -78,7 +82,10 @@ def photograph(name, model, size, direction):
     bpy.data.objects.remove(obj,do_unlink=True)
     bpy.data.meshes.remove(mesh)
 
+selection=set(sys.argv[sys.argv.index("--")+1:]) if "--" in sys.argv else set()
 for path in sorted((ASSETS/"models/item").glob("*.json")):
+    if path.stem == "infinity_trident_throwing" or (selection and path.stem not in selection):
+        continue
     model=json.loads(path.read_text())
     if model.get("facets"):
         photograph(path.stem,model,16 if path.stem=="infinity_battery" else 24,(.27,-1,.29))

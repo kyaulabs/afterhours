@@ -1343,7 +1343,7 @@
         "id": "spare_charge",
         "title": "Pack a reserve",
         "story": "Deep underground, the last light is the one you packed.",
-        "description": "Insert the battery into a powered floor station. Take it out with an empty hand. A full battery in your inventory powers worn Hexagens after their cells run dry.",
+        "description": "Fill the battery at a powered floor station. Take it out with an empty hand and carry it as a reserve for worn Hexagens and Infinity tools and weapons.",
         "icon": "hexagens:infinity_battery",
         "goal": {
           "craft": "hexagens:infinity_battery"
@@ -1363,7 +1363,7 @@
         "id": "first_infinity_tool",
         "title": "Temper a working edge",
         "story": "Under the grindstone, a line of stars.",
-        "description": "Fit any one of the six Infinity tools or weapons. Charge it at a powered rack. The sword draws 4 E/t while energized. The bow marks its targets.",
+        "description": "Make any Infinity tool or weapon and charge it at a powered rack. The materials shown make the pickaxe. The sword draws 4 E/t while energized, and the bow marks its targets.",
         "icon": "hexagens:infinity_pickaxe",
         "goal": {
           "craft_any": [
@@ -1372,7 +1372,8 @@
             "hexagens:infinity_shovel",
             "hexagens:infinity_hoe",
             "hexagens:infinity_sword",
-            "hexagens:infinity_bow"
+            "hexagens:infinity_bow",
+            "hexagens:infinity_trident"
           ]
         },
         "materials": {
@@ -1387,7 +1388,26 @@
         }
       },
       {
+        "id": "infinity_trident",
+        "optional": true,
+        "after": ["infinitum"],
+        "title": "Set three crystal points (optional)",
+        "story": "The stone stayed black as the first three points caught the light.",
+        "description": "Reforge a trident with a refined Voidstone shaft and three Infinity Crystals. Charge it at a powered rack. A full throw or Riptide launch costs 48 E.",
+        "icon": "hexagens:infinity_trident",
+        "goal": {"craft": "hexagens:infinity_trident"},
+        "materials": {
+          "minecraft:trident": 1,
+          "hexagens:infinitum_ingot": 2,
+          "hexagens:infinity_shard": 3,
+          "hexagens:refined_voidstone": 2,
+          "hexagens:hex_cell": 1
+        },
+        "reward": {"item": "hexagens:infinity_shard", "count": 1}
+      },
+      {
         "id": "counterweight",
+        "after": ["first_infinity_tool"],
         "title": "Assemble the Phase Cutter",
         "story": "The pick throws sparks. The spade stays cold.",
         "description": "Fit the four finished harvesting tools to one shaft. Hold the tool-wheel key and release over a mode. The working edge lights up. Match it to the block to cut six times faster for 24 E.",
